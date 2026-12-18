@@ -1,0 +1,85 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useLanguage } from "@/components/LanguageProvider";
+import { BrandMark } from "@/components/visuals/BrandMark";
+import { sectionHref, type SectionId } from "@/lib/routes";
+
+const EXPLORE_LINKS: { key: SectionId; label: "home" | "products" | "factory" | "quality" | "contact" }[] = [
+  { key: "home", label: "home" },
+  { key: "products", label: "products" },
+  { key: "factory", label: "factory" },
+  { key: "quality", label: "quality" },
+  { key: "contact", label: "contact" },
+];
+
+const COMPANY_LINKS = [
+  { href: "/about", key: "about" },
+  { href: "/manufacturing", key: "manufacturing" },
+  { href: "/oem-odm", key: "oemOdm" },
+  { href: "/quality-control", key: "quality" },
+  { href: "/products", key: "directory" },
+  { href: "/contact", key: "contact" },
+] as const;
+
+export function Footer() {
+  const pathname = usePathname();
+  const onHome = pathname === "/";
+  const { t } = useLanguage();
+
+  return (
+    <footer className="site-footer">
+      <div className="footer-inner">
+        <div className="footer-brand-block">
+          <div className="footer-brand">
+            <BrandMark />
+            <span>{t.brand.wordmark}</span>
+          </div>
+          <p className="footer-tagline">{t.footer.tagline}</p>
+          <p className="footer-company">
+            {t.footer.companyNameZh}
+            <br />
+            {t.footer.companyNameEn}
+          </p>
+        </div>
+
+        <div className="footer-col">
+          <h2 className="footer-heading">{t.footer.exploreTitle}</h2>
+          <ul>
+            {EXPLORE_LINKS.map((item) => (
+              <li key={item.key}>
+                <Link href={sectionHref(item.key, onHome)}>{t.nav[item.label]}</Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="footer-col">
+          <h2 className="footer-heading">{t.footer.companyLinksTitle}</h2>
+          <ul>
+            {COMPANY_LINKS.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href}>{t.footer.pages[item.key]}</Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div className="footer-notes">
+        <p>{t.footer.visualNote}</p>
+        <p>{t.footer.complianceNote}</p>
+      </div>
+
+      <div className="footer-bottom">
+        <span>
+          © {new Date().getFullYear()} {t.footer.companyNameZh}. {t.footer.rights}
+        </span>
+        <span>
+          <Link href="/">{t.nav.home}</Link>
+        </span>
+      </div>
+    </footer>
+  );
+}

@@ -1,0 +1,8 @@
+node_modules
+.next
+.env
+.env.local
+.payload
+media
+.DS_Store
+*.tsbuildinfo
