@@ -82,15 +82,14 @@ export function ProductCollections({
                         />
                       ) : catalogCollection ? (
                         <CollectionMark id={catalogCollection.id} label={t.catalog.seriesMarkAria} />
-                      ) : (
-                        <span className="collection-mark collection-mark-code" aria-hidden="true">
-                          {item.code}
-                        </span>
-                      )}
-                      <h3 id={titleId} className="display collection-name">
-                        {name}
-                      </h3>
-                      <p className="collection-desc">{item.description}</p>
+                      ) : null}
+                      <div className="collection-info-body">
+                        <p className="collection-kicker mono">{item.code}</p>
+                        <h3 id={titleId} className="display collection-name">
+                          {name}
+                        </h3>
+                        {item.description && <p className="collection-desc">{item.description}</p>}
+                      </div>
                       <p className="collection-meta">
                         {catalogCollection ? (
                           <>
