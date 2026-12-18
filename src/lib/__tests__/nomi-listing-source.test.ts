@@ -302,7 +302,7 @@ describe("loadNomiSiteListing", () => {
     await expect(loadNomiSiteListing()).resolves.toEqual({ status: "error" });
   });
 
-  it("falls back to NEXT_PUBLIC_SERVER_URL and request origin for site links", async () => {
+  it("uses the configured URL or NEXT_PUBLIC_SERVER_URL and never trusts request origin", async () => {
     installPayloadMock();
     mocks.findGlobal.mockImplementation(async (args: { slug: string; locale?: string }) => {
       if (args.slug === "nomi-listing") return { ...authorizedListingDoc, siteUrl: "" };
@@ -321,10 +321,8 @@ describe("loadNomiSiteListing", () => {
 
     const fromRequest = await loadNomiSiteListing({
       envUrl: "",
-      requestOrigin: "https://request.example.com/",
     });
-    expect(fromRequest.status).toBe("ok");
-    if (fromRequest.status === "ok") expect(fromRequest.feed.site.url).toBe("https://request.example.com");
+    expect(fromRequest.status).toBe("error");
   });
 });
 
