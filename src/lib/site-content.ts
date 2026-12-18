@@ -14,6 +14,8 @@ export interface CmsImage {
   alt?: string;
   width?: number;
   height?: number;
+  /** True only when the corresponding media asset is explicitly public. */
+  public?: boolean;
 }
 
 export interface CmsProductGalleryItem {
@@ -31,8 +33,11 @@ export interface CmsProductStyle {
 export interface CmsProduct {
   id: string;
   name: string;
+  /** Explicit Chinese translation used by the NOMI export; never filled from UI defaults. */
+  nameZh?: string;
   slug: string;
   featured: boolean;
+  summaryZh?: string;
   summary?: string;
   seriesName?: string;
   seriesId?: string;

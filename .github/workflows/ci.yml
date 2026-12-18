@@ -38,7 +38,7 @@ jobs:
       - name: Production build
         run: npm run build
 
-      - name: Verify fixed footer credit in rendered HTML
+      - name: Verify fixed footer credit and NOMI structured data in rendered output
         run: |
           node node_modules/next/dist/bin/next start -p 3210 > /tmp/boli-start.log 2>&1 &
           SERVER_PID=$!
@@ -57,3 +57,4 @@ jobs:
             exit 1
           fi
           node scripts/check-footer-credit.mjs http://127.0.0.1:3210
+          node scripts/check-nomi-listing.mjs http://127.0.0.1:3210 --allow-unavailable
