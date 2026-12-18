@@ -116,6 +116,17 @@ const productDocs = [
     published: true,
   },
 ];
+const productDocsZh = [
+  {
+    ...productDocs[0],
+    name: "玻璃杯 A",
+    summary: "玻璃杯 A 中文介绍",
+  },
+  {
+    ...productDocs[1],
+    name: "隐藏分类产品",
+  },
+];
 
 function installPayloadMock() {
   mocks.findGlobal.mockImplementation(async (args: { slug: string; locale?: string }) => {
@@ -130,7 +141,7 @@ function installPayloadMock() {
       return { docs: args.locale === "zh" ? seriesZhRaw : seriesEnRaw };
     }
     if (args.collection === "products") {
-      return { docs: productDocs };
+      return { docs: args.locale === "zh" ? productDocsZh : productDocs };
     }
     return { docs: [] };
   });
@@ -229,7 +240,8 @@ describe("loadNomiSiteListing", () => {
     expect(feed.products[0]).toMatchObject({
       id: "100",
       slug: "cup-a",
-      name: { en: "Cup A", zh: "Cup A" },
+      name: { en: "Cup A", zh: "玻璃杯 A" },
+      summary: { en: "Cup A summary", zh: "玻璃杯 A 中文介绍" },
       categoryCode: "SC",
       url: "https://www.example.com/products/cup-a",
       imageUrl: "https://www.example.com/api/media/file/cup-a.png",
@@ -313,5 +325,42 @@ describe("loadNomiSiteListing", () => {
     });
     expect(fromRequest.status).toBe("ok");
     if (fromRequest.status === "ok") expect(fromRequest.feed.site.url).toBe("https://request.example.com");
+  });
+});
+
+
+describe("NOMI listing source data boundaries", () => {
+  beforeEach(() => {
+    mocks.getPayload.mockReset();
+    mocks.findGlobal.mockReset();
+    mocks.find.mockReset();
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("does not publish template dictionary facts when the company has not entered them", async () => {
+    mocks.findGlobal.mockImplementation(async (args: { slug: string }) => {
+      if (args.slug === "nomi-listing") return authorizedListingDoc;
+      return { brand: {}, company: {} };
+    });
+    mocks.find.mockResolvedValue({ docs: [] });
+    mocks.getPayload.mockResolvedValue({
+      findGlobal: mocks.findGlobal,
+      find: mocks.find,
+    });
+
+    const result = await loadNomiSiteListing({ generatedAt: "2026-12-19T00:00:00.000Z" });
+    expect(result.status).toBe("ok");
+    if (result.status !== "ok") return;
+    expect(result.feed.site.nameZh).toBeUndefined();
+    expect(result.feed.site.nameEn).toBeUndefined();
+    expect(result.feed.site.summary).toBeUndefined();
+    expect(result.feed.site.address).toBeUndefined();
+    expect(result.feed.site.coreProducts).toBeUndefined();
+    expect(result.feed.categories).toEqual([]);
+    expect(result.feed.products).toEqual([]);
   });
 });
