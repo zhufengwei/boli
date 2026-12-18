@@ -4,14 +4,14 @@ import { useLanguage } from "@/components/LanguageProvider";
 import { CmsImage } from "@/components/CmsImage";
 import { GlasswareScene } from "@/components/visuals/GlasswareScene";
 import {
-  CATALOG_COLLECTIONS,
   collectionAnchorId,
   collectionCount,
+  findCatalogCollectionByCode,
   modelRangeLabel,
 } from "@/lib/catalog";
 
 export function Hero() {
-  const { t, assets } = useLanguage();
+  const { t, assets, series } = useLanguage();
 
   return (
     <section id="home" className="hero" aria-labelledby="hero-title">
@@ -45,19 +45,26 @@ export function Hero() {
           <nav className="catalog-index" aria-label={t.hero.indexTitle}>
             <p className="catalog-index-title">{t.hero.indexTitle}</p>
             <ul>
-              {CATALOG_COLLECTIONS.map((collection) => (
-                <li key={collection.id}>
-                  <a href={`#${collectionAnchorId(collection.id)}`}>
-                    <span className="index-top">
-                      <span className="index-code mono">{modelRangeLabel(collection)}</span>
-                      <span className="index-count">
-                        {collectionCount(collection)} {t.catalog.countUnit}
+              {series.map((item) => {
+                const catalogCollection = findCatalogCollectionByCode(item.code);
+                return (
+                  <li key={item.id}>
+                    <a href={`#${collectionAnchorId(item.id)}`}>
+                      <span className="index-top">
+                        <span className="index-code mono">
+                          {catalogCollection ? modelRangeLabel(catalogCollection) : item.code}
+                        </span>
+                        {catalogCollection && (
+                          <span className="index-count">
+                            {collectionCount(catalogCollection)} {t.catalog.countUnit}
+                          </span>
+                        )}
                       </span>
-                    </span>
-                    <span className="index-name">{t.catalog.collections[collection.id].name}</span>
-                  </a>
-                </li>
-              ))}
+                      <span className="index-name">{item.name}</span>
+                    </a>
+                  </li>
+                );
+              })}
             </ul>
           </nav>
         </div>

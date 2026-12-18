@@ -11,11 +11,14 @@ import {
 } from "react";
 import { dictionaries, type Dictionary, type Language } from "@/lib/i18n";
 import {
+  DEFAULT_SITE_SERIES,
   EMPTY_SITE_ASSETS,
   EMPTY_SITE_CONTENT,
   mergeDictionary,
+  type ProductSeriesItem,
   type SiteAssets,
   type SiteContent,
+  type SiteSeries,
 } from "@/lib/site-content";
 
 const STORAGE_KEY = "xintyiyuan-language";
@@ -25,6 +28,7 @@ interface LanguageContextValue {
   setLang: (lang: Language) => void;
   t: Dictionary;
   assets: SiteAssets;
+  series: ProductSeriesItem[];
 }
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
@@ -41,12 +45,14 @@ interface LanguageProviderProps {
   children: ReactNode;
   content?: SiteContent;
   assets?: SiteAssets;
+  series?: SiteSeries;
 }
 
 export function LanguageProvider({
   children,
   content = EMPTY_SITE_CONTENT,
   assets = EMPTY_SITE_ASSETS,
+  series = DEFAULT_SITE_SERIES,
 }: LanguageProviderProps) {
   const [lang, setLangState] = useState<Language>("en");
   const t = useMemo(
@@ -83,9 +89,14 @@ export function LanguageProvider({
     setLangState(next);
   }, []);
 
+  const activeSeries = useMemo(
+    () => series[lang] ?? DEFAULT_SITE_SERIES[lang],
+    [lang, series],
+  );
+
   const value = useMemo<LanguageContextValue>(
-    () => ({ lang, setLang, t, assets }),
-    [lang, setLang, t, assets],
+    () => ({ lang, setLang, t, assets, series: activeSeries }),
+    [lang, setLang, t, assets, activeSeries],
   );
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;

@@ -9,6 +9,7 @@ import sharp from "sharp";
 import { Users } from "./src/collections/Users";
 import { Products } from "./src/collections/Products";
 import { Categories } from "./src/collections/Categories";
+import { ProductSeries } from "./src/collections/ProductSeries";
 import { Inquiries } from "./src/collections/Inquiries";
 import { Media } from "./src/collections/Media";
 import { SitePages } from "./src/collections/SitePages";
@@ -35,7 +36,7 @@ export default buildConfig({
     supportedLanguages: { zh, en },
     fallbackLanguage: "zh",
   },
-  collections: [Users, Products, Categories, Inquiries, Media, SitePages],
+  collections: [Users, Products, Categories, ProductSeries, Inquiries, Media, SitePages],
   globals: [SiteSettings, Homepage],
   localization: {
     locales: [

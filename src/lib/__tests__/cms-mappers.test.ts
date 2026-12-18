@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { extractSiteAssets, mapHomepage, mapSiteSettings } from "@/lib/cms-mappers";
+import {
+  extractSiteAssets,
+  mapHomepage,
+  mapProductSeries,
+  mapSiteSettings,
+  mergeSeriesFallback,
+} from "@/lib/cms-mappers";
 import { dictionaries } from "@/lib/i18n";
 import { mergeDictionary } from "@/lib/site-content";
 
@@ -73,11 +79,6 @@ describe("CMS content mappers", () => {
       },
       profile: { title: "Profile title", nameNote: "" },
       catalog: { title: "Catalog title" },
-      collectionSc: {
-        name: "CMS Cups",
-        description: "CMS cups description",
-        imageAlt: "CMS cups alt",
-      },
       factory: {
         title: "Factory title",
         pillars: [{ title: "Pillar", body: "Pillar body" }],
@@ -105,13 +106,76 @@ describe("CMS content mappers", () => {
     expect(override.hero?.facts).toEqual([{ value: "4", label: "collections" }]);
     expect(override.profile?.title).toBe("Profile title");
     expect(override.profile?.nameNote).toBeUndefined();
-    expect(override.catalog?.collections?.sc?.name).toBe("CMS Cups");
-    expect(override.catalog?.collections?.sc?.imageAlt).toBe("CMS cups alt");
+    expect(override.catalog?.title).toBe("Catalog title");
+    expect(override.catalog?.collections).toBeUndefined();
     expect(override.factory?.pillars).toEqual([{ title: "Pillar", body: "Pillar body" }]);
     expect(override.factory?.diagramSteps).toEqual(["Form", "Pack"]);
     expect(override.quality?.checkpoints).toEqual([{ title: "Check", body: "Check body" }]);
     expect(override.markets?.routeImageAlt).toBe("Route alt");
     expect(override.contact?.emailPending).toBe("Email pending");
+  });
+
+  it("maps standalone product series documents including newly added and hidden series", () => {
+    const items = mapProductSeries(
+      [
+        {
+          code: "sc",
+          name: "CMS Cups",
+          description: "CMS cups description",
+          imageAlt: "CMS cups alt",
+          image: { id: 3, filename: "sc.webp" },
+        },
+        {
+          code: "new-1",
+          name: "New Series",
+          description: "New series description",
+          visible: true,
+          image: { id: 6, filename: "new series.webp" },
+        },
+        { code: "DC", description: "" },
+        { code: "HIDDEN", name: "Hidden series", visible: false },
+      ],
+      "en",
+    );
+
+    expect(items).toHaveLength(3);
+    expect(items[0]).toMatchObject({
+      id: "sc",
+      code: "SC",
+      name: "CMS Cups",
+      description: "CMS cups description",
+      imageAlt: "CMS cups alt",
+      image: { url: "/api/media/file/sc.webp" },
+    });
+    expect(items[1]).toMatchObject({
+      id: "new-1",
+      code: "NEW-1",
+      name: "New Series",
+      description: "New series description",
+      image: { url: "/api/media/file/new%20series.webp" },
+    });
+    expect(items[2]).toMatchObject({
+      id: "dc",
+      code: "DC",
+      name: dictionaries.en.catalog.collections.dc.name,
+      description: dictionaries.en.catalog.collections.dc.description,
+    });
+    expect(items[2].image).toBeUndefined();
+  });
+
+  it("uses the alternate locale when a new series lacks a translation", () => {
+    const en = mapProductSeries(
+      [{ code: "NB-1", name: "New Bottles", description: "English description" }],
+      "en",
+    );
+    const zh = mapProductSeries([{ code: "NB-1" }], "zh");
+    const merged = mergeSeriesFallback(zh, en);
+
+    expect(merged[0]).toMatchObject({
+      id: "nb-1",
+      name: "New Bottles",
+      description: "English description",
+    });
   });
 
   it("extracts uploaded image assets with local media paths", () => {
@@ -121,8 +185,6 @@ describe("CMS content mappers", () => {
       },
       {
         hero: { image: { id: 2, filename: "hero.webp", url: "/api/media/file/hero.webp", width: 1152, height: 864 } },
-        collectionSc: { image: { id: 3, filename: "sc.webp" } },
-        collectionWk: { image: null },
         factory: { image: { id: 4, filename: "factory.jpg" } },
         markets: { routeImage: { id: 5, filename: "route map.jpg" } },
       },
@@ -134,8 +196,6 @@ describe("CMS content mappers", () => {
       width: 1152,
       height: 864,
     });
-    expect(assets.collections?.sc?.url).toBe("/api/media/file/sc.webp");
-    expect(assets.collections?.wk).toBeUndefined();
     expect(assets.factory?.url).toBe("/api/media/file/factory.jpg");
     expect(assets.route?.url).toBe("/api/media/file/route%20map.jpg");
   });

@@ -879,6 +879,18 @@ html[lang="zh-CN"] .profile-copy .lead {
   color: var(--accent);
 }
 
+.collection-mark-code {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
 .collection-photo {
   display: block;
   width: 100%;

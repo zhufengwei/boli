@@ -1,9 +1,11 @@
 import { dictionaries, type Language } from "./i18n";
 import {
+  defaultSeriesForLanguage,
   mergeOverrides,
+  seriesIdFromCode,
   type CmsImage,
-  type CollectionId,
   type DictionaryOverride,
+  type ProductSeriesItem,
   type SiteAssets,
 } from "./site-content";
 
@@ -161,12 +163,50 @@ export function mapSiteSettings(doc: RawDoc, lang: Language): DictionaryOverride
   return result;
 }
 
-const COLLECTION_GROUPS: [CollectionId, string][] = [
-  ["sc", "collectionSc"],
-  ["dc", "collectionDc"],
-  ["st", "collectionSt"],
-  ["wk", "collectionWk"],
-];
+export function mapProductSeries(docs: RawDoc[], lang: Language): ProductSeriesItem[] {
+  const defaults = defaultSeriesForLanguage(lang);
+  const items: ProductSeriesItem[] = [];
+
+  for (const doc of docs) {
+    if (doc.visible === false) continue;
+    const code = getString(doc, "code")?.toUpperCase();
+    if (!code) continue;
+
+    const fallback = defaults.find((item) => item.code === code);
+    const item: ProductSeriesItem = {
+      id: seriesIdFromCode(code),
+      code,
+      name: getString(doc, "name") ?? fallback?.name ?? code,
+    };
+    const description = getString(doc, "description") ?? fallback?.description;
+    if (description) item.description = description;
+    const imageAlt = getString(doc, "imageAlt") ?? fallback?.imageAlt;
+    if (imageAlt) item.imageAlt = imageAlt;
+    const image = toImage(doc.image);
+    if (image) item.image = image;
+    items.push(item);
+  }
+
+  return items;
+}
+
+export function mergeSeriesFallback(
+  items: ProductSeriesItem[],
+  fallback: ProductSeriesItem[],
+): ProductSeriesItem[] {
+  return items.map((item) => {
+    const alt = fallback.find((candidate) => candidate.id === item.id);
+    if (!alt) return item;
+    return {
+      ...item,
+      ...(item.name === item.code && alt.name !== alt.code ? { name: alt.name } : {}),
+      ...(item.description === undefined && alt.description
+        ? { description: alt.description }
+        : {}),
+      ...(item.imageAlt === undefined && alt.imageAlt ? { imageAlt: alt.imageAlt } : {}),
+    };
+  });
+}
 
 export function mapHomepage(doc: RawDoc): DictionaryOverride {
   let result: DictionaryOverride = {};
@@ -216,27 +256,6 @@ export function mapHomepage(doc: RawDoc): DictionaryOverride {
     put(catalogFrag, "body", getString(catalog, "body"));
     put(catalogFrag, "note", getString(catalog, "note"));
   }
-
-  const collectionsFrag: NonNullable<
-    NonNullable<DictionaryOverride["catalog"]>["collections"]
-  > = {};
-  for (const [id, field] of COLLECTION_GROUPS) {
-    const group = asObject(doc[field]);
-    if (!group) continue;
-    const entry: Partial<{
-      name: string;
-      description: string;
-      imageAlt: string;
-    }> = {};
-    const name = getString(group, "name");
-    const description = getString(group, "description");
-    const imageAlt = getString(group, "imageAlt");
-    if (name) entry.name = name;
-    if (description) entry.description = description;
-    if (imageAlt) entry.imageAlt = imageAlt;
-    if (hasKeys(entry)) collectionsFrag[id] = entry;
-  }
-  if (hasKeys(collectionsFrag)) catalogFrag.collections = collectionsFrag;
   if (hasKeys(catalogFrag)) add({ catalog: catalogFrag });
 
   const factory = asObject(doc.factory);
@@ -349,13 +368,6 @@ export function extractSiteAssets(settingsDoc: RawDoc, homepageDoc: RawDoc): Sit
 
   const route = toImage(asObject(homepageDoc.markets)?.routeImage);
   if (route) assets.route = route;
-
-  const collections: Partial<Record<CollectionId, CmsImage>> = {};
-  for (const [id, field] of COLLECTION_GROUPS) {
-    const image = toImage(asObject(homepageDoc[field])?.image);
-    if (image) collections[id] = image;
-  }
-  if (hasKeys(collections)) assets.collections = collections;
 
   return assets;
 }

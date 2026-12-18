@@ -10,12 +10,18 @@ import {
 } from "@/lib/catalog";
 
 export function ModelDetail({ code }: { code: string }) {
-  const { t } = useLanguage();
+  const { t, series } = useLanguage();
   const model = findModelByCode(code);
   if (!model) return null;
 
   const collection = model.collection;
-  const collectionName = t.catalog.collections[collection.id].name;
+  const seriesItem = series.find(
+    (item) => item.code.toUpperCase() === collection.prefix.toUpperCase(),
+  );
+  const collectionName =
+    seriesItem?.name ??
+    t.catalog.collections[collection.id as keyof typeof t.catalog.collections]?.name ??
+    collection.prefix;
   const labels = t.pages.modelDetail;
   const otherModels = modelsForCollection(collection).filter((item) => item !== model.code);
 

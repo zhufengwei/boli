@@ -94,6 +94,7 @@ export const en = {
       },
     },
     seriesMarkAria: "Series identifier line drawing",
+    modelsPending: "Model codes for this collection are available on inquiry.",
     note: "Model codes are listed for inquiry reference. Individual specifications, images and customization options are confirmed per model.",
   },
   factory: {
@@ -389,6 +390,7 @@ export const zh: Dictionary = {
       },
     },
     seriesMarkAria: "系列识别线稿",
+    modelsPending: "该系列的型号代码请在询盘时确认。",
     note: "型号代码供询盘参考。单个型号的具体规格、图片及定制选项需按型号确认。",
   },
   factory: {

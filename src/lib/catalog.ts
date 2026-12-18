@@ -33,6 +33,14 @@ export function modelsForCollection(collection: ProductCollection): string[] {
   return models;
 }
 
+export function findCatalogCollectionByCode(code: string): ProductCollection | undefined {
+  const normalized = code.trim().toUpperCase();
+  return CATALOG_COLLECTIONS.find(
+    (collection) =>
+      collection.prefix.toUpperCase() === normalized || collection.id.toUpperCase() === normalized,
+  );
+}
+
 export function collectionCount(collection: ProductCollection): number {
   return collection.end - collection.start + 1;
 }
@@ -46,7 +54,7 @@ export const TOTAL_MODELS = CATALOG_COLLECTIONS.reduce(
   0,
 );
 
-export function collectionAnchorId(id: CollectionId): string {
+export function collectionAnchorId(id: string): string {
   return `collection-${id}`;
 }
 

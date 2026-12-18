@@ -55,6 +55,10 @@ export const Homepage: GlobalConfig = {
       name: "catalog",
       type: "group",
       label: "产品系列区",
+      admin: {
+        description:
+          "各系列的名称、描述、图片、排序和显示状态请在「网站管理 → 产品系列」中单独管理。",
+      },
       fields: [
         localizedText("kicker", "顶部小标题"),
         localizedText("title", "标题"),
@@ -63,20 +67,24 @@ export const Homepage: GlobalConfig = {
       ],
     },
     {
+      // 旧版固定四系列字段：现已迁移到独立的「产品系列」集合，前台不再读取。
+      // 保留隐藏字段以避免开发环境 schema 推送时删除已有数据库列。
       name: "collectionSc",
       type: "group",
-      label: "系列：单层玻璃杯（SC）",
+      label: "旧版系列字段（已停用）",
+      admin: { hidden: true },
       fields: [
         localizedText("name", "系列名称"),
         localizedTextarea("description", "系列描述"),
-        imageUpload("image", "系列图片", "上传后替换默认系列线稿图标。"),
+        imageUpload("image", "系列图片"),
         localizedText("imageAlt", "图片替代文字（无障碍）"),
       ],
     },
     {
       name: "collectionDc",
       type: "group",
-      label: "系列：双层玻璃杯（DC）",
+      label: "旧版系列字段（已停用）",
+      admin: { hidden: true },
       fields: [
         localizedText("name", "系列名称"),
         localizedTextarea("description", "系列描述"),
@@ -87,7 +95,8 @@ export const Homepage: GlobalConfig = {
     {
       name: "collectionSt",
       type: "group",
-      label: "系列：玻璃储物罐（ST）",
+      label: "旧版系列字段（已停用）",
+      admin: { hidden: true },
       fields: [
         localizedText("name", "系列名称"),
         localizedTextarea("description", "系列描述"),
@@ -98,7 +107,8 @@ export const Homepage: GlobalConfig = {
     {
       name: "collectionWk",
       type: "group",
-      label: "系列：玻璃水壶 / 冷水壶（WK）",
+      label: "旧版系列字段（已停用）",
+      admin: { hidden: true },
       fields: [
         localizedText("name", "系列名称"),
         localizedTextarea("description", "系列描述"),

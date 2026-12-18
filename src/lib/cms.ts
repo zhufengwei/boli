@@ -1,8 +1,19 @@
 import { cache } from "react";
 import { getPayload } from "payload";
 import config from "@payload-config";
-import { extractSiteAssets, mapHomepage, mapSiteSettings } from "./cms-mappers";
-import { EMPTY_SITE_DATA, mergeOverrides, type SiteData } from "./site-content";
+import {
+  extractSiteAssets,
+  mapHomepage,
+  mapProductSeries,
+  mapSiteSettings,
+  mergeSeriesFallback,
+} from "./cms-mappers";
+import {
+  DEFAULT_SITE_SERIES,
+  EMPTY_SITE_DATA,
+  mergeOverrides,
+  type SiteData,
+} from "./site-content";
 import type { Language } from "./i18n";
 
 type RawDoc = Record<string, unknown>;
@@ -41,12 +52,51 @@ async function loadSiteData(): Promise<SiteData> {
     const buildOverride = (lang: Language, settings: unknown, homepage: unknown) =>
       mergeOverrides(mapSiteSettings(settings as RawDoc, lang), mapHomepage(homepage as RawDoc));
 
+    let series = DEFAULT_SITE_SERIES;
+    try {
+      const [seriesEn, seriesZh] = await Promise.all([
+        payload.find({
+          collection: "product-series",
+          locale: "en",
+          fallbackLocale: false,
+          depth: 1,
+          sort: "sortOrder",
+          limit: 100,
+          pagination: false,
+          where: { visible: { equals: true } },
+        }),
+        payload.find({
+          collection: "product-series",
+          locale: "zh",
+          fallbackLocale: false,
+          depth: 1,
+          sort: "sortOrder",
+          limit: 100,
+          pagination: false,
+          where: { visible: { equals: true } },
+        }),
+      ]);
+      const rawEn = mapProductSeries(seriesEn.docs as unknown as RawDoc[], "en");
+      const rawZh = mapProductSeries(seriesZh.docs as unknown as RawDoc[], "zh");
+      if (rawEn.length > 0 || rawZh.length > 0) {
+        const enItems = mergeSeriesFallback(rawEn, rawZh);
+        const zhItems = mergeSeriesFallback(rawZh, rawEn);
+        series = {
+          en: enItems.length > 0 ? enItems : DEFAULT_SITE_SERIES.en,
+          zh: zhItems.length > 0 ? zhItems : DEFAULT_SITE_SERIES.zh,
+        };
+      }
+    } catch (error) {
+      console.warn("Unable to load CMS product series; falling back to built-in series.", error);
+    }
+
     return {
       content: {
         en: buildOverride("en", settingsEn, homepageEn),
         zh: buildOverride("zh", settingsZh, homepageZh),
       },
       assets: extractSiteAssets(settingsEn as RawDoc, homepageEn as RawDoc),
+      series,
     };
   } catch (error) {
     console.warn("Unable to load CMS site content; falling back to built-in content.", error);

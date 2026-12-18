@@ -5,7 +5,7 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { HomePage } from "@/components/home/HomePage";
 import { LanguageProvider } from "@/components/LanguageProvider";
-import type { SiteAssets, SiteContent } from "@/lib/site-content";
+import type { SiteAssets, SiteContent, SiteSeries } from "@/lib/site-content";
 
 const cmsContent: SiteContent = {
   en: {
@@ -14,11 +14,6 @@ const cmsContent: SiteContent = {
       title: "CMS Hero Title",
       visualAria: "CMS hero alt",
       visualCaption: "CMS hero caption",
-    },
-    catalog: {
-      collections: {
-        sc: { imageAlt: "CMS SC image alt" },
-      },
     },
     contact: {
       address: "CMS Address Street",
@@ -37,19 +32,51 @@ const cmsContent: SiteContent = {
   },
 };
 
+const cmsSeries: SiteSeries = {
+  en: [
+    {
+      id: "sc",
+      code: "SC",
+      name: "CMS Single-Wall Cups",
+      description: "CMS cups description",
+      imageAlt: "CMS SC image alt",
+      image: { url: "/api/media/file/sc.webp", width: 1152, height: 864 },
+    },
+    {
+      id: "new-1",
+      code: "NEW-1",
+      name: "New Collection",
+      description: "New collection description",
+    },
+  ],
+  zh: [
+    {
+      id: "sc",
+      code: "SC",
+      name: "CMS 单层玻璃杯",
+      description: "CMS 中文系列描述",
+      imageAlt: "CMS 中文系列图片",
+      image: { url: "/api/media/file/sc.webp", width: 1152, height: 864 },
+    },
+    {
+      id: "new-1",
+      code: "NEW-1",
+      name: "新增系列",
+      description: "新增系列描述",
+    },
+  ],
+};
+
 const cmsAssets: SiteAssets = {
   logo: { url: "/api/media/file/logo.png" },
   hero: { url: "/api/media/file/hero.webp", width: 1152, height: 864 },
-  collections: {
-    sc: { url: "/api/media/file/sc.webp", width: 1152, height: 864 },
-  },
   factory: { url: "/api/media/file/factory.webp", width: 1600, height: 1000 },
   route: { url: "/api/media/file/route.webp", width: 1152, height: 864 },
 };
 
 function renderCmsSite() {
   return render(
-    <LanguageProvider content={cmsContent} assets={cmsAssets}>
+    <LanguageProvider content={cmsContent} assets={cmsAssets} series={cmsSeries}>
       <Header />
       <main id="main-content">
         <HomePage />
@@ -74,6 +101,16 @@ describe("CMS-driven homepage and site chrome", () => {
     expect(collectionImages).toHaveLength(1);
     expect(collectionImages[0]).toHaveAttribute("src", "/api/media/file/sc.webp");
     expect(collectionImages[0]).toHaveAttribute("alt", "CMS SC image alt");
+
+    expect(
+      screen.getByRole("heading", { level: 3, name: "CMS Single-Wall Cups" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 3, name: "New Collection" })).toBeInTheDocument();
+    expect(container.querySelector("#collection-new-1")).not.toBeNull();
+    expect(screen.getByText("New collection description")).toBeInTheDocument();
+    expect(
+      screen.getByText("Model codes for this collection are available on inquiry."),
+    ).toBeInTheDocument();
 
     expect(container.querySelector("img.factory-photo")).toHaveAttribute(
       "src",
@@ -110,5 +147,8 @@ describe("CMS-driven homepage and site chrome", () => {
       expect(screen.getByRole("heading", { level: 1, name: "中文 CMS 标题" })).toBeInTheDocument(),
     );
     expect(screen.getAllByText("CMS 中文品牌").length).toBeGreaterThan(0);
+    expect(screen.getByRole("heading", { level: 3, name: "CMS 单层玻璃杯" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 3, name: "新增系列" })).toBeInTheDocument();
+    expect(screen.getByText("新增系列描述")).toBeInTheDocument();
   });
 });

@@ -27,12 +27,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function FrontendLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const { content, assets } = await getSiteData();
+  const { content, assets, series } = await getSiteData();
 
   return (
     <html lang="en">
       <body>
-        <LanguageProvider content={content} assets={assets}>
+        <LanguageProvider content={content} assets={assets} series={series}>
           <Header />
           <main id="main-content">{children}</main>
           <Footer />
