@@ -71,7 +71,7 @@ describe("GET /nomi-site.json", () => {
   it("returns 503 when the listing cannot be loaded", async () => {
     mocks.loadNomiSiteListing.mockResolvedValue({ status: "error" });
 
-    const response = await GET(new Request("http://localhost:3200/nomi-site.json"));
+    const response = await GET();
 
     expect(response.status).toBe(503);
     expect(await response.json()).toEqual({ error: "listing_unavailable" });
