@@ -29,6 +29,18 @@ export const resetConsentWhenListingScopeChanges: GlobalBeforeChangeHook = ({
   const publicScopeChanged =
     ["enabled", "siteUrl", "includeProducts", "includeContact"].some(changed);
 
+  if (previousConsent.accepted === true && nextConsent.accepted === false) {
+    return {
+      ...nextData,
+      consent: {
+        ...previousConsent,
+        ...nextConsent,
+        accepted: false,
+        acceptedAt: "",
+      },
+    } as typeof data;
+  }
+
   if (previousConsent.accepted === true && (consentIdentityChanged || publicScopeChanged)) {
     return {
       ...nextData,
