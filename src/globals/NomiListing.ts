@@ -35,10 +35,10 @@ const resetConsentWhenListingScopeChanges: GlobalBeforeChangeHook = ({
         ...nextConsent,
         accepted: false,
       },
-    };
+    } as typeof data;
   }
 
-  return nextData;
+  return nextData as typeof data;
 };
 
 export const NomiListing: GlobalConfig = {
