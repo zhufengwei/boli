@@ -5,3 +5,4 @@ node_modules
 .payload
 media
 .DS_Store
+*.tsbuildinfo

@@ -1,19 +1,28 @@
-# 玻璃器皿外贸网站（首版）
+# 鑫亿源玻璃官网（ZHUCHENG XINTYIYUAN GLASS PRODUCTS CO., LTD）
 
-Next.js 15 + React 19 + Payload CMS 3 + PostgreSQL 16。前台以英文展示，后台用于维护产品、分类、图片、页面和询盘。
+Next.js 15 + React 19 + Payload CMS 3.75 + PostgreSQL 16。前台面向海外客户，默认英文，支持完整中英文切换；后台用于维护产品、分类、图片、页面和询盘。
 
-## 当前版本说明
+## 当前版本说明（首页改版）
 
-- 已搭建首页、产品目录、产品详情、制造流程、OEM/ODM、质量管理说明、关于我们、联系询盘页面。
-- 后台集合：Users、Products、Categories、Media、Inquiries、Site Pages。
-- 产品信息突出规格、定制与 MOQ；不展示价格。
-- 未录入未经客户确认的公司全称、工厂设备、产能、认证、MOQ 或质量保证承诺。
-- 产品图片为演示素材，正式上线前必须替换为客户授权图片。
-- 本版产品目录展示数据暂为前端演示数据；下一阶段接入 Payload 动态查询。
+- 首页已重构为完整企业官网结构：Hero、Company Profile、Product Collections、Factory、Quality、Markets、Contact 七个区块。
+- 首页完整展示四大产品系列与 78 个型号，并生成 78 个型号详情页（`/products/sc-001` 等）：
+  - Single-Wall Glass Cups：SC-001 ～ SC-030（30 款）
+  - Double-Wall Glass Cups：DC-001 ～ DC-013（13 款）
+  - Glass Storage Jars：ST-001 ～ ST-018（18 款）
+  - Glass Kettles / Pitchers：WK-001 ～ WK-017（17 款）
+- 导航：Home / Products / Factory / Quality / Contact；桌面端锚点定位，移动端折叠菜单（支持 Esc 关闭、点击后关闭）。
+- 中英文切换：覆盖全站前台页面、导航、页脚、型号详情与询盘表单，语言偏好保存在浏览器 `localStorage`；默认英文。
+- 设计：玻璃质感的深墨绿 + 冷白 + 青绿色视觉系统，使用自托管字体（Newsreader / Manrope / IBM Plex Mono），无外部图库依赖。
+- 所有产品与工厂视觉均为 SVG 示意渲染图或示意图，并在页面明确标注“非实拍照片”；不使用 Unsplash 库存图。
+- 合规表述：明确说明 FDA / LFGB 合规与检测报告需按具体型号核实，不声称全部产品均已认证。
+- 不使用 “Storage Tank” 作为储物罐英文名称。
+- 询盘表单：提交到 `/api/inquiries` 并写入 Payload `inquiries` 集合；仅当服务端返回 `ok: true` 时才显示“已收到”，服务端/数据库失败时显示“询盘未确认”，不伪造成功。
+- 联系方式：销售邮箱、电话 / WhatsApp 尚未由企业确认，页面如实显示“待企业确认”；英文公司名称为暂用名，页面与页脚已标注待确认。
+- 产能、设备型号、客户名称、认证等未确认信息均未编造；工厂页与质量页如实说明待确认范围。
 
 ## 本地运行
 
-需要 Node.js 22、Docker。
+需要 Node.js 22+（本次在 Node 24.16 验证）、Docker（用于 PostgreSQL 与 Payload 后台）。
 
 1. 复制环境变量：`cp .env.example .env`，设置强随机 `PAYLOAD_SECRET`。
 2. 启动数据库：`docker compose up -d db`。
@@ -22,6 +31,24 @@ Next.js 15 + React 19 + Payload CMS 3 + PostgreSQL 16。前台以英文展示，
 5. 前台：`http://localhost:3000`；后台：`http://localhost:3000/admin`。
 6. 首次进入后台按提示创建管理员账户。
 
+> 未配置 `DATABASE_URL` / PostgreSQL 时，前台页面仍可浏览，但提交询盘会返回 500，表单会如实提示“询盘未确认”，不会假装提交成功。
+
+## 质量检查
+
+```bash
+npm run lint       # ESLint（Next.js core-web-vitals + TypeScript）
+npm run typecheck  # tsc --noEmit
+npm test           # Vitest + Testing Library（36 个测试）
+npm run build      # Next.js 生产构建（含 78 个型号静态页）
+```
+
+## 后台与数据结构
+
+- 集合：Users、Products、Categories、Media、Inquiries、Site Pages。
+- `Inquiries` 新增字段：`interest`、`models`、`quantity`、`language`；保留原有 `product` 合并字段兼容旧数据。
+- 新字段属于 Payload 数据库结构变更：部署到已有数据库时需按项目既有 Payload/PostgreSQL 流程同步 schema（开发环境 `push` 或生成并执行 migration）。
+- 首页产品目录目前使用代码内静态数据（`src/lib/catalog.ts`），便于测试与审阅；下一阶段可按需接入 Payload 动态查询。
+
 ## Docker 部署
 
 配置 `.env`，至少设置：
@@ -29,19 +56,22 @@ Next.js 15 + React 19 + Payload CMS 3 + PostgreSQL 16。前台以英文展示，
 - `POSTGRES_PASSWORD`：数据库强密码
 - `NEXT_PUBLIC_SERVER_URL`：正式网站 URL（如 `https://example.com`）
 
-运行 `docker compose up -d --build`。
+运行 `docker compose up -d --build`。本次改版未执行任何部署，未修改域名、服务器或生产环境。
 
-## 正式上线前必须完成
+## 上线前仍需企业确认 / 提供（详见 `docs/CONTENT_CONFIRMATION.md`）
 
-1. 核实企业法定名称、地址、业务范围及工厂关系。
-2. 提供产品图片、名称、型号、材质、容量、尺寸、重量、定制方式和实际 MOQ。
-3. 核实 OEM/ODM、生产管理及质量检查服务的真实范围。
-4. 配置域名、HTTPS、备份、邮件通知及反垃圾措施。
-5. 替换全部演示图片和演示产品；完成手机端、表单、后台权限和部署验收。
+1. 英文法定名称最终写法（当前暂用 `ZHUCHENG XINTYIYUAN GLASS PRODUCTS CO., LTD`）。
+2. 官方销售邮箱、电话 / WhatsApp、可公开的联系人信息。
+3. 经授权的真实工厂照片、产线设备名称与数量、产能数据。
+4. 78 个型号各自的图片、容量、尺寸、重量、材质等级、定制方式与实际 MOQ。
+5. 各型号 FDA / LFGB 等检测报告与合规文件（逐型号核实后再展示）。
+6. 邮件通知（SMTP）与反垃圾措施；目前询盘仅写入数据库，未发邮件通知。
+7. 上线前完成目标环境的数据库迁移、移动端真机验收、隐私政策 / Cookie 与 SEO 结构化数据。
 
 ## 已知限制 / 待办
 
-- 产品前台暂时使用演示数据，尚未接入 CMS 动态读取。
-- 询盘表单会写入 Payload；尚未配置邮件通知。
-- 尚未加入多语言切换、SEO 结构化数据、隐私政策和 Cookie 管理。
-- 需要在目标 Node 环境执行依赖安装、类型检查和生产构建后才能视为可部署版本。
+- 产品目录与型号详情为静态代码数据，尚未接入 CMS 动态读取。
+- 真实工厂照片、产能与设备信息未提供，页面仅展示明确标注的示意图。
+- 销售邮箱与电话待确认，联系区如实显示 pending 状态。
+- 询盘已写入 Payload 后台，尚未配置邮件通知或反垃圾验证。
+- 未进行生产部署、服务器或域名变更（按要求等待批准）。

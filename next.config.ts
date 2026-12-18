@@ -1,12 +1,6 @@
 import type { NextConfig } from "next";
 import { withPayload } from "@payloadcms/next/withPayload";
 
-const nextConfig: NextConfig = {
-  images: {
-    remotePatterns: [
-      { protocol: "https", hostname: "images.unsplash.com" }
-    ]
-  }
-};
+const nextConfig: NextConfig = {};
 
 export default withPayload(nextConfig);
