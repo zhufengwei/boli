@@ -1,6 +1,8 @@
 import { buildConfig } from "payload";
 import { postgresAdapter } from "@payloadcms/db-postgres";
 import { lexicalEditor } from "@payloadcms/richtext-lexical";
+import { en } from "@payloadcms/translations/languages/en";
+import { zh } from "@payloadcms/translations/languages/zh";
 import path from "path";
 import { fileURLToPath } from "url";
 import { Users } from "./src/collections/Users";
@@ -17,6 +19,18 @@ export default buildConfig({
   admin: {
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
+    meta: { titleSuffix: " · 鑫亿源玻璃" },
+    components: {
+      views: {
+        dashboard: {
+          Component: "@/components/admin/Dashboard#AdminDashboard",
+        },
+      },
+    },
+  },
+  i18n: {
+    supportedLanguages: { zh, en },
+    fallbackLanguage: "zh",
   },
   collections: [Users, Products, Categories, Inquiries, Media, SitePages],
   editor: lexicalEditor(),
