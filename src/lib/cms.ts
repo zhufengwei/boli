@@ -3,6 +3,7 @@ import { getPayload } from "payload";
 import config from "@payload-config";
 import {
   extractSiteAssets,
+  mapAboutPage,
   mapCmsProduct,
   mapFactoryPage,
   mapHomepage,
@@ -214,6 +215,43 @@ async function loadQualityPageContent(): Promise<SiteContent> {
 
 /** Loaded only by the `/quality-control` route. */
 export const getQualityPageContent = cache(loadQualityPageContent);
+
+function combineAboutPage(base: DictionaryOverride, shared: SharedComplianceData): DictionaryOverride {
+  const section: Record<string, unknown> = { ...(base.aboutPage ?? {}) };
+  if (shared.certifications) section.certifications = shared.certifications;
+  return { aboutPage: section } as DictionaryOverride;
+}
+
+async function loadAboutPageContent(): Promise<SiteContent> {
+  try {
+    const payload = await getPayload({ config });
+    const [aboutEn, aboutZh, shared] = await Promise.all([
+      payload.findGlobal({
+        slug: "about-page",
+        locale: "en",
+        fallbackLocale: false,
+        depth: 3,
+      }),
+      payload.findGlobal({
+        slug: "about-page",
+        locale: "zh",
+        fallbackLocale: false,
+        depth: 3,
+      }),
+      loadSharedCompliance(),
+    ]);
+    return {
+      en: combineAboutPage(mapAboutPage(aboutEn as unknown as RawDoc), shared.en),
+      zh: combineAboutPage(mapAboutPage(aboutZh as unknown as RawDoc), shared.zh),
+    };
+  } catch (error) {
+    console.warn("Unable to load CMS about page content; falling back to built-in content.", error);
+    return EMPTY_SITE_CONTENT;
+  }
+}
+
+/** Loaded only by the `/about` route. */
+export const getAboutPageContent = cache(loadAboutPageContent);
 
 async function loadPublishedProducts(): Promise<CmsProduct[]> {
   try {

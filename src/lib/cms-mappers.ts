@@ -22,6 +22,15 @@ import type {
   QualityLabEquipmentItem,
   QualityProcessStep,
 } from "./quality-types";
+import type {
+  AboutBusinessItem,
+  AboutCultureItem,
+  AboutExploreItem,
+  AboutMarketItem,
+  AboutMilestoneItem,
+  AboutPageKey,
+  AboutParagraph,
+} from "./about-types";
 import {
   defaultSeriesForLanguage,
   mergeOverrides,
@@ -1072,6 +1081,141 @@ export function mapQualityPage(doc: RawDoc): DictionaryOverride {
   }
 
   return hasKeys(frag) ? ({ qualityPage: frag } as DictionaryOverride) : {};
+}
+
+const ABOUT_PAGE_KEYS = new Set<AboutPageKey>(["factory", "oemOdm", "quality", "products"]);
+
+export function mapAboutPage(doc: RawDoc): DictionaryOverride {
+  const frag: Record<string, unknown> = {};
+
+  const hero = asObject(doc.hero);
+  if (hero) {
+    for (const key of ["kicker", "title", "lead", "statusLabel", "statusValue", "heroTitle"]) {
+      setTextField(frag, key, getString(hero, key));
+    }
+    const heroFacts = getRows(hero, "heroFacts").flatMap((row) => {
+      const label = getString(row, "label");
+      const value = getString(row, "value");
+      return label && value ? [{ label, value }] : [];
+    });
+    if (heroFacts.length) frag.heroFacts = heroFacts;
+  }
+
+  const overviewParagraphs: AboutParagraph[] = [];
+  for (const [index, row] of getRows(doc, "overviewParagraphs").entries()) {
+    const text = getString(row, "text");
+    if (!text) continue;
+    overviewParagraphs.push({ id: idOf(row, index), text });
+  }
+  if (overviewParagraphs.length) frag.overviewParagraphs = overviewParagraphs;
+
+  const overviewFacts = getRows(doc, "overviewFacts").flatMap((row) => {
+    const label = getString(row, "label");
+    const value = getString(row, "value");
+    return label && value ? [{ label, value }] : [];
+  });
+  if (overviewFacts.length) frag.overviewFacts = overviewFacts;
+
+  setTextField(frag, "nameNote", getString(doc, "nameNote"));
+
+  const businessItems: AboutBusinessItem[] = [];
+  for (const [index, row] of getRows(doc, "businessItems").entries()) {
+    const title = getString(row, "title");
+    const body = getString(row, "body");
+    if (!title || !body) continue;
+    const item: AboutBusinessItem = { id: idOf(row, index), title, body };
+    const linkLabel = getString(row, "linkLabel");
+    const linkHref = toExternalUrl(row.linkHref);
+    if (linkHref) item.linkHref = linkHref;
+    if (linkLabel) item.linkLabel = linkLabel;
+    businessItems.push(item);
+  }
+  if (businessItems.length) frag.businessItems = businessItems;
+
+  const strengthItems = mapStatusItems(doc.strengthItems);
+  if (strengthItems.length) frag.strengthItems = strengthItems;
+
+  const milestones: AboutMilestoneItem[] = [];
+  for (const [index, row] of getRows(doc, "milestones").entries()) {
+    const title = getString(row, "title");
+    const body = getString(row, "body");
+    if (!title || !body) continue;
+    const item: AboutMilestoneItem = { id: idOf(row, index), title, body };
+    const period = getString(row, "period");
+    const status = getString(row, "status");
+    if (period) item.period = period;
+    if (status) item.status = status;
+    milestones.push(item);
+  }
+  if (milestones.length) frag.milestones = milestones;
+
+  const cultureItems: AboutCultureItem[] = [];
+  for (const [index, row] of getRows(doc, "cultureItems").entries()) {
+    const title = getString(row, "title");
+    const body = getString(row, "body");
+    if (!title || !body) continue;
+    const item: AboutCultureItem = { id: idOf(row, index), title, body };
+    const label = getString(row, "label");
+    if (label) item.label = label;
+    cultureItems.push(item);
+  }
+  if (cultureItems.length) frag.cultureItems = cultureItems;
+
+  const markets: AboutMarketItem[] = [];
+  for (const [index, row] of getRows(doc, "markets").entries()) {
+    const name = getString(row, "name");
+    const detail = getString(row, "detail");
+    if (!name || !detail) continue;
+    markets.push({ id: idOf(row, index), name, detail });
+  }
+  if (markets.length) frag.markets = markets;
+  setTextField(frag, "portNote", getString(doc, "portNote"));
+
+  const exploreItems: AboutExploreItem[] = [];
+  for (const [index, row] of getRows(doc, "exploreItems").entries()) {
+    const pageKey = getString(row, "pageKey");
+    if (!pageKey || !ABOUT_PAGE_KEYS.has(pageKey as AboutPageKey)) continue;
+    const title = getString(row, "title");
+    const body = getString(row, "body");
+    if (!title || !body) continue;
+    const item: AboutExploreItem = {
+      id: idOf(row, index),
+      pageKey: pageKey as AboutPageKey,
+      title,
+      body,
+    };
+    const linkLabel = getString(row, "linkLabel");
+    if (linkLabel) item.linkLabel = linkLabel;
+    exploreItems.push(item);
+  }
+  if (exploreItems.length) frag.exploreItems = exploreItems;
+
+  const modules = asObject(doc.modules);
+  if (modules) {
+    const modulesFrag: Record<string, unknown> = {};
+    for (const key of [
+      "overview",
+      "business",
+      "strengths",
+      "history",
+      "culture",
+      "certifications",
+      "markets",
+      "explore",
+      "contact",
+    ]) {
+      const group = asObject(modules[key]);
+      if (!group) continue;
+      const item: Record<string, unknown> = {};
+      for (const field of ["title", "lead", "empty", "note", "download", "ctaLabel", "oemCtaLabel"]) {
+        setTextField(item, field, getString(group, field));
+      }
+      if (hasKeys(item)) modulesFrag[key] = item;
+    }
+    if (hasKeys(modulesFrag)) frag.modules = modulesFrag;
+  }
+
+  return hasKeys(frag) ? ({ aboutPage: frag } as DictionaryOverride) : {};
 }
 
 export function extractSiteAssets(settingsDoc: RawDoc, homepageDoc: RawDoc): SiteAssets {

@@ -21,6 +21,7 @@ import { Homepage } from "./src/globals/Homepage";
 import { FactoryPage } from "./src/globals/FactoryPage";
 import { Compliance } from "./src/globals/Compliance";
 import { QualityPage } from "./src/globals/QualityPage";
+import { AboutPage } from "./src/globals/AboutPage";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -60,7 +61,7 @@ export default buildConfig({
     MediaCategories,
     ModelImages,
   ],
-  globals: [Homepage, SiteSettings, FactoryPage, Compliance, QualityPage],
+  globals: [Homepage, SiteSettings, FactoryPage, Compliance, QualityPage, AboutPage],
   folders: {
     browseByFolder: true,
     collectionOverrides: [

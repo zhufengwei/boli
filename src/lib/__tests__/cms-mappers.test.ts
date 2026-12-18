@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   extractSiteAssets,
+  mapAboutPage,
   mapCmsProduct,
   mapFactoryPage,
   mapHomepage,
@@ -706,6 +707,155 @@ describe("CMS content mappers", () => {
     expect(page?.modules?.lab).toEqual({ title: "Lab title", empty: "No lab photos" });
     expect(page?.modules?.reports).toEqual({ title: "Reports title", note: "Model specific" });
     expect(page?.modules?.faq).toEqual({ title: "FAQ title", ctaLabel: "Contact us" });
+  });
+
+  it("maps about page content, timeline, culture, markets and explore entries", () => {
+    const override = mapAboutPage({
+      hero: {
+        kicker: "About us",
+        title: "About title",
+        lead: "About lead",
+        heroTitle: "At a glance",
+        statusLabel: "Naming note",
+        statusValue: "English name provisional",
+        heroFacts: [
+          { label: "Location", value: "Zhucheng" },
+          { label: "", value: "ignored" },
+        ],
+      },
+      overviewParagraphs: [
+        { id: 10, text: "First paragraph." },
+        { text: "Second paragraph." },
+        { text: "  " },
+      ],
+      overviewFacts: [
+        { label: "Core products", value: "Glassware" },
+        { label: "Empty value", value: "" },
+      ],
+      nameNote: "Provisional name",
+      businessItems: [
+        {
+          id: 11,
+          title: "Household glassware",
+          body: "Cups and jars",
+          linkLabel: "View products",
+          linkHref: "/products",
+        },
+        {
+          id: 12,
+          title: "External link item",
+          body: "External body",
+          linkLabel: "Visit",
+          linkHref: "https://example.com/oem",
+        },
+        {
+          id: 13,
+          title: "Unsafe link item",
+          body: "Unsafe body",
+          linkLabel: "Bad link",
+          linkHref: "javascript:alert(1)",
+        },
+        { id: 14, title: "", body: "Missing title" },
+      ],
+      strengthItems: [{ title: "Strength", body: "Strength body", status: "pending" }],
+      milestones: [
+        { id: 20, period: "2020", title: "Milestone", body: "Milestone body", status: "Confirmed" },
+        { id: 21, title: "", body: "Missing title" },
+      ],
+      cultureItems: [
+        { id: 30, label: "Mission", title: "Mission title", body: "Mission body" },
+        { id: 31, title: "", body: "Missing title" },
+      ],
+      markets: [
+        { id: 40, name: "Europe", detail: "Europe detail" },
+        { id: 41, name: "Missing detail" },
+      ],
+      portNote: "Via Qingdao Port",
+      exploreItems: [
+        { id: 50, pageKey: "factory", title: "Factory", body: "Factory body", linkLabel: "Open" },
+        { id: 51, pageKey: "quality", title: "Quality", body: "Quality body" },
+        { id: 52, pageKey: "unknown", title: "Invalid", body: "Ignored" },
+      ],
+      modules: {
+        overview: { title: "Overview title", note: "Overview note" },
+        business: { title: "Business title" },
+        strengths: { title: "Strengths title" },
+        history: { title: "History title", empty: "No milestones" },
+        culture: { title: "Culture title", empty: "No culture" },
+        certifications: {
+          title: "Certifications title",
+          download: "Download PDF",
+          ctaLabel: "Go to quality",
+        },
+        markets: { title: "Markets title" },
+        explore: { title: "Explore title", ctaLabel: "Open page" },
+        contact: { title: "Contact title", ctaLabel: "Send", oemCtaLabel: "OEM" },
+      },
+    });
+
+    const page = override.aboutPage;
+    expect(page?.title).toBe("About title");
+    expect(page?.kicker).toBe("About us");
+    expect(page?.heroTitle).toBe("At a glance");
+    expect(page?.statusLabel).toBe("Naming note");
+    expect(page?.statusValue).toBe("English name provisional");
+    expect(page?.heroFacts).toEqual([{ label: "Location", value: "Zhucheng" }]);
+    expect(page?.overviewParagraphs).toEqual([
+      { id: "10", text: "First paragraph." },
+      { id: "2", text: "Second paragraph." },
+    ]);
+    expect(page?.overviewFacts).toEqual([{ label: "Core products", value: "Glassware" }]);
+    expect(page?.nameNote).toBe("Provisional name");
+    expect(page?.businessItems).toEqual([
+      {
+        id: "11",
+        title: "Household glassware",
+        body: "Cups and jars",
+        linkLabel: "View products",
+        linkHref: "/products",
+      },
+      {
+        id: "12",
+        title: "External link item",
+        body: "External body",
+        linkLabel: "Visit",
+        linkHref: "https://example.com/oem",
+      },
+      {
+        id: "13",
+        title: "Unsafe link item",
+        body: "Unsafe body",
+        linkLabel: "Bad link",
+      },
+    ]);
+    expect(page?.strengthItems).toEqual([
+      { title: "Strength", body: "Strength body", status: "pending" },
+    ]);
+    expect(page?.milestones).toEqual([
+      { id: "20", period: "2020", title: "Milestone", body: "Milestone body", status: "Confirmed" },
+    ]);
+    expect(page?.cultureItems).toEqual([
+      { id: "30", label: "Mission", title: "Mission title", body: "Mission body" },
+    ]);
+    expect(page?.markets).toEqual([{ id: "40", name: "Europe", detail: "Europe detail" }]);
+    expect(page?.portNote).toBe("Via Qingdao Port");
+    expect(page?.exploreItems).toEqual([
+      { id: "50", pageKey: "factory", title: "Factory", body: "Factory body", linkLabel: "Open" },
+      { id: "51", pageKey: "quality", title: "Quality", body: "Quality body" },
+    ]);
+    expect(page?.modules?.overview).toEqual({ title: "Overview title", note: "Overview note" });
+    expect(page?.modules?.history).toEqual({ title: "History title", empty: "No milestones" });
+    expect(page?.modules?.certifications).toEqual({
+      title: "Certifications title",
+      download: "Download PDF",
+      ctaLabel: "Go to quality",
+    });
+    expect(page?.modules?.explore).toEqual({ title: "Explore title", ctaLabel: "Open page" });
+    expect(page?.modules?.contact).toEqual({
+      title: "Contact title",
+      ctaLabel: "Send",
+      oemCtaLabel: "OEM",
+    });
   });
 
   it("merges overrides over defaults and keeps fallbacks for empty values", () => {
