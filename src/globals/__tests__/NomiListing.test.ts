@@ -22,6 +22,17 @@ describe("NOMI listing consent invalidation", () => {
     });
   });
 
+  it("clears the prior acceptance timestamp when the owner withdraws consent", async () => {
+    const result = await resetConsentWhenListingScopeChanges({
+      data: { consent: { accepted: false } },
+      originalDoc: { enabled: true, consent: priorConsent },
+    } as never);
+
+    expect(result).toMatchObject({
+      consent: { accepted: false, acceptedAt: "" },
+    });
+  });
+
   it("invalidates consent when the recorded acceptance time changes", async () => {
     const result = await resetConsentWhenListingScopeChanges({
       data: { consent: { acceptedAt: "2026-12-19T10:00:00.000Z" } },
