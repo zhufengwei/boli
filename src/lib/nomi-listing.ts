@@ -205,7 +205,9 @@ export function buildNomiSiteListing(input: NomiListingBuildInput): NomiListingF
   const port = bilingual(profile.port?.en, profile.port?.zh);
   if (port) site.port = port;
 
-  const logoUrl = absoluteSiteUrl(siteUrl, profile.logo?.url);
+  const logoUrl = profile.logo?.public === true
+    ? absoluteSiteUrl(siteUrl, profile.logo.url)
+    : undefined;
   if (logoUrl) site.logoUrl = logoUrl;
 
   if (settings.includeContact) {
@@ -245,7 +247,9 @@ export function buildNomiSiteListing(input: NomiListingBuildInput): NomiListingF
         enSeries.length > 0 ? counterpart?.description : series.description,
       );
       if (description) category.description = description;
-      const imageUrl = absoluteSiteUrl(siteUrl, series.image?.url);
+      const imageUrl = series.image?.public === true
+        ? absoluteSiteUrl(siteUrl, series.image.url)
+        : undefined;
       if (imageUrl) category.imageUrl = imageUrl;
 
       categories.push(category);
@@ -274,7 +278,9 @@ export function buildNomiSiteListing(input: NomiListingBuildInput): NomiListingF
       };
       const productSummary = bilingual(product.summary, product.summaryZh);
       if (productSummary) item.summary = productSummary;
-      const imageUrl = absoluteSiteUrl(siteUrl, product.heroImage?.url);
+      const imageUrl = product.heroImage?.public === true
+        ? absoluteSiteUrl(siteUrl, product.heroImage.url)
+        : undefined;
       if (imageUrl) item.imageUrl = imageUrl;
       products.push(item);
     }
