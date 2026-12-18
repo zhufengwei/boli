@@ -263,7 +263,7 @@ export function buildNomiSiteListing(input: NomiListingBuildInput): NomiListingF
       if (seen.has(product.slug)) continue;
       seen.add(product.slug);
 
-      const name = bilingual(product.name, product.name);
+      const name = bilingual(product.name, product.nameZh ?? product.name);
       if (!name) continue;
       const item: NomiListingProduct = {
         id: product.id,
@@ -272,7 +272,7 @@ export function buildNomiSiteListing(input: NomiListingBuildInput): NomiListingF
         categoryCode,
         url: `${siteUrl}/products/${encodeURIComponent(product.slug)}`,
       };
-      const productSummary = bilingual(product.summary, product.summary);
+      const productSummary = bilingual(product.summary, product.summaryZh ?? product.summary);
       if (productSummary) item.summary = productSummary;
       const imageUrl = absoluteSiteUrl(siteUrl, product.heroImage?.url);
       if (imageUrl) item.imageUrl = imageUrl;
