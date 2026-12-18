@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   extractSiteAssets,
   mapHomepage,
+  mapModelImage,
   mapProductSeries,
   mapSiteSettings,
   mergeSeriesFallback,
@@ -208,6 +209,28 @@ describe("CMS content mappers", () => {
     expect(zh.hero?.primaryCta).toBe("查看 {modelCount} 个型号");
     expect(zh.hero?.facts).toEqual([{ value: "{seriesCount}", label: "大产品系列" }]);
     expect(zh.catalog?.title).toBe("{seriesCount} 大系列，{modelCount} 个目录型号。");
+  });
+
+  it("maps model images with localized alt text and captions", () => {
+    const asset = mapModelImage(
+      {
+        image: { filename: "sc-001.webp", width: 800, height: 600 },
+        alt: "SC-001 product photo",
+        caption: "Factory-supplied product photo.",
+      },
+      {
+        image: { filename: "sc-001.webp" },
+        alt: "SC-001 产品图",
+        caption: "工厂提供的产品图片。",
+      },
+    );
+
+    expect(asset).toEqual({
+      image: { url: "/api/media/file/sc-001.webp", width: 800, height: 600 },
+      alt: { en: "SC-001 product photo", zh: "SC-001 产品图" },
+      caption: { en: "Factory-supplied product photo.", zh: "工厂提供的产品图片。" },
+    });
+    expect(mapModelImage({}, {})).toBeUndefined();
   });
 
   it("extracts uploaded image assets with local media paths", () => {

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ModelDetail } from "@/components/ModelDetail";
 import { findModelBySlug } from "@/lib/catalog";
+import { getModelImage } from "@/lib/cms";
 
 export const dynamic = "force-dynamic";
 
@@ -28,5 +29,6 @@ export default async function ProductDetailPage({
   const { slug } = await params;
   const model = findModelBySlug(slug);
   if (!model) notFound();
-  return <ModelDetail code={model.code} />;
+  const modelImage = await getModelImage(model.code);
+  return <ModelDetail code={model.code} modelImage={modelImage} />;
 }

@@ -6,6 +6,7 @@ import {
   type CmsImage,
   type DictionaryOverride,
   type HeroSlide,
+  type ModelImageAsset,
   type ProductSeriesItem,
   type SiteAssets,
 } from "./site-content";
@@ -232,6 +233,30 @@ export function mergeSeriesFallback(
       ...(item.imageAlt === undefined && alt.imageAlt ? { imageAlt: alt.imageAlt } : {}),
     };
   });
+}
+
+export function mapModelImage(enDoc?: RawDoc, zhDoc?: RawDoc): ModelImageAsset | undefined {
+  const en = asObject(enDoc);
+  const zh = asObject(zhDoc);
+  const image = toImage(en?.image) ?? toImage(zh?.image);
+  if (!image) return undefined;
+
+  const alt: Partial<Record<Language, string>> = {};
+  const enAlt = getString(en, "alt");
+  const zhAlt = getString(zh, "alt");
+  if (enAlt) alt.en = enAlt;
+  if (zhAlt) alt.zh = zhAlt;
+
+  const caption: Partial<Record<Language, string>> = {};
+  const enCaption = getString(en, "caption");
+  const zhCaption = getString(zh, "caption");
+  if (enCaption) caption.en = enCaption;
+  if (zhCaption) caption.zh = zhCaption;
+
+  const asset: ModelImageAsset = { image };
+  if (hasKeys(alt)) asset.alt = alt;
+  if (hasKeys(caption)) asset.caption = caption;
+  return asset;
 }
 
 export function mapHomepage(doc: RawDoc): DictionaryOverride {

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { CmsImage } from "@/components/CmsImage";
 import { useLanguage } from "@/components/LanguageProvider";
 import { CollectionMark } from "@/components/visuals/CollectionMark";
 import {
@@ -8,9 +9,16 @@ import {
   modelHref,
   modelsForCollection,
 } from "@/lib/catalog";
+import type { ModelImageAsset } from "@/lib/site-content";
 
-export function ModelDetail({ code }: { code: string }) {
-  const { t, series } = useLanguage();
+export function ModelDetail({
+  code,
+  modelImage,
+}: {
+  code: string;
+  modelImage?: ModelImageAsset;
+}) {
+  const { t, series, lang } = useLanguage();
   const model = findModelByCode(code);
   if (!model) return null;
 
@@ -24,6 +32,11 @@ export function ModelDetail({ code }: { code: string }) {
     collection.prefix;
   const labels = t.pages.modelDetail;
   const otherModels = modelsForCollection(collection).filter((item) => item !== model.code);
+  const imageAlt =
+    modelImage?.alt?.[lang] ||
+    modelImage?.image.alt ||
+    labels.productImageAlt.replace("{code}", model.code);
+  const imageCaption = modelImage?.caption?.[lang];
 
   const specRows = [
     { label: labels.materialLabel, value: labels.materialValue },
@@ -42,11 +55,27 @@ export function ModelDetail({ code }: { code: string }) {
         </Link>
 
         <div className="model-layout">
-          <div className="model-visual">
-            <CollectionMark id={collection.id} label={t.catalog.seriesMarkAria} />
-            <p className="model-code-large">{model.code}</p>
-            <p className="model-series-name">{collectionName}</p>
-            <p className="model-visual-caption">{labels.illustrativeNote}</p>
+          <div className="model-visual-column">
+            <div className="model-visual">
+              <CollectionMark id={collection.id} label={t.catalog.seriesMarkAria} />
+              <p className="model-code-large">{model.code}</p>
+              <p className="model-series-name">{collectionName}</p>
+              <p className="model-visual-caption">{labels.illustrativeNote}</p>
+            </div>
+            {modelImage ? (
+              <figure className="model-product-figure">
+                <CmsImage
+                  className="model-product-photo"
+                  image={modelImage.image}
+                  alt={imageAlt}
+                />
+                {imageCaption && (
+                  <figcaption className="model-product-caption">{imageCaption}</figcaption>
+                )}
+              </figure>
+            ) : (
+              <p className="model-product-empty">{labels.productImagePending}</p>
+            )}
           </div>
 
           <div className="model-detail">

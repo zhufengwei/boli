@@ -13,6 +13,7 @@ import { ProductSeries } from "./src/collections/ProductSeries";
 import { Inquiries } from "./src/collections/Inquiries";
 import { Media } from "./src/collections/Media";
 import { MediaCategories } from "./src/collections/MediaCategories";
+import { ModelImages } from "./src/collections/ModelImages";
 import { SitePages } from "./src/collections/SitePages";
 import { SiteSettings } from "./src/globals/SiteSettings";
 import { Homepage } from "./src/globals/Homepage";
@@ -43,6 +44,7 @@ export default buildConfig({
     Categories,
     ProductSeries,
     MediaCategories,
+    ModelImages,
     Inquiries,
     Media,
     SitePages,

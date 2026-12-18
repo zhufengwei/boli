@@ -16,6 +16,12 @@ export interface CmsImage {
   height?: number;
 }
 
+export interface ModelImageAsset {
+  image: CmsImage;
+  alt?: Partial<Record<Language, string>>;
+  caption?: Partial<Record<Language, string>>;
+}
+
 export interface HeroSlide {
   id: string;
   image: CmsImage;

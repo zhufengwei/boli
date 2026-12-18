@@ -51,13 +51,13 @@ Next.js 15 + React 19 + Payload CMS 3.75 + PostgreSQL 16。前台面向海外客
 ```bash
 npm run lint       # ESLint（Next.js core-web-vitals + TypeScript）
 npm run typecheck  # tsc --noEmit
-npm test           # Vitest + Testing Library（48 个测试）
+npm test           # Vitest + Testing Library（50 个测试）
 npm run build      # Next.js 生产构建（含 78 个型号详情路由，按需动态渲染）
 ```
 
 ## 后台与数据结构
 
-- 集合：Users、Products、Categories（产品分类（产品库））、Product Series（首页产品系列）、Media Categories（媒体分类）、Media（媒体库）、Inquiries、Site Pages。
+- 集合：Users、Products、Categories（产品分类（产品库））、Product Series（首页产品系列）、Media Categories（媒体分类）、Model Images（产品型号图）、Media（媒体库）、Inquiries、Site Pages。
 - 全局内容（网站管理）：
   - `网站信息`（`site-settings`）：品牌字标/副标题、SEO 标题与描述、网站 Logo、企业中英文名称、地址、主要港口、主营产品、经营范围、合作方式、销售邮箱/电话/WhatsApp、页脚简介/视觉图说明/合规说明/版权后缀。
   - `首页内容`（`homepage`）：Hero 文案与「首屏轮播图」数组（每张可上传图片并单独填写中英文替代文字与说明；多张时自动轮播 + 上一张/下一张/圆点手动切换，悬停或聚焦暂停，系统开启减少动态效果时停止自动播放；为空时兼容旧版单图或默认 SVG）、企业简介、产品系列区文案、工厂与生产文案及工厂图、质量与合规、出口市场与路线图、联系区文案。工厂图、路线图等图片均为可选上传字段，上传后替换默认 SVG，未上传时保持默认示意图。Hero 数据条目、主按钮文字与产品系列区标题支持占位符 `{seriesCount}`（当前显示的首页产品系列数）与 `{modelCount}`（当前目录型号总数），前台按最新产品系列自动替换；旧版已写入的默认统计文案会自动按占位符处理。
@@ -65,6 +65,7 @@ npm run build      # Next.js 生产构建（含 78 个型号详情路由，按�
 - `产品分类（产品库）`（`categories`，内容管理）：预留给产品库使用的内部分类，目前**不会**显示在首页；如需在首页新增系列，请到「网站管理 → 首页产品系列」维护。
 - 后台支持双语内容（Payload localization：`en` / `zh`）：编辑全局或产品系列时可在顶部「语言环境」切换 English / 简体中文分别维护；前台按当前语言读取对应内容，未填写时回退内置文案。
 - `媒体分类`（`media-categories`，内容管理）：用于给媒体库图片分类，包含分类名称（唯一）、分类说明与排序值；种子脚本默认创建「首页首屏、产品系列、工厂与生产、出口市场、品牌与标识、其他」六个分类，可在后台增删改。
+- `产品型号图`（`model-images`，内容管理）：为 78 个产品内页型号分别上传对应产品图。每条记录填写型号代码（如 SC-001，需存在于目录）并选择媒体库图片，可填写中英文替代文字与图片说明；保存后对应型号内页黑色展示框下方立即显示，未上传时显示“该型号的产品图片待上传”。如上传示意图需在图片说明中注明非实拍。
 - 媒体库（Media）已开放公开读取；已安装并启用 `sharp`，支持图片尺寸生成。本地文件保存于 `media/`（已 gitignore，Docker 中挂载 `media_data` 卷）。每个媒体文件可在侧栏选择「媒体分类」，媒体库列表默认显示分类列，便于按分类查找与管理。
 - 后台默认简体中文界面（Payload i18n `zh`，回退语言 `zh`，同时保留英文选项）；集合、字段、状态选项与导航分组均已使用中文标签。可在「账号 → Payload 设置 → 语言」切换 English。
 - `Inquiries` 新增字段：`interest`、`models`、`quantity`、`language`；保留原有 `product` 合并字段兼容旧数据。
