@@ -33,7 +33,7 @@ describe("homepage", () => {
     }
 
     expect(screen.getByRole("heading", { name: "A glass manufacturer based in Zhucheng, Shandong." })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Four collections. 78 catalog models." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "4 collections. 78 catalog models." })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /Automated lines/ })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Quality that is checked, model by model." })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Serving buyers across three regions." })).toBeInTheDocument();
@@ -132,7 +132,7 @@ describe("homepage", () => {
     expect(screen.getByRole("button", { name: "中文" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("button", { name: "EN" })).toHaveAttribute("aria-pressed", "false");
     expect(screen.getAllByRole("link", { name: /^[A-Z]{2}-\d{3} — / })).toHaveLength(78);
-    expect(screen.getByText("四大系列，78 个目录型号。")).toBeInTheDocument();
+    expect(screen.getByText("4 大系列，78 个目录型号。")).toBeInTheDocument();
     expect(screen.getByText("我们不会声称所有产品均已获得 FDA 或 LFGB 认证。", { exact: false })).toBeInTheDocument();
     expect(window.localStorage.getItem("xintyiyuan-language")).toBe("zh");
 

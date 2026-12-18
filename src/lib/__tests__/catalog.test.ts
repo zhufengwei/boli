@@ -3,10 +3,12 @@ import {
   CATALOG_COLLECTIONS,
   TOTAL_MODELS,
   allModelSlugs,
+  catalogStatsForSeries,
   collectionCount,
   findModelByCode,
   findModelBySlug,
   formatModelCode,
+  interpolateCatalogStats,
   modelHref,
   modelRangeLabel,
   modelsForCollection,
@@ -66,6 +68,39 @@ describe("catalog data", () => {
     expect(findModelByCode("XX-001")).toBeNull();
     expect(findModelByCode("SC-1")).toBeNull();
     expect(findModelBySlug("classic-tumbler")).toBeNull();
+  });
+
+  it("computes catalog statistics from the currently visible series", () => {
+    const defaults = CATALOG_COLLECTIONS.map((collection) => ({ code: collection.prefix }));
+    expect(catalogStatsForSeries(defaults)).toEqual({ seriesCount: 4, modelCount: 78 });
+    expect(catalogStatsForSeries([...defaults, { code: "NEW-1" }])).toEqual({
+      seriesCount: 5,
+      modelCount: 78,
+    });
+    expect(catalogStatsForSeries([{ code: "SC" }])).toEqual({ seriesCount: 1, modelCount: 30 });
+    expect(
+      catalogStatsForSeries([{ code: "NEW", docId: "7" }], [
+        { seriesId: "7" },
+        { seriesId: "7" },
+        { seriesId: "8" },
+      ]),
+    ).toEqual({ seriesCount: 1, modelCount: 2 });
+    expect(catalogStatsForSeries([])).toEqual({ seriesCount: 0, modelCount: 0 });
+    expect(
+      interpolateCatalogStats("{seriesCount} collections. {modelCount} catalog models.", {
+        seriesCount: 5,
+        modelCount: 78,
+      }),
+    ).toBe("5 collections. 78 catalog models.");
+    expect(
+      interpolateCatalogStats("Explore {modelCount} models", { seriesCount: 1, modelCount: 1 }),
+    ).toBe("Explore 1 model");
+    expect(
+      interpolateCatalogStats("{seriesCount} collections. {modelCount} catalog models.", {
+        seriesCount: 1,
+        modelCount: 1,
+      }),
+    ).toBe("1 collection. 1 catalog model.");
   });
 
   it("lists 78 unique model slugs and model detail links", () => {

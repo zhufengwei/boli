@@ -1,10 +1,11 @@
 "use client";
 
 import { useLanguage } from "@/components/LanguageProvider";
+import { CmsImage } from "@/components/CmsImage";
 import { ProductionLineDiagram } from "@/components/visuals/ProductionLineDiagram";
 
 export function FactorySection({ asPage = false }: { asPage?: boolean }) {
-  const { t } = useLanguage();
+  const { t, assets } = useLanguage();
   const Heading = asPage ? "h1" : "h2";
 
   return (
@@ -21,7 +22,11 @@ export function FactorySection({ asPage = false }: { asPage?: boolean }) {
 
           <figure className="factory-figure">
             <div className="diagram-frame">
-              <ProductionLineDiagram label={t.factory.visualAria} />
+              {assets.factory ? (
+                <CmsImage className="factory-photo" image={assets.factory} alt={t.factory.visualAria} />
+              ) : (
+                <ProductionLineDiagram label={t.factory.visualAria} />
+              )}
             </div>
             <figcaption>
               <p className="visual-caption visual-caption-dark">{t.factory.visualCaption}</p>

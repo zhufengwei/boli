@@ -1,16 +1,31 @@
 "use client";
 
 import { useLanguage } from "@/components/LanguageProvider";
-import { GlasswareScene } from "@/components/visuals/GlasswareScene";
+import { HeroCarousel } from "@/components/home/HeroCarousel";
 import {
-  CATALOG_COLLECTIONS,
+  catalogStatsForSeries,
   collectionAnchorId,
   collectionCount,
+  findCatalogCollectionByCode,
+  interpolateCatalogStats,
   modelRangeLabel,
 } from "@/lib/catalog";
+import type { CmsProduct, HeroSlide } from "@/lib/site-content";
 
-export function Hero() {
-  const { t } = useLanguage();
+export function Hero({ products = [] }: { products?: CmsProduct[] }) {
+  const { t, assets, series } = useLanguage();
+  const stats = catalogStatsForSeries(series, products);
+  const hasSeries = series.length > 0;
+  const hasStatsPlaceholder = (value: string) => /\{(?:seriesCount|modelCount)\}/.test(value);
+  const showPrimaryCta = hasSeries || !hasStatsPlaceholder(t.hero.primaryCta);
+  const facts = hasSeries
+    ? t.hero.facts
+    : t.hero.facts.filter((fact) => !hasStatsPlaceholder(fact.value));
+  const slides: HeroSlide[] = assets.heroSlides?.length
+    ? assets.heroSlides
+    : assets.hero
+      ? [{ id: "legacy", image: assets.hero }]
+      : [];
 
   return (
     <section id="home" className="hero" aria-labelledby="hero-title">
@@ -22,9 +37,11 @@ export function Hero() {
           </h1>
           <p className="hero-body">{t.hero.body}</p>
           <div className="hero-actions">
-            <a className="button button-light" href="#products">
-              {t.hero.primaryCta}
-            </a>
+            {showPrimaryCta && (
+              <a className="button button-light" href="#products">
+                {interpolateCatalogStats(t.hero.primaryCta, stats)}
+              </a>
+            )}
             <a className="button button-ghost" href="#contact">
               {t.hero.secondaryCta}
             </a>
@@ -32,38 +49,54 @@ export function Hero() {
         </div>
 
         <div className="hero-visual">
-          <div className="hero-stage">
-            <GlasswareScene label={t.hero.visualAria} />
-          </div>
-          <p className="visual-caption visual-caption-dark">{t.hero.visualCaption}</p>
+          <HeroCarousel
+            slides={slides}
+            fallbackAlt={t.hero.visualAria}
+            fallbackCaption={t.hero.visualCaption}
+            labels={{
+              label: t.hero.carouselLabel,
+              prev: t.hero.carouselPrev,
+              next: t.hero.carouselNext,
+              goTo: t.hero.carouselGoTo,
+            }}
+          />
 
-          <nav className="catalog-index" aria-label={t.hero.indexTitle}>
-            <p className="catalog-index-title">{t.hero.indexTitle}</p>
-            <ul>
-              {CATALOG_COLLECTIONS.map((collection) => (
-                <li key={collection.id}>
-                  <a href={`#${collectionAnchorId(collection.id)}`}>
-                    <span className="index-top">
-                      <span className="index-code mono">{modelRangeLabel(collection)}</span>
-                      <span className="index-count">
-                        {collectionCount(collection)} {t.catalog.countUnit}
-                      </span>
-                    </span>
-                    <span className="index-name">{t.catalog.collections[collection.id].name}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          {hasSeries && (
+            <nav className="catalog-index" aria-label={t.hero.indexTitle}>
+              <p className="catalog-index-title">{t.hero.indexTitle}</p>
+              <ul>
+                {series.map((item) => {
+                  const catalogCollection = findCatalogCollectionByCode(item.code);
+                  return (
+                    <li key={item.id}>
+                      <a href={`#${collectionAnchorId(item.id)}`}>
+                        <span className="index-top">
+                          <span className="index-code mono">
+                            {catalogCollection ? modelRangeLabel(catalogCollection) : item.code}
+                          </span>
+                          {catalogCollection && (
+                            <span className="index-count">
+                              {collectionCount(catalogCollection)} {t.catalog.countUnit}
+                            </span>
+                          )}
+                        </span>
+                        <span className="index-name">{item.name}</span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+          )}
         </div>
       </div>
 
       <div className="container">
         <dl className="facts-ledger">
-          {t.hero.facts.map((fact) => (
+          {facts.map((fact) => (
             <div key={fact.label}>
               <dt>{fact.label}</dt>
-              <dd className="display">{fact.value}</dd>
+              <dd className="display">{interpolateCatalogStats(fact.value, stats)}</dd>
             </div>
           ))}
         </dl>
