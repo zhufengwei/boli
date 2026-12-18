@@ -28,6 +28,9 @@ export const Media: CollectionConfig = {
   admin: {
     group: "媒体库",
     defaultColumns: ["filename", "alt", "updatedAt"],
+    components: {
+      beforeList: ["@/components/admin/MediaPickerFolders#MediaPickerFolders"],
+    },
     description:
       "媒体库按文件夹管理：默认进入文件夹视图，点击文件夹即可进入查看该文件夹下的子文件夹与图片（左上角可返回上级）。点击「创建文件夹」可新建分类文件夹；上传或编辑图片时可选择所属文件夹，未指定时自动归入「未分类」。",
   },

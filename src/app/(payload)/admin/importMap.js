@@ -23,6 +23,7 @@ import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { FolderTableCell as FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { FolderField as FolderField_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
+import { MediaPickerFolders as MediaPickerFolders_64f21bcf49d21890792f8e4ed0080875 } from '@/components/admin/MediaPickerFolders'
 import { FolderTypeField as FolderTypeField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
 import { MediaDefaultFolderView as MediaDefaultFolderView_52b09d107c45a5210a38bbedadc680a7 } from '@/components/admin/MediaDefaultFolderView'
 import { MediaFolderSingleClick as MediaFolderSingleClick_b66e34ac83b4e0b81c996797614d48d8 } from '@/components/admin/MediaFolderSingleClick'
@@ -55,6 +56,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/next/rsc#FolderTableCell": FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/next/rsc#FolderField": FolderField_f9c02e79a4aed9a3924487c0cd4cafb1,
+  "@/components/admin/MediaPickerFolders#MediaPickerFolders": MediaPickerFolders_64f21bcf49d21890792f8e4ed0080875,
   "@payloadcms/next/client#FolderTypeField": FolderTypeField_2b8867833a34864a02ddf429b0728a40,
   "@/components/admin/MediaDefaultFolderView#MediaDefaultFolderView": MediaDefaultFolderView_52b09d107c45a5210a38bbedadc680a7,
   "@/components/admin/MediaFolderSingleClick#MediaFolderSingleClick": MediaFolderSingleClick_b66e34ac83b4e0b81c996797614d48d8,
