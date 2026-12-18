@@ -90,7 +90,7 @@ export const Homepage: GlobalConfig = {
       label: "产品系列区",
       admin: {
         description:
-          "各系列的名称、描述、图片、排序和显示状态请在「网站管理 → 产品系列」中单独管理。",
+          "各系列的名称、描述、图片、排序和显示状态请在「网站管理 → 首页产品系列」中单独管理。",
       },
       fields: [
         localizedText("kicker", "顶部小标题"),
@@ -100,7 +100,7 @@ export const Homepage: GlobalConfig = {
       ],
     },
     {
-      // 旧版固定四系列字段：现已迁移到独立的「产品系列」集合，前台不再读取。
+      // 旧版固定系列字段：现已迁移到独立的「首页产品系列」集合，前台不再读取。
       // 保留隐藏字段以避免开发环境 schema 推送时删除已有数据库列。
       name: "collectionSc",
       type: "group",

@@ -3,13 +3,13 @@ import { imageUpload, localizedText, localizedTextarea } from "@/globals/fields"
 
 export const ProductSeries: CollectionConfig = {
   slug: "product-series",
-  labels: { singular: "产品系列", plural: "产品系列" },
+  labels: { singular: "首页产品系列", plural: "首页产品系列" },
   admin: {
     useAsTitle: "name",
     defaultColumns: ["code", "name", "sortOrder", "visible", "updatedAt"],
     group: "网站管理",
     description:
-      "首页与产品页展示的产品系列。点击「新增产品系列」即可添加新系列；排序值越小越靠前。",
+      "首页与产品页展示的产品系列。点击「新增首页产品系列」即可添加新系列，保存并启用显示后前台首页立即出现；排序值越小越靠前。",
   },
   access: { read: () => true },
   defaultSort: "sortOrder",
