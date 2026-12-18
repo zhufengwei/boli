@@ -85,3 +85,35 @@ export interface FactoryExportStandardItem {
   documents?: string;
   file?: FactoryFileAsset;
 }
+
+export type FactoryCapacityPeriod = "day" | "month" | "year" | "order";
+
+export type FactoryOrderTypeToken = "regular" | "oemOdm" | "sample" | "trial" | "rush";
+
+export type FactoryTrialSupport = "supported" | "notSupported" | "perProject";
+
+export type FactoryOrderStatus = "open" | "tight" | "paused" | "perProject";
+
+export interface FactoryProductionType {
+  id?: string;
+  name: string;
+  description?: string;
+  capacityValue?: string;
+  capacityUnit?: string;
+  capacityPeriod?: FactoryCapacityPeriod;
+  capacityBasis?: string;
+  orderTypes?: FactoryOrderTypeToken[];
+  moq?: string;
+  batchRange?: string;
+  maxOrder?: string;
+  trialSupport?: FactoryTrialSupport;
+  trialRange?: string;
+  trialLeadTime?: string;
+  sampleNote?: string;
+  leadTime?: string;
+  leadTimeBasis?: string;
+  peakSeasonNote?: string;
+  orderStatus?: FactoryOrderStatus;
+  statusUpdatedAt?: string;
+  orderNote?: string;
+}

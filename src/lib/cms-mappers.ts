@@ -8,8 +8,13 @@ import type {
   FactoryFileAsset,
   FactoryImageAsset,
   FactoryPhotoItem,
+  FactoryProductionType,
   FactoryReportItem,
   FactoryVideoItem,
+  FactoryCapacityPeriod,
+  FactoryOrderStatus,
+  FactoryOrderTypeToken,
+  FactoryTrialSupport,
 } from "./factory-types";
 import {
   defaultSeriesForLanguage,
@@ -592,6 +597,17 @@ function setTextField(target: Record<string, unknown>, key: string, value: unkno
   if (trimmed) target[key] = trimmed;
 }
 
+const CAPACITY_PERIODS = new Set<FactoryCapacityPeriod>(["day", "month", "year", "order"]);
+const ORDER_TYPES = new Set<FactoryOrderTypeToken>([
+  "regular",
+  "oemOdm",
+  "sample",
+  "trial",
+  "rush",
+]);
+const TRIAL_SUPPORT = new Set<FactoryTrialSupport>(["supported", "notSupported", "perProject"]);
+const ORDER_STATUSES = new Set<FactoryOrderStatus>(["open", "tight", "paused", "perProject"]);
+
 function mapStatusItems(value: unknown): { title: string; body: string; status?: string }[] {
   return getRows({ items: value }, "items").flatMap((row) => {
     const title = getString(row, "title");
@@ -677,7 +693,16 @@ export function mapFactoryPage(doc: RawDoc): DictionaryOverride {
       if (hasKeys(item)) modulesFrag.process = item;
     }
 
-    for (const key of ["capacity", "rnd", "warehouse"]) {
+    const capacityDoc = asObject(modules.capacity);
+    if (capacityDoc) {
+      const item: Record<string, unknown> = {};
+      for (const field of ["title", "lead", "empty", "note"]) {
+        setTextField(item, field, getString(capacityDoc, field));
+      }
+      if (hasKeys(item)) modulesFrag.capacity = item;
+    }
+
+    for (const key of ["rnd", "warehouse"]) {
       const group = asObject(modules[key]);
       if (!group) continue;
       const item: Record<string, unknown> = {};
@@ -851,6 +876,58 @@ export function mapFactoryPage(doc: RawDoc): DictionaryOverride {
     equipmentList.push(item);
   }
   if (equipmentList.length) frag.equipmentList = equipmentList;
+
+  const productionTypes: FactoryProductionType[] = [];
+  for (const [index, row] of getRows(doc, "productionTypes").entries()) {
+    if (row.visible === false) continue;
+    const name = getString(row, "name");
+    if (!name) continue;
+    const item: FactoryProductionType = { id: idOf(row, index), name };
+
+    const optionalFields = [
+      "description",
+      "capacityValue",
+      "capacityUnit",
+      "capacityBasis",
+      "moq",
+      "batchRange",
+      "maxOrder",
+      "trialRange",
+      "trialLeadTime",
+      "sampleNote",
+      "leadTime",
+      "leadTimeBasis",
+      "peakSeasonNote",
+      "statusUpdatedAt",
+      "orderNote",
+    ] as const;
+    for (const field of optionalFields) {
+      const value = getString(row, field);
+      if (value) item[field] = value;
+    }
+
+    const period = getString(row, "capacityPeriod");
+    if (period && CAPACITY_PERIODS.has(period as FactoryCapacityPeriod)) {
+      item.capacityPeriod = period as FactoryCapacityPeriod;
+    }
+    const orderTypes = Array.isArray(row.orderTypes)
+      ? row.orderTypes.filter(
+          (value): value is FactoryOrderTypeToken =>
+            typeof value === "string" && ORDER_TYPES.has(value as FactoryOrderTypeToken),
+        )
+      : [];
+    if (orderTypes.length) item.orderTypes = orderTypes;
+    const trialSupport = getString(row, "trialSupport");
+    if (trialSupport && TRIAL_SUPPORT.has(trialSupport as FactoryTrialSupport)) {
+      item.trialSupport = trialSupport as FactoryTrialSupport;
+    }
+    const orderStatus = getString(row, "orderStatus");
+    if (orderStatus && ORDER_STATUSES.has(orderStatus as FactoryOrderStatus)) {
+      item.orderStatus = orderStatus as FactoryOrderStatus;
+    }
+    productionTypes.push(item);
+  }
+  if (productionTypes.length) frag.productionTypes = productionTypes;
 
   return hasKeys(frag) ? ({ factoryPage: frag } as DictionaryOverride) : {};
 }

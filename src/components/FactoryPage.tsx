@@ -4,7 +4,189 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { CmsImage } from "@/components/CmsImage";
 import { useLanguage } from "@/components/LanguageProvider";
-import type { FactoryFileAsset, FactoryImageAsset } from "@/lib/factory-types";
+import type {
+  FactoryFileAsset,
+  FactoryImageAsset,
+  FactoryProductionType,
+  FactoryCapacityPeriod,
+  FactoryOrderStatus,
+  FactoryOrderTypeToken,
+  FactoryTrialSupport,
+} from "@/lib/factory-types";
+import { dictionaries } from "@/lib/i18n";
+
+type CapacityCopy = (typeof dictionaries)["en"]["factoryPage"]["modules"]["capacity"];
+
+function periodLabel(period: FactoryCapacityPeriod | undefined, c: CapacityCopy): string | undefined {
+  switch (period) {
+    case "day":
+      return c.periodDay;
+    case "month":
+      return c.periodMonth;
+    case "year":
+      return c.periodYear;
+    case "order":
+      return c.periodOrder;
+    default:
+      return undefined;
+  }
+}
+
+function orderTypeLabel(token: FactoryOrderTypeToken, c: CapacityCopy): string {
+  switch (token) {
+    case "regular":
+      return c.orderTypeRegular;
+    case "oemOdm":
+      return c.orderTypeOem;
+    case "sample":
+      return c.orderTypeSample;
+    case "trial":
+      return c.orderTypeTrial;
+    case "rush":
+      return c.orderTypeRush;
+  }
+}
+
+function trialSupportLabel(token: FactoryTrialSupport, c: CapacityCopy): string {
+  switch (token) {
+    case "supported":
+      return c.trialSupported;
+    case "notSupported":
+      return c.trialNotSupported;
+    case "perProject":
+      return c.trialPerProject;
+  }
+}
+
+function orderStatusLabel(status: FactoryOrderStatus, c: CapacityCopy): string {
+  switch (status) {
+    case "open":
+      return c.statusOpen;
+    case "tight":
+      return c.statusTight;
+    case "paused":
+      return c.statusPaused;
+    case "perProject":
+      return c.statusPerProject;
+  }
+}
+
+interface OrderRow {
+  label: string;
+  value?: string;
+  wide?: boolean;
+}
+
+function CapacityCard({
+  item,
+  c,
+  pending,
+}: {
+  item: FactoryProductionType;
+  c: CapacityCopy;
+  pending: string;
+}) {
+  const period = periodLabel(item.capacityPeriod, c);
+  const orderRows: OrderRow[] = [
+    { label: c.moqLabel, value: item.moq },
+    { label: c.batchRangeLabel, value: item.batchRange },
+    { label: c.maxOrderLabel, value: item.maxOrder },
+    {
+      label: c.trialSupportLabel,
+      value: item.trialSupport ? trialSupportLabel(item.trialSupport, c) : undefined,
+    },
+    { label: c.trialRangeLabel, value: item.trialRange },
+    { label: c.trialLeadTimeLabel, value: item.trialLeadTime },
+    { label: c.sampleNoteLabel, value: item.sampleNote, wide: true },
+    { label: c.leadTimeLabel, value: item.leadTime },
+    { label: c.leadTimeBasisLabel, value: item.leadTimeBasis, wide: true },
+    { label: c.peakSeasonLabel, value: item.peakSeasonNote, wide: true },
+    { label: c.orderNoteLabel, value: item.orderNote, wide: true },
+  ];
+  const filledOrderRows = orderRows.filter(
+    (row): row is { label: string; value: string; wide?: boolean } => Boolean(row.value),
+  );
+  const orderTypes = item.orderTypes ?? [];
+  const hasOrderIntake = orderTypes.length > 0 || filledOrderRows.length > 0;
+
+  return (
+    <article className="factory-capacity-card">
+      <header className="factory-capacity-head">
+        <div className="factory-capacity-title">
+          <h3>{item.name}</h3>
+          {item.description && <p className="factory-capacity-desc">{item.description}</p>}
+        </div>
+        {item.orderStatus && (
+          <div className="factory-order-status-wrap">
+            <span className="factory-capacity-label">{c.statusLabel}</span>
+            <span className={`factory-order-status is-${item.orderStatus}`}>
+              <span className="factory-order-status-dot" aria-hidden="true" />
+              {orderStatusLabel(item.orderStatus, c)}
+            </span>
+            {item.statusUpdatedAt && (
+              <span className="factory-order-status-date">
+                {c.statusUpdatedLabel} {item.statusUpdatedAt}
+              </span>
+            )}
+          </div>
+        )}
+      </header>
+
+      <div className="factory-capacity-body">
+        <section className="factory-capacity-block" aria-label={c.capacityLabel}>
+          <p className="factory-capacity-label">{c.capacityLabel}</p>
+          {item.capacityValue ? (
+            <p className="factory-capacity-metric">
+              <strong>{item.capacityValue}</strong>
+              {item.capacityUnit && <span className="factory-capacity-unit">{item.capacityUnit}</span>}
+              {period && <span className="factory-capacity-period">{period}</span>}
+            </p>
+          ) : (
+            <span className="factory-tag is-pending">{pending}</span>
+          )}
+          {item.capacityBasis && (
+            <p className="factory-capacity-basis">
+              <span>{c.basisLabel}</span>
+              {item.capacityBasis}
+            </p>
+          )}
+        </section>
+
+        <section className="factory-capacity-block" aria-label={c.orderIntakeTitle}>
+          <p className="factory-capacity-label">{c.orderIntakeTitle}</p>
+          {hasOrderIntake ? (
+            <>
+              {orderTypes.length > 0 && (
+                <div className="factory-order-types">
+                  <span className="factory-order-types-label">{c.orderTypesLabel}</span>
+                  <ul>
+                    {orderTypes.map((token) => (
+                      <li key={token} className="factory-tag">
+                        {orderTypeLabel(token, c)}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {filledOrderRows.length > 0 && (
+                <dl className="factory-order-grid">
+                  {filledOrderRows.map((row) => (
+                    <div key={row.label} className={row.wide ? "is-wide" : undefined}>
+                      <dt>{row.label}</dt>
+                      <dd>{row.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </>
+          ) : (
+            <p className="factory-order-empty">{c.orderIntakeEmpty}</p>
+          )}
+        </section>
+      </div>
+    </article>
+  );
+}
 
 const MODULE_ORDER = [
   "overview",
@@ -526,17 +708,20 @@ export function FactoryPage() {
             title={m.capacity.title}
             lead={m.capacity.lead}
           >
-            <div className="factory-card-grid">
-              {m.capacity.items.map((item) => (
-                <article key={item.title} className="factory-info-card">
-                  <div className="factory-info-card-head">
-                    <h3>{item.title}</h3>
-                    <StatusTag status={item.status} pendingLabel={p.pending} />
-                  </div>
-                  <p>{item.body}</p>
-                </article>
-              ))}
-            </div>
+            {p.productionTypes.length > 0 ? (
+              <div className="factory-capacity-list">
+                {p.productionTypes.map((item) => (
+                  <CapacityCard
+                    key={item.id ?? item.name}
+                    item={item}
+                    c={m.capacity}
+                    pending={p.pending}
+                  />
+                ))}
+              </div>
+            ) : (
+              <p className="factory-empty-state">{m.capacity.empty}</p>
+            )}
             <p className="factory-note">{m.capacity.note}</p>
           </FactoryModule>
 

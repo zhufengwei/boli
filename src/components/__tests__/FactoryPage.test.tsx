@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
@@ -75,11 +75,18 @@ describe("Factory page", () => {
   });
 
   it("marks unverified factory, equipment, capacity and warehouse details as pending", () => {
-    renderWithLanguage(<FactoryPage />);
+    const { container } = renderWithLanguage(<FactoryPage />);
 
-    expect(screen.getAllByText("Pending").length).toBeGreaterThanOrEqual(8);
-    expect(screen.getByText(/No estimated figures are published/)).toBeInTheDocument();
+    expect(screen.getAllByText("Pending").length).toBeGreaterThanOrEqual(7);
+    expect(
+      screen.getByText("No production types and actual capacity data have been added yet."),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/figures with different units or periods are not summed/)).toBeInTheDocument();
     expect(screen.getAllByText(/have not yet been supplied by the factory/).length).toBeGreaterThan(0);
+
+    const capacityModule = container.querySelector("#factory-capacity");
+    expect(capacityModule).not.toBeNull();
+    expect(capacityModule?.querySelector(".factory-empty-state")).not.toBeNull();
 
     const table = screen.getByRole("table");
     expect(table).toBeInTheDocument();
@@ -115,7 +122,88 @@ describe("Factory page", () => {
     for (const title of FACTORY_MODULE_TITLES_ZH) {
       expect(screen.getByRole("heading", { level: 2, name: title })).toBeInTheDocument();
     }
-    expect(screen.getAllByText("待补充").length).toBeGreaterThanOrEqual(8);
+    expect(screen.getAllByText("待补充").length).toBeGreaterThanOrEqual(7);
+    expect(screen.getByText("尚未录入生产类型及实际产能。")).toBeInTheDocument();
+  });
+
+  it("renders custom production types with actual capacity, order intake and optional order status", () => {
+    const content: SiteContent = {
+      en: {
+        factoryPage: {
+          productionTypes: [
+            {
+              id: "pt1",
+              name: "Hand-blown glassware",
+              description: "Mouth-blown high-borosilicate items",
+              capacityValue: "12,000",
+              capacityUnit: "pieces",
+              capacityPeriod: "day",
+              capacityBasis: "Two shifts, 8 hours each",
+              orderTypes: ["regular", "oemOdm", "trial"],
+              moq: "1,000 pieces",
+              batchRange: "5,000–20,000 pieces",
+              maxOrder: "50,000 pieces",
+              trialSupport: "supported",
+              trialRange: "50–500 pieces",
+              trialLeadTime: "7–10 working days",
+              leadTime: "25–35 days",
+              leadTimeBasis: "After deposit and pre-production sample approval",
+              orderStatus: "tight",
+              statusUpdatedAt: "2026-12-18",
+              orderNote: "Peak season schedule applies.",
+            },
+            {
+              id: "pt2",
+              name: "Pressed glassware",
+            },
+          ],
+        },
+      },
+      zh: {},
+    };
+
+    const { container } = render(
+      <LanguageProvider content={content}>
+        <Header />
+        <FactoryPage />
+      </LanguageProvider>,
+    );
+
+    const cards = container.querySelectorAll(".factory-capacity-card");
+    expect(cards).toHaveLength(2);
+    const firstCard = within(cards[0] as HTMLElement);
+    const secondCard = within(cards[1] as HTMLElement);
+
+    expect(
+      screen.getByRole("heading", { level: 3, name: "Hand-blown glassware" }),
+    ).toBeInTheDocument();
+    expect(firstCard.getByText("Mouth-blown high-borosilicate items")).toBeInTheDocument();
+    expect(firstCard.getByText("12,000")).toBeInTheDocument();
+    expect(firstCard.getByText("pieces")).toBeInTheDocument();
+    expect(firstCard.getByText("per day")).toBeInTheDocument();
+    expect(firstCard.getByText("Two shifts, 8 hours each")).toBeInTheDocument();
+
+    expect(firstCard.getByText("Regular bulk orders")).toBeInTheDocument();
+    expect(firstCard.getByText("OEM/ODM orders")).toBeInTheDocument();
+    expect(firstCard.getByText("Small-batch trial production")).toBeInTheDocument();
+    expect(firstCard.getByText("MOQ")).toBeInTheDocument();
+    expect(firstCard.getByText("1,000 pieces")).toBeInTheDocument();
+    expect(firstCard.getByText("Supported")).toBeInTheDocument();
+    expect(firstCard.getByText("25–35 days")).toBeInTheDocument();
+    expect(firstCard.getByText("After deposit and pre-production sample approval")).toBeInTheDocument();
+    expect(firstCard.getByText("Peak season schedule applies.")).toBeInTheDocument();
+
+    const status = cards[0].querySelector(".factory-order-status.is-tight");
+    expect(status).not.toBeNull();
+    expect(status).toHaveTextContent("Tight schedule");
+    expect(firstCard.getByText("Updated 2026-12-18")).toBeInTheDocument();
+
+    expect(
+      screen.getByRole("heading", { level: 3, name: "Pressed glassware" }),
+    ).toBeInTheDocument();
+    expect(secondCard.getByText("Pending")).toBeInTheDocument();
+    expect(secondCard.getByText("Order intake details pending.")).toBeInTheDocument();
+    expect(container.querySelectorAll(".factory-order-empty")).toHaveLength(1);
   });
 
   it("renders CMS-managed videos, photos, certificates, reports, audits and export standards with downloads", () => {

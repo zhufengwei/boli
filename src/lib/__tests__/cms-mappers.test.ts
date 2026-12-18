@@ -349,7 +349,8 @@ describe("CMS content mappers", () => {
           facts: [{ label: "Business scope", value: "R&D, production, sales" }],
         },
         capacity: {
-          items: [{ title: "Actual capacity", body: "Verified output", status: "pending" }],
+          title: "Capacity title",
+          empty: "Capacity pending copy",
         },
         cooperation: {
           items: [{ title: "OEM/ODM", body: "Custom manufacturing" }],
@@ -466,6 +467,36 @@ describe("CMS content mappers", () => {
           imageUpload: { id: 16, url: "/api/media/file/line.jpg" },
         },
       ],
+      productionTypes: [
+        {
+          id: 20,
+          visible: true,
+          name: "Hand-blown glassware",
+          description: "Mouth-blown range",
+          capacityValue: "12,000",
+          capacityUnit: "pieces",
+          capacityPeriod: "day",
+          capacityBasis: "Two shifts",
+          orderTypes: ["regular", "oemOdm", "bogus"],
+          moq: "1,000",
+          trialSupport: "supported",
+          leadTime: "25 days",
+          orderStatus: "tight",
+          statusUpdatedAt: "2026-12-18",
+          orderNote: "Peak season",
+        },
+        { id: 21, visible: false, name: "Hidden type", capacityValue: "9,000" },
+        { id: 22, visible: true, name: "  " },
+        {
+          id: 23,
+          visible: true,
+          name: "Pressed glassware",
+          capacityPeriod: "invalid",
+          orderStatus: "invalid",
+          trialSupport: "invalid",
+          orderTypes: ["unknown"],
+        },
+      ],
     });
 
     const page = override.factoryPage;
@@ -476,8 +507,29 @@ describe("CMS content mappers", () => {
     expect(page?.modules?.overview?.facts).toEqual([
       { label: "Business scope", value: "R&D, production, sales" },
     ]);
-    expect(page?.modules?.capacity?.items?.[0].status).toBe("pending");
+    expect(page?.modules?.capacity?.title).toBe("Capacity title");
+    expect(page?.modules?.capacity?.empty).toBe("Capacity pending copy");
     expect(page?.modules?.cooperation?.oemCta).toBe("OEM CTA");
+
+    expect(page?.productionTypes).toEqual([
+      {
+        id: "20",
+        name: "Hand-blown glassware",
+        description: "Mouth-blown range",
+        capacityValue: "12,000",
+        capacityUnit: "pieces",
+        capacityPeriod: "day",
+        capacityBasis: "Two shifts",
+        orderTypes: ["regular", "oemOdm"],
+        moq: "1,000",
+        trialSupport: "supported",
+        leadTime: "25 days",
+        orderStatus: "tight",
+        statusUpdatedAt: "2026-12-18",
+        orderNote: "Peak season",
+      },
+      { id: "23", name: "Pressed glassware" },
+    ]);
 
     expect(page?.videos).toHaveLength(2);
     expect(page?.videos?.[0]).toMatchObject({

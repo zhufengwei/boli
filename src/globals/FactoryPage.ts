@@ -104,13 +104,13 @@ function moduleTextFields(withEmpty = false): Field[] {
   ];
 }
 
-function statusItemsArray(name: string, label: string): Field {
+function statusItemsArray(name: string, label: string, hidden = false): Field {
   return {
     name,
     type: "array",
     label,
     labels: { singular: "条目", plural: "条目" },
-    admin: { initCollapsed: true },
+    admin: hidden ? { hidden: true } : { initCollapsed: true },
     fields: [
       localizedText("title", "标题", undefined, true),
       localizedTextarea("body", "正文", undefined, true),
@@ -125,7 +125,7 @@ export const FactoryPage: GlobalConfig = {
   admin: {
     group: "网站管理",
     description:
-      "维护前台 /factory 工厂页面：首屏与各模块文案、工厂视频、实拍图片、认证体系证书、检测报告（含缩略图与下载）、验厂报告 PDF、出口标准和生产设备。所有文件字段均支持「上传文件」或「外部链接」两种方式；标题、说明等文案支持中英文分别维护。",
+      "维护前台 /factory 工厂页面：首屏与各模块文案、工厂视频、实拍图片、认证体系证书、检测报告（含缩略图与下载）、验厂报告 PDF、出口标准、生产能力（自定义生产类型、实际产能与订单承接能力）和生产设备。所有文件字段均支持「上传文件」或「外部链接」两种方式；标题、说明等文案支持中英文分别维护。",
   },
   access: {
     read: () => true,
@@ -253,7 +253,11 @@ export const FactoryPage: GlobalConfig = {
                   name: "capacity",
                   type: "group",
                   label: "生产能力文案",
-                  fields: [...moduleTextFields(), statusItemsArray("items", "能力条目")],
+                  fields: [
+                    ...moduleTextFields(true),
+                    // Legacy fixed capacity items kept hidden to preserve existing database tables.
+                    statusItemsArray("items", "能力条目（旧版）", true),
+                  ],
                 },
                 {
                   name: "rnd",
@@ -511,6 +515,107 @@ export const FactoryPage: GlobalConfig = {
                   uploadDescription: "可选。上传与该出口标准相关的文件。",
                   externalDescription: "可选。填写相关文件的外部链接。",
                 }),
+                { name: "visible", type: "checkbox", label: "显示在工厂页", defaultValue: true },
+              ],
+            },
+          ],
+        },
+        {
+          label: "生产能力",
+          fields: [
+            {
+              name: "productionTypes",
+              type: "array",
+              label: "生产类型与实际产能 / 订单承接",
+              labels: { singular: "生产类型", plural: "生产类型" },
+              admin: {
+                initCollapsed: true,
+                description:
+                  "按工厂实际的生产类型（如吹制、压制成型、退火等）自定义添加，与产品中心的产品分类互不关联。每个生产类型分别填写经核实的实际产能和订单承接能力；未提供的数据留空，前台显示「待补充」，不会自动估算或跨类型汇总。",
+              },
+              fields: [
+                localizedText("name", "生产类型名称", "例如：高硼硅玻璃吹制、压制成型；由后台自定义。", true),
+                localizedTextarea("description", "类型说明", "简述该生产类型覆盖的工艺或产品范围。"),
+                localizedText(
+                  "capacityValue",
+                  "实际产能数值",
+                  "只填写经工厂核实的数值或范围，例如：12,000。未核实时留空。",
+                ),
+                localizedText("capacityUnit", "产能单位", "例如：件、只、套、吨。中英文可分别填写。"),
+                {
+                  name: "capacityPeriod",
+                  type: "select",
+                  label: "产能统计周期",
+                  options: [
+                    { label: "日产能（/ 日）", value: "day" },
+                    { label: "月产能（/ 月）", value: "month" },
+                    { label: "年产能（/ 年）", value: "year" },
+                    { label: "按订单确认", value: "order" },
+                  ],
+                },
+                localizedTextarea(
+                  "capacityBasis",
+                  "产能口径说明",
+                  "说明该产能数字的计算口径，例如班次、工作时长、良率或设备数量。",
+                ),
+                {
+                  name: "orderTypes",
+                  type: "select",
+                  hasMany: true,
+                  label: "可承接订单类型",
+                  options: [
+                    { label: "常规批量订单", value: "regular" },
+                    { label: "OEM/ODM 定制订单", value: "oemOdm" },
+                    { label: "来样加工", value: "sample" },
+                    { label: "小批量试产", value: "trial" },
+                    { label: "加急补单", value: "rush" },
+                  ],
+                },
+                localizedText("moq", "起订量（MOQ）", "例如：1,000 件 / 型号。"),
+                localizedText("batchRange", "常规单批范围", "例如：5,000–20,000 件。"),
+                localizedText("maxOrder", "最大单笔承接量", "可选。例如：50,000 件 / 单。"),
+                {
+                  name: "trialSupport",
+                  type: "select",
+                  label: "打样 / 小批量试产",
+                  options: [
+                    { label: "支持", value: "supported" },
+                    { label: "不支持", value: "notSupported" },
+                    { label: "按项目确认", value: "perProject" },
+                  ],
+                },
+                localizedText("trialRange", "试产数量范围", "例如：50–500 件。"),
+                localizedText("trialLeadTime", "打样 / 试产周期", "例如：7–10 个工作日。"),
+                localizedTextarea("sampleNote", "打样说明", "例如：是否提供现成样品、来样开模费用与确认方式。"),
+                localizedText("leadTime", "常规生产交期", "例如：25–35 天。"),
+                localizedTextarea(
+                  "leadTimeBasis",
+                  "交期起算口径",
+                  "说明交期从何时起算，例如：确认定金与产前样品后起算。",
+                ),
+                localizedTextarea("peakSeasonNote", "旺季 / 排期说明", "可选。例如旺季排期延长提示。"),
+                {
+                  name: "orderStatus",
+                  type: "select",
+                  label: "当前接单状态（可选）",
+                  options: [
+                    { label: "正常接单", value: "open" },
+                    { label: "排期较紧", value: "tight" },
+                    { label: "暂停接单", value: "paused" },
+                    { label: "按项目确认", value: "perProject" },
+                  ],
+                  admin: { description: "留空则前台不显示当前接单状态。" },
+                },
+                {
+                  name: "statusUpdatedAt",
+                  type: "text",
+                  label: "状态更新日期",
+                  admin: {
+                    description: "例如：2026-12-18。填写后前台在接单状态旁显示「更新于」。",
+                    condition: (_data, siblingData) => Boolean(siblingData?.orderStatus),
+                  },
+                },
+                localizedTextarea("orderNote", "订单承接说明", "补充说明订单承接范围、条件或注意事项。"),
                 { name: "visible", type: "checkbox", label: "显示在工厂页", defaultValue: true },
               ],
             },
