@@ -1,4 +1,5 @@
 import type { CollectionConfig } from "payload";
+import { autoSlugFromName } from "../lib/slug";
 export const Products: CollectionConfig = {
   slug: "products",
   labels: { singular: "产品", plural: "产品" },
@@ -11,7 +12,20 @@ export const Products: CollectionConfig = {
   versions: { drafts: true },
   fields: [
     { name: "name", type: "text", label: "产品名称", required: true },
-    { name: "slug", type: "text", label: "链接标识（Slug）", required: true, unique: true, index: true },
+    {
+      name: "slug",
+      type: "text",
+      label: "链接标识（Slug）",
+      required: true,
+      unique: true,
+      index: true,
+      admin: {
+        description:
+          "留空时会根据产品名称自动生成（中文转拼音小写，短横线连接）；可手动修改，发布后不建议再改。",
+        placeholder: "留空自动生成",
+      },
+      hooks: { beforeValidate: [autoSlugFromName] },
+    },
     { name: "category", type: "relationship", label: "所属分类", relationTo: "categories", required: true },
     { name: "summary", type: "textarea", label: "产品摘要" },
     { name: "description", type: "richText", label: "详细描述" },
