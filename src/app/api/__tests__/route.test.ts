@@ -67,6 +67,7 @@ describe("POST /api/inquiries", () => {
         status: "new",
         sourcePage: "homepage",
       }),
+      overrideAccess: true,
     });
   });
 
