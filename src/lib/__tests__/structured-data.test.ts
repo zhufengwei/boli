@@ -7,7 +7,7 @@ describe("Organization JSON-LD", () => {
   it("builds default organization data from the English dictionary", () => {
     const data = buildOrganizationJsonLd({
       t: dictionaries.en,
-      assets: { logo: { url: "/api/media/file/logo.png", alt: "Logo" } },
+      assets: { logo: { url: "/api/media/file/logo.png", alt: "Logo", public: true } },
       siteUrl: "https://www.example.com/",
     });
 
@@ -26,6 +26,16 @@ describe("Organization JSON-LD", () => {
       knowsAbout: "High-borosilicate household glassware and laboratory glassware",
     });
     expect(data?.contactPoint).toBeUndefined();
+  });
+
+  it("omits a logo unless the media asset is explicitly public", () => {
+    const data = buildOrganizationJsonLd({
+      t: dictionaries.en,
+      assets: { logo: { url: "/api/media/file/private-logo.png", alt: "Private logo", public: false } },
+      siteUrl: "https://www.example.com",
+    });
+
+    expect(data?.logo).toBeUndefined();
   });
 
   it("includes public contact points and CMS overrides when present", () => {
