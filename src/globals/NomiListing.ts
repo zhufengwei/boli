@@ -81,7 +81,7 @@ export const NomiListing: GlobalConfig = {
               label: "站点公开网址",
               admin: {
                 description:
-                  "例如 https://www.example.com。用于生成收录数据与结构化数据中的绝对链接；留空时依次使用环境变量 NEXT_PUBLIC_SERVER_URL 与当前请求域名。",
+                  "例如 https://www.example.com。用于生成收录数据与结构化数据中的绝对链接；留空时仅使用环境变量 NEXT_PUBLIC_SERVER_URL。两者均未配置时接口返回 503，不会使用请求 Host 生成企业链接。",
               },
             },
             {
