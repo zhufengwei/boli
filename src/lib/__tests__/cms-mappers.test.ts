@@ -5,6 +5,8 @@ import {
   mapFactoryPage,
   mapHomepage,
   mapProductSeries,
+  mapQualityPage,
+  mapSharedCompliance,
   mapSiteSettings,
   mergeSeriesFallback,
 } from "@/lib/cms-mappers";
@@ -333,6 +335,68 @@ describe("CMS content mappers", () => {
   });
 
   it("maps factory page uploads, external links, reports with thumbnails and audit PDFs", () => {
+    const shared = mapSharedCompliance({
+      certifications: [
+        {
+          id: 6,
+          visible: true,
+          title: "ISO 9001:2015",
+          issuer: "SGS",
+          certificateNumber: "ISO-001",
+          thumbnailSource: "upload",
+          thumbnailUpload: { id: 10, url: "/api/media/file/cert.jpg", alt: "ISO certificate" },
+          fileSource: "upload",
+          fileUpload: {
+            id: 11,
+            url: "/api/factory-files/file/iso9001.pdf",
+            filename: "iso9001.pdf",
+            mimeType: "application/pdf",
+          },
+        },
+      ],
+      reports: [
+        {
+          id: 7,
+          visible: true,
+          title: "LFGB report",
+          reportType: "LFGB",
+          reportNumber: "R-001",
+          lab: "TUV",
+          productModel: "KBS-1",
+          thumbnailSource: "external",
+          thumbnailExternalUrl: "https://cdn.example.com/lfgb-thumb.jpg",
+          fileSource: "external",
+          fileExternalUrl: "https://reports.example.com/lfgb.pdf",
+        },
+      ],
+      audits: [
+        {
+          id: 8,
+          visible: true,
+          title: "Factory audit",
+          auditType: "BSCI",
+          auditor: "TUV Rheinland",
+          auditedAt: "2026-10",
+          result: "B",
+          fileSource: "upload",
+          fileUpload: { id: 12, filename: "audit report.pdf", mimeType: "application/pdf" },
+        },
+      ],
+      exportStandards: [
+        {
+          id: 13,
+          visible: true,
+          market: "EU",
+          standard: "LFGB",
+          requirement: "Food-contact compliance",
+          documents: "Test report",
+          fileSource: "external",
+          fileExternalUrl: "https://docs.example.com/lfgb.pdf",
+        },
+        { id: 14, visible: true, standard: "US FDA", market: "US" },
+      ],
+    });
+
     const override = mapFactoryPage({
       hero: {
         kicker: "Factory",
@@ -396,65 +460,6 @@ describe("CMS content mappers", () => {
           takenAt: "2026-11",
         },
         { id: 5, visible: true, title: "Missing image", imageSource: "upload" },
-      ],
-      certifications: [
-        {
-          id: 6,
-          visible: true,
-          title: "ISO 9001:2015",
-          issuer: "SGS",
-          certificateNumber: "ISO-001",
-          thumbnailSource: "upload",
-          thumbnailUpload: { id: 10, url: "/api/media/file/cert.jpg", alt: "ISO certificate" },
-          fileSource: "upload",
-          fileUpload: {
-            id: 11,
-            url: "/api/factory-files/file/iso9001.pdf",
-            filename: "iso9001.pdf",
-            mimeType: "application/pdf",
-          },
-        },
-      ],
-      reports: [
-        {
-          id: 7,
-          visible: true,
-          title: "LFGB report",
-          reportType: "LFGB",
-          reportNumber: "R-001",
-          lab: "TUV",
-          productModel: "KBS-1",
-          thumbnailSource: "external",
-          thumbnailExternalUrl: "https://cdn.example.com/lfgb-thumb.jpg",
-          fileSource: "external",
-          fileExternalUrl: "https://reports.example.com/lfgb.pdf",
-        },
-      ],
-      audits: [
-        {
-          id: 8,
-          visible: true,
-          title: "Factory audit",
-          auditType: "BSCI",
-          auditor: "TUV Rheinland",
-          auditedAt: "2026-10",
-          result: "B",
-          fileSource: "upload",
-          fileUpload: { id: 12, filename: "audit report.pdf", mimeType: "application/pdf" },
-        },
-      ],
-      exportStandards: [
-        {
-          id: 13,
-          visible: true,
-          market: "EU",
-          standard: "LFGB",
-          requirement: "Food-contact compliance",
-          documents: "Test report",
-          fileSource: "external",
-          fileExternalUrl: "https://docs.example.com/lfgb.pdf",
-        },
-        { id: 14, visible: true, standard: "US FDA", market: "US" },
       ],
       equipmentList: [
         {
@@ -547,28 +552,160 @@ describe("CMS content mappers", () => {
     expect(page?.gallery).toHaveLength(1);
     expect(page?.gallery?.[0].image.url).toBe("https://cdn.example.com/workshop.jpg");
 
-    expect(page?.certifications?.[0].thumbnail?.url).toBe("/api/media/file/cert.jpg");
-    expect(page?.certifications?.[0].file).toEqual({
+    expect(shared.certifications?.[0].thumbnail?.url).toBe("/api/media/file/cert.jpg");
+    expect(shared.certifications?.[0].file).toEqual({
       url: "/api/factory-files/file/iso9001.pdf",
       filename: "iso9001.pdf",
       mimeType: "application/pdf",
     });
 
-    expect(page?.reports?.[0].thumbnail?.url).toBe("https://cdn.example.com/lfgb-thumb.jpg");
-    expect(page?.reports?.[0].file?.url).toBe("https://reports.example.com/lfgb.pdf");
-    expect(page?.reports?.[0].productModel).toBe("KBS-1");
+    expect(shared.reports?.[0].thumbnail?.url).toBe("https://cdn.example.com/lfgb-thumb.jpg");
+    expect(shared.reports?.[0].file?.url).toBe("https://reports.example.com/lfgb.pdf");
+    expect(shared.reports?.[0].productModel).toBe("KBS-1");
 
-    expect(page?.audits?.[0].file).toEqual({
+    expect(shared.audits?.[0].file).toEqual({
       url: "/api/factory-files/file/audit%20report.pdf",
       filename: "audit report.pdf",
       mimeType: "application/pdf",
     });
 
-    expect(page?.exportStandards).toHaveLength(2);
-    expect(page?.exportStandards?.[0].file?.url).toBe("https://docs.example.com/lfgb.pdf");
-    expect(page?.exportStandards?.[1].file).toBeUndefined();
+    expect(shared.exportStandards).toHaveLength(2);
+    expect(shared.exportStandards?.[0].file?.url).toBe("https://docs.example.com/lfgb.pdf");
+    expect(shared.exportStandards?.[1].file).toBeUndefined();
 
     expect(page?.equipmentList?.[0].image?.url).toBe("/api/media/file/line.jpg");
+  });
+
+  it("maps quality page content, process steps, inspection items, lab data and FAQs", () => {
+    const override = mapQualityPage({
+      hero: {
+        kicker: "Quality",
+        title: "Quality title",
+        lead: "Quality lead",
+        heroTitle: "Glance",
+        statusLabel: "Note",
+        statusValue: "Model by model",
+        heroFacts: [
+          { label: "Basis", value: "Approved sample" },
+          { label: "", value: "ignored" },
+        ],
+      },
+      approachItems: [{ title: "Glass material", body: "Confirmed per order", status: "pending" }],
+      processSteps: [
+        {
+          step: "01",
+          title: "Incoming material",
+          body: "Checked",
+          inspectionPoints: "Material grade",
+          method: "Certificate review",
+          record: "Incoming record",
+        },
+        { title: "Final inspection", body: "Checked against sample" },
+        { step: "03", title: "", body: "missing title" },
+      ],
+      inspectionItems: [
+        { item: "Dimensions", method: "Caliper", criteria: "Per drawing", record: "Inspection sheet" },
+        { item: "Appearance" },
+        { item: "" },
+      ],
+      labPhotos: [
+        {
+          id: 5,
+          visible: true,
+          title: "Lab photo",
+          imageSource: "upload",
+          imageUpload: { url: "/api/media/file/lab.jpg" },
+          description: "Lab",
+          location: "Zhucheng",
+          takenAt: "2026-12",
+        },
+        {
+          id: 6,
+          visible: false,
+          title: "Hidden",
+          imageSource: "external",
+          imageExternalUrl: "https://example.com/h.jpg",
+        },
+      ],
+      labEquipment: [
+        {
+          id: 7,
+          visible: true,
+          name: "Thickness gauge",
+          brand: "Test brand",
+          model: "TM-1",
+          purpose: "Wall thickness",
+          imageSource: "external",
+          imageExternalUrl: "https://example.com/gauge.jpg",
+        },
+        { id: 8, visible: true, name: "" },
+      ],
+      traceabilityItems: [{ title: "Traceability", body: "Pending factory", status: "pending" }],
+      faqs: [
+        { question: "All certified?", answer: "No." },
+        { question: "", answer: "ignored" },
+      ],
+      modules: {
+        approach: { title: "Approach title", note: "Approach note" },
+        process: { title: "Process title", lead: "Process lead" },
+        inspection: { title: "Inspection title", empty: "No items" },
+        lab: { title: "Lab title", empty: "No lab photos" },
+        reports: { title: "Reports title", note: "Model specific" },
+        faq: { title: "FAQ title", ctaLabel: "Contact us" },
+      },
+    });
+
+    const page = override.qualityPage;
+    expect(page?.title).toBe("Quality title");
+    expect(page?.heroFacts).toEqual([{ label: "Basis", value: "Approved sample" }]);
+    expect(page?.approachItems).toEqual([
+      { title: "Glass material", body: "Confirmed per order", status: "pending" },
+    ]);
+    expect(page?.processSteps).toEqual([
+      {
+        step: "01",
+        title: "Incoming material",
+        body: "Checked",
+        inspectionPoints: "Material grade",
+        method: "Certificate review",
+        record: "Incoming record",
+      },
+      { step: "02", title: "Final inspection", body: "Checked against sample" },
+    ]);
+    expect(page?.inspectionItems).toEqual([
+      { id: "1", item: "Dimensions", method: "Caliper", criteria: "Per drawing", record: "Inspection sheet" },
+      { id: "2", item: "Appearance" },
+    ]);
+    expect(page?.labPhotos).toEqual([
+      {
+        id: "5",
+        title: "Lab photo",
+        image: { url: "/api/media/file/lab.jpg" },
+        description: "Lab",
+        location: "Zhucheng",
+        takenAt: "2026-12",
+      },
+    ]);
+    expect(page?.labEquipment).toEqual([
+      {
+        id: "7",
+        name: "Thickness gauge",
+        brand: "Test brand",
+        model: "TM-1",
+        purpose: "Wall thickness",
+        image: { url: "https://example.com/gauge.jpg" },
+      },
+    ]);
+    expect(page?.traceabilityItems).toEqual([
+      { title: "Traceability", body: "Pending factory", status: "pending" },
+    ]);
+    expect(page?.faqs).toEqual([{ id: "1", question: "All certified?", answer: "No." }]);
+    expect(page?.modules?.approach).toEqual({ title: "Approach title", note: "Approach note" });
+    expect(page?.modules?.process).toEqual({ title: "Process title", lead: "Process lead" });
+    expect(page?.modules?.inspection).toEqual({ title: "Inspection title", empty: "No items" });
+    expect(page?.modules?.lab).toEqual({ title: "Lab title", empty: "No lab photos" });
+    expect(page?.modules?.reports).toEqual({ title: "Reports title", note: "Model specific" });
+    expect(page?.modules?.faq).toEqual({ title: "FAQ title", ctaLabel: "Contact us" });
   });
 
   it("merges overrides over defaults and keeps fallbacks for empty values", () => {

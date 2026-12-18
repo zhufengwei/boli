@@ -16,6 +16,12 @@ import type {
   FactoryOrderTypeToken,
   FactoryTrialSupport,
 } from "./factory-types";
+import type {
+  QualityFaqItem,
+  QualityInspectionItem,
+  QualityLabEquipmentItem,
+  QualityProcessStep,
+} from "./quality-types";
 import {
   defaultSeriesForLanguage,
   mergeOverrides,
@@ -770,97 +776,6 @@ export function mapFactoryPage(doc: RawDoc): DictionaryOverride {
   }
   if (gallery.length) frag.gallery = gallery;
 
-  const certifications: FactoryCertificateItem[] = [];
-  for (const [index, row] of getRows(doc, "certifications").entries()) {
-    if (row.visible === false) continue;
-    const title = getString(row, "title");
-    const file = resolveFile(row, "file");
-    if (!title || !file) continue;
-    const item: FactoryCertificateItem = { id: idOf(row, index), title, file };
-    const issuer = getString(row, "issuer");
-    const certificateNumber = getString(row, "certificateNumber");
-    const scope = getString(row, "scope");
-    const validUntil = getString(row, "validUntil");
-    const summary = getString(row, "summary");
-    if (issuer) item.issuer = issuer;
-    if (certificateNumber) item.certificateNumber = certificateNumber;
-    if (scope) item.scope = scope;
-    if (validUntil) item.validUntil = validUntil;
-    if (summary) item.summary = summary;
-    const thumbnail = resolveImage(row, "thumbnail");
-    if (thumbnail) item.thumbnail = thumbnail;
-    certifications.push(item);
-  }
-  if (certifications.length) frag.certifications = certifications;
-
-  const reports: FactoryReportItem[] = [];
-  for (const [index, row] of getRows(doc, "reports").entries()) {
-    if (row.visible === false) continue;
-    const title = getString(row, "title");
-    const file = resolveFile(row, "file");
-    if (!title || !file) continue;
-    const item: FactoryReportItem = { id: idOf(row, index), title, file };
-    const reportType = getString(row, "reportType");
-    const reportNumber = getString(row, "reportNumber");
-    const lab = getString(row, "lab");
-    const productModel = getString(row, "productModel");
-    const material = getString(row, "material");
-    const issuedAt = getString(row, "issuedAt");
-    const validUntil = getString(row, "validUntil");
-    const summary = getString(row, "summary");
-    if (reportType) item.reportType = reportType;
-    if (reportNumber) item.reportNumber = reportNumber;
-    if (lab) item.lab = lab;
-    if (productModel) item.productModel = productModel;
-    if (material) item.material = material;
-    if (issuedAt) item.issuedAt = issuedAt;
-    if (validUntil) item.validUntil = validUntil;
-    if (summary) item.summary = summary;
-    const thumbnail = resolveImage(row, "thumbnail");
-    if (thumbnail) item.thumbnail = thumbnail;
-    reports.push(item);
-  }
-  if (reports.length) frag.reports = reports;
-
-  const audits: FactoryAuditItem[] = [];
-  for (const [index, row] of getRows(doc, "audits").entries()) {
-    if (row.visible === false) continue;
-    const title = getString(row, "title");
-    const file = resolveFile(row, "file");
-    if (!title || !file) continue;
-    const item: FactoryAuditItem = { id: idOf(row, index), title, file };
-    const auditType = getString(row, "auditType");
-    const auditor = getString(row, "auditor");
-    const auditedAt = getString(row, "auditedAt");
-    const result = getString(row, "result");
-    const summary = getString(row, "summary");
-    if (auditType) item.auditType = auditType;
-    if (auditor) item.auditor = auditor;
-    if (auditedAt) item.auditedAt = auditedAt;
-    if (result) item.result = result;
-    if (summary) item.summary = summary;
-    audits.push(item);
-  }
-  if (audits.length) frag.audits = audits;
-
-  const exportStandards: FactoryExportStandardItem[] = [];
-  for (const [index, row] of getRows(doc, "exportStandards").entries()) {
-    if (row.visible === false) continue;
-    const standard = getString(row, "standard");
-    if (!standard) continue;
-    const item: FactoryExportStandardItem = { id: idOf(row, index), standard };
-    const market = getString(row, "market");
-    const requirement = getString(row, "requirement");
-    const documents = getString(row, "documents");
-    if (market) item.market = market;
-    if (requirement) item.requirement = requirement;
-    if (documents) item.documents = documents;
-    const file = resolveFile(row, "file");
-    if (file) item.file = file;
-    exportStandards.push(item);
-  }
-  if (exportStandards.length) frag.exportStandards = exportStandards;
-
   const equipmentList: FactoryEquipmentItem[] = [];
   for (const [index, row] of getRows(doc, "equipmentList").entries()) {
     if (row.visible === false) continue;
@@ -930,6 +845,233 @@ export function mapFactoryPage(doc: RawDoc): DictionaryOverride {
   if (productionTypes.length) frag.productionTypes = productionTypes;
 
   return hasKeys(frag) ? ({ factoryPage: frag } as DictionaryOverride) : {};
+}
+
+export interface SharedComplianceData {
+  certifications?: FactoryCertificateItem[];
+  reports?: FactoryReportItem[];
+  audits?: FactoryAuditItem[];
+  exportStandards?: FactoryExportStandardItem[];
+}
+
+export function mapSharedCompliance(doc: RawDoc): SharedComplianceData {
+  const out: Record<string, unknown> = {};
+
+  const certifications: FactoryCertificateItem[] = [];
+  for (const [index, row] of getRows(doc, "certifications").entries()) {
+    if (row.visible === false) continue;
+    const title = getString(row, "title");
+    const file = resolveFile(row, "file");
+    if (!title || !file) continue;
+    const item: FactoryCertificateItem = { id: idOf(row, index), title, file };
+    const issuer = getString(row, "issuer");
+    const certificateNumber = getString(row, "certificateNumber");
+    const scope = getString(row, "scope");
+    const validUntil = getString(row, "validUntil");
+    const summary = getString(row, "summary");
+    if (issuer) item.issuer = issuer;
+    if (certificateNumber) item.certificateNumber = certificateNumber;
+    if (scope) item.scope = scope;
+    if (validUntil) item.validUntil = validUntil;
+    if (summary) item.summary = summary;
+    const thumbnail = resolveImage(row, "thumbnail");
+    if (thumbnail) item.thumbnail = thumbnail;
+    certifications.push(item);
+  }
+  if (certifications.length) out.certifications = certifications;
+
+  const reports: FactoryReportItem[] = [];
+  for (const [index, row] of getRows(doc, "reports").entries()) {
+    if (row.visible === false) continue;
+    const title = getString(row, "title");
+    const file = resolveFile(row, "file");
+    if (!title || !file) continue;
+    const item: FactoryReportItem = { id: idOf(row, index), title, file };
+    const reportType = getString(row, "reportType");
+    const reportNumber = getString(row, "reportNumber");
+    const lab = getString(row, "lab");
+    const productModel = getString(row, "productModel");
+    const material = getString(row, "material");
+    const issuedAt = getString(row, "issuedAt");
+    const validUntil = getString(row, "validUntil");
+    const summary = getString(row, "summary");
+    if (reportType) item.reportType = reportType;
+    if (reportNumber) item.reportNumber = reportNumber;
+    if (lab) item.lab = lab;
+    if (productModel) item.productModel = productModel;
+    if (material) item.material = material;
+    if (issuedAt) item.issuedAt = issuedAt;
+    if (validUntil) item.validUntil = validUntil;
+    if (summary) item.summary = summary;
+    const thumbnail = resolveImage(row, "thumbnail");
+    if (thumbnail) item.thumbnail = thumbnail;
+    reports.push(item);
+  }
+  if (reports.length) out.reports = reports;
+
+  const audits: FactoryAuditItem[] = [];
+  for (const [index, row] of getRows(doc, "audits").entries()) {
+    if (row.visible === false) continue;
+    const title = getString(row, "title");
+    const file = resolveFile(row, "file");
+    if (!title || !file) continue;
+    const item: FactoryAuditItem = { id: idOf(row, index), title, file };
+    const auditType = getString(row, "auditType");
+    const auditor = getString(row, "auditor");
+    const auditedAt = getString(row, "auditedAt");
+    const result = getString(row, "result");
+    const summary = getString(row, "summary");
+    if (auditType) item.auditType = auditType;
+    if (auditor) item.auditor = auditor;
+    if (auditedAt) item.auditedAt = auditedAt;
+    if (result) item.result = result;
+    if (summary) item.summary = summary;
+    audits.push(item);
+  }
+  if (audits.length) out.audits = audits;
+
+  const exportStandards: FactoryExportStandardItem[] = [];
+  for (const [index, row] of getRows(doc, "exportStandards").entries()) {
+    if (row.visible === false) continue;
+    const standard = getString(row, "standard");
+    if (!standard) continue;
+    const item: FactoryExportStandardItem = { id: idOf(row, index), standard };
+    const market = getString(row, "market");
+    const requirement = getString(row, "requirement");
+    const documents = getString(row, "documents");
+    if (market) item.market = market;
+    if (requirement) item.requirement = requirement;
+    if (documents) item.documents = documents;
+    const file = resolveFile(row, "file");
+    if (file) item.file = file;
+    exportStandards.push(item);
+  }
+  if (exportStandards.length) out.exportStandards = exportStandards;
+
+  return out as SharedComplianceData;
+}
+
+export function mapQualityPage(doc: RawDoc): DictionaryOverride {
+  const frag: Record<string, unknown> = {};
+
+  const hero = asObject(doc.hero);
+  if (hero) {
+    for (const key of ["kicker", "title", "lead", "statusLabel", "statusValue", "heroTitle"]) {
+      setTextField(frag, key, getString(hero, key));
+    }
+    const heroFacts = getRows(hero, "heroFacts").flatMap((row) => {
+      const label = getString(row, "label");
+      const value = getString(row, "value");
+      return label && value ? [{ label, value }] : [];
+    });
+    if (heroFacts.length) frag.heroFacts = heroFacts;
+  }
+
+  const processSteps: QualityProcessStep[] = [];
+  for (const [index, row] of getRows(doc, "processSteps").entries()) {
+    const title = getString(row, "title");
+    const body = getString(row, "body");
+    if (!title || !body) continue;
+    const step: QualityProcessStep = {
+      step: getString(row, "step") ?? String(index + 1).padStart(2, "0"),
+      title,
+      body,
+    };
+    for (const field of ["inspectionPoints", "method", "record"] as const) {
+      const value = getString(row, field);
+      if (value) step[field] = value;
+    }
+    processSteps.push(step);
+  }
+  if (processSteps.length) frag.processSteps = processSteps;
+
+  const inspectionItems: QualityInspectionItem[] = [];
+  for (const [index, row] of getRows(doc, "inspectionItems").entries()) {
+    const item = getString(row, "item");
+    if (!item) continue;
+    const entry: QualityInspectionItem = { id: idOf(row, index), item };
+    for (const field of ["method", "criteria", "record"] as const) {
+      const value = getString(row, field);
+      if (value) entry[field] = value;
+    }
+    inspectionItems.push(entry);
+  }
+  if (inspectionItems.length) frag.inspectionItems = inspectionItems;
+
+  const labPhotos: FactoryPhotoItem[] = [];
+  for (const [index, row] of getRows(doc, "labPhotos").entries()) {
+    if (row.visible === false) continue;
+    const title = getString(row, "title");
+    const image = resolveImage(row, "image");
+    if (!title || !image) continue;
+    const photo: FactoryPhotoItem = { id: idOf(row, index), title, image };
+    const description = getString(row, "description");
+    const location = getString(row, "location");
+    const takenAt = getString(row, "takenAt");
+    if (description) photo.description = description;
+    if (location) photo.location = location;
+    if (takenAt) photo.takenAt = takenAt;
+    labPhotos.push(photo);
+  }
+  if (labPhotos.length) frag.labPhotos = labPhotos;
+
+  const labEquipment: QualityLabEquipmentItem[] = [];
+  for (const [index, row] of getRows(doc, "labEquipment").entries()) {
+    if (row.visible === false) continue;
+    const name = getString(row, "name");
+    if (!name) continue;
+    const entry: QualityLabEquipmentItem = { id: idOf(row, index), name };
+    for (const field of ["brand", "model", "purpose"] as const) {
+      const value = getString(row, field);
+      if (value) entry[field] = value;
+    }
+    const image = resolveImage(row, "image");
+    if (image) entry.image = image;
+    labEquipment.push(entry);
+  }
+  if (labEquipment.length) frag.labEquipment = labEquipment;
+
+  const approachItems = mapStatusItems(doc.approachItems);
+  if (approachItems.length) frag.approachItems = approachItems;
+  const traceabilityItems = mapStatusItems(doc.traceabilityItems);
+  if (traceabilityItems.length) frag.traceabilityItems = traceabilityItems;
+
+  const faqs: QualityFaqItem[] = [];
+  for (const [index, row] of getRows(doc, "faqs").entries()) {
+    const question = getString(row, "question");
+    const answer = getString(row, "answer");
+    if (!question || !answer) continue;
+    faqs.push({ id: idOf(row, index), question, answer });
+  }
+  if (faqs.length) frag.faqs = faqs;
+
+  const modules = asObject(doc.modules);
+  if (modules) {
+    const modulesFrag: Record<string, unknown> = {};
+    for (const key of [
+      "approach",
+      "process",
+      "inspection",
+      "lab",
+      "certifications",
+      "reports",
+      "exportStandards",
+      "audits",
+      "traceability",
+      "faq",
+    ]) {
+      const group = asObject(modules[key]);
+      if (!group) continue;
+      const item: Record<string, unknown> = {};
+      for (const field of ["title", "lead", "empty", "note", "ctaLabel"]) {
+        setTextField(item, field, getString(group, field));
+      }
+      if (hasKeys(item)) modulesFrag[key] = item;
+    }
+    if (hasKeys(modulesFrag)) frag.modules = modulesFrag;
+  }
+
+  return hasKeys(frag) ? ({ qualityPage: frag } as DictionaryOverride) : {};
 }
 
 export function extractSiteAssets(settingsDoc: RawDoc, homepageDoc: RawDoc): SiteAssets {

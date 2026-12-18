@@ -1,123 +1,6 @@
-import type { Field, GlobalConfig, Validate } from "payload";
+import type { GlobalConfig } from "payload";
 import { localizedText, localizedTextarea } from "./fields";
-
-interface SourceFieldOptions {
-  prefix: string;
-  label: string;
-  relationTo: "media" | "factory-files";
-  uploadLabel: string;
-  defaultSource?: "upload" | "external";
-  optional?: boolean;
-  uploadDescription?: string;
-  externalDescription?: string;
-}
-
-/**
- * Pair of options for every file/image field: either upload a file (to Media or
- * Factory files) or point to an external URL. The `*Source` selector controls
- * which input is shown and required.
- */
-function sourceFields({
-  prefix,
-  label,
-  relationTo,
-  uploadLabel,
-  defaultSource = "upload",
-  optional = false,
-  uploadDescription,
-  externalDescription,
-}: SourceFieldOptions): Field[] {
-  const sourceName = `${prefix}Source`;
-  const uploadName = `${prefix}Upload`;
-  const externalName = `${prefix}ExternalUrl`;
-
-  const validateUpload: Validate = (value, { siblingData }) => {
-    const source = (siblingData?.[sourceName] as string | undefined) ?? defaultSource;
-    if (source !== "upload") return true;
-    if (optional && !value) return true;
-    return value ? true : "请上传文件";
-  };
-
-  const validateExternal: Validate = (value, { siblingData }) => {
-    const source = (siblingData?.[sourceName] as string | undefined) ?? defaultSource;
-    if (source !== "external") return true;
-    if (typeof value !== "string" || !value.trim()) {
-      return optional ? true : "请填写外部链接";
-    }
-    try {
-      const url = new URL(value.trim());
-      if (url.protocol !== "http:" && url.protocol !== "https:") {
-        return "请输入 http 或 https 开头的链接";
-      }
-      return true;
-    } catch {
-      return "请输入有效的链接地址";
-    }
-  };
-
-  return [
-    {
-      name: sourceName,
-      type: "select",
-      label: `${label}来源`,
-      defaultValue: defaultSource,
-      options: [
-        { label: "上传文件", value: "upload" },
-        { label: "外部链接", value: "external" },
-      ],
-      admin: {
-        description: `选择「上传文件」从后台文件库上传，或选择「外部链接」填写公开可访问的 URL。`,
-      },
-    },
-    {
-      name: uploadName,
-      type: "upload",
-      relationTo,
-      label: uploadLabel,
-      admin: {
-        condition: (_data, siblingData) =>
-          ((siblingData?.[sourceName] as string | undefined) ?? defaultSource) === "upload",
-        ...(uploadDescription ? { description: uploadDescription } : {}),
-      },
-      validate: validateUpload,
-    },
-    {
-      name: externalName,
-      type: "text",
-      label: "外部链接",
-      admin: {
-        condition: (_data, siblingData) => siblingData?.[sourceName] === "external",
-        description:
-          externalDescription ?? "填写可公开访问的完整链接（以 http:// 或 https:// 开头）。",
-      },
-      validate: validateExternal,
-    },
-  ];
-}
-
-function moduleTextFields(withEmpty = false): Field[] {
-  return [
-    localizedText("title", "模块标题"),
-    localizedTextarea("lead", "模块导语"),
-    ...(withEmpty ? [localizedText("empty", "无内容时提示")] : []),
-    localizedTextarea("note", "底部说明"),
-  ];
-}
-
-function statusItemsArray(name: string, label: string, hidden = false): Field {
-  return {
-    name,
-    type: "array",
-    label,
-    labels: { singular: "条目", plural: "条目" },
-    admin: hidden ? { hidden: true } : { initCollapsed: true },
-    fields: [
-      localizedText("title", "标题", undefined, true),
-      localizedTextarea("body", "正文", undefined, true),
-      localizedText("status", "状态标签", "可留空；填写 pending 时前台自动显示当前语言的「待补充」。"),
-    ],
-  };
-}
+import { moduleTextFields, sourceFields, statusItemsArray } from "./field-helpers";
 
 export const FactoryPage: GlobalConfig = {
   slug: "factory-page",
@@ -125,7 +8,7 @@ export const FactoryPage: GlobalConfig = {
   admin: {
     group: "网站管理",
     description:
-      "维护前台 /factory 工厂页面：首屏与各模块文案、工厂视频、实拍图片、认证体系证书、检测报告（含缩略图与下载）、验厂报告 PDF、出口标准、生产能力（自定义生产类型、实际产能与订单承接能力）和生产设备。所有文件字段均支持「上传文件」或「外部链接」两种方式；标题、说明等文案支持中英文分别维护。",
+      "维护前台 /factory 工厂页面：首屏与各模块文案、工厂视频、实拍图片、生产能力（自定义生产类型、实际产能与订单承接能力）和生产设备。认证体系证书、检测报告、验厂报告与出口标准已统一移至「网站管理 → 合规资料」维护，由工厂页与质量页共用。所有文件字段均支持「上传文件」或「外部链接」两种方式；标题、说明等文案支持中英文分别维护。",
   },
   access: {
     read: () => true,
@@ -370,157 +253,6 @@ export const FactoryPage: GlobalConfig = {
           ],
         },
         {
-          label: "认证体系",
-          fields: [
-            {
-              name: "certifications",
-              type: "array",
-              label: "认证体系证书",
-              labels: { singular: "证书", plural: "证书" },
-              admin: {
-                initCollapsed: true,
-                description:
-                  "维护 ISO 等管理体系认证证书。每项可设置缩略图，并上传证书文件或填写外部链接；前台提供下载按钮。",
-              },
-              fields: [
-                localizedText("title", "证书名称", undefined, true),
-                localizedText("issuer", "发证机构"),
-                { name: "certificateNumber", type: "text", label: "证书编号" },
-                localizedTextarea("scope", "认证范围"),
-                { name: "validUntil", type: "text", label: "有效期至", admin: { description: "例如：2027-12-31" } },
-                localizedTextarea("summary", "补充说明"),
-                ...sourceFields({
-                  prefix: "thumbnail",
-                  label: "缩略图",
-                  relationTo: "media",
-                  uploadLabel: "上传缩略图",
-                  optional: true,
-                  uploadDescription: "可选。从媒体库选择证书封面或扫描件缩略图。",
-                  externalDescription: "可选。填写缩略图外链。",
-                }),
-                ...sourceFields({
-                  prefix: "file",
-                  label: "证书文件",
-                  relationTo: "factory-files",
-                  uploadLabel: "上传证书文件",
-                  uploadDescription: "上传 PDF 或图片格式的证书文件。",
-                  externalDescription: "填写证书文件的公开链接。",
-                }),
-                { name: "visible", type: "checkbox", label: "显示在工厂页", defaultValue: true },
-              ],
-            },
-          ],
-        },
-        {
-          label: "检测报告",
-          fields: [
-            {
-              name: "reports",
-              type: "array",
-              label: "产品检测报告",
-              labels: { singular: "报告", plural: "报告" },
-              admin: {
-                initCollapsed: true,
-                description:
-                  "维护产品检测报告。每项必须设置缩略图并上传报告文件或填写外部链接；前台展示缩略图、报告信息和下载按钮。",
-              },
-              fields: [
-                localizedText("title", "报告标题", undefined, true),
-                localizedText("reportType", "检测标准 / 报告类型", "例如：FDA、LFGB、REACH、RoHS"),
-                { name: "reportNumber", type: "text", label: "报告编号" },
-                localizedText("lab", "检测机构"),
-                localizedText("productModel", "适用型号"),
-                localizedText("material", "材质 / 样品"),
-                { name: "issuedAt", type: "text", label: "报告日期", admin: { description: "例如：2026-12-01" } },
-                { name: "validUntil", type: "text", label: "有效期至" },
-                localizedTextarea("summary", "报告摘要 / 结论"),
-                ...sourceFields({
-                  prefix: "thumbnail",
-                  label: "报告缩略图",
-                  relationTo: "media",
-                  uploadLabel: "上传缩略图",
-                  uploadDescription: "必填。用作报告卡片缩略图（建议 4:3）。",
-                  externalDescription: "必填。填写报告缩略图外链地址。",
-                }),
-                ...sourceFields({
-                  prefix: "file",
-                  label: "报告文件",
-                  relationTo: "factory-files",
-                  uploadLabel: "上传报告 PDF",
-                  uploadDescription: "上传检测报告 PDF 文件。",
-                  externalDescription: "填写检测报告 PDF 的外部链接。",
-                }),
-                { name: "visible", type: "checkbox", label: "显示在工厂页", defaultValue: true },
-              ],
-            },
-          ],
-        },
-        {
-          label: "验厂报告",
-          fields: [
-            {
-              name: "audits",
-              type: "array",
-              label: "验厂报告",
-              labels: { singular: "验厂报告", plural: "验厂报告" },
-              admin: {
-                initCollapsed: true,
-                description:
-                  "维护验厂报告（客户验厂、第三方验厂、BSCI/Sedex 等）。每项上传 PDF 或填写外部链接，前台提供 PDF 下载按钮。",
-              },
-              fields: [
-                localizedText("title", "验厂报告标题", undefined, true),
-                localizedText("auditType", "验厂类型"),
-                localizedText("auditor", "审核 / 验厂机构"),
-                { name: "auditedAt", type: "text", label: "验厂日期", admin: { description: "例如：2026-11" } },
-                localizedText("result", "验厂结果 / 等级"),
-                localizedTextarea("summary", "验厂摘要"),
-                ...sourceFields({
-                  prefix: "file",
-                  label: "验厂报告 PDF",
-                  relationTo: "factory-files",
-                  uploadLabel: "上传验厂 PDF",
-                  uploadDescription: "上传验厂报告 PDF 文件。",
-                  externalDescription: "填写验厂报告 PDF 的外部链接。",
-                }),
-                { name: "visible", type: "checkbox", label: "显示在工厂页", defaultValue: true },
-              ],
-            },
-          ],
-        },
-        {
-          label: "出口标准",
-          fields: [
-            {
-              name: "exportStandards",
-              type: "array",
-              label: "出口标准与合规",
-              labels: { singular: "出口标准", plural: "出口标准" },
-              admin: {
-                initCollapsed: true,
-                description:
-                  "维护出口市场、对应标准/要求、可提供文件；相关文件可上传或填写外部链接。",
-              },
-              fields: [
-                localizedText("market", "出口市场 / 地区"),
-                localizedText("standard", "标准 / 要求", undefined, true),
-                localizedTextarea("requirement", "说明 / 适用范围"),
-                localizedTextarea("documents", "可提供的文件 / 单证", "例如：检测报告、符合性声明、装箱单、原产地证等。"),
-                ...sourceFields({
-                  prefix: "file",
-                  label: "相关文件",
-                  relationTo: "factory-files",
-                  uploadLabel: "上传文件",
-                  optional: true,
-                  uploadDescription: "可选。上传与该出口标准相关的文件。",
-                  externalDescription: "可选。填写相关文件的外部链接。",
-                }),
-                { name: "visible", type: "checkbox", label: "显示在工厂页", defaultValue: true },
-              ],
-            },
-          ],
-        },
-        {
           label: "生产能力",
           fields: [
             {
@@ -652,6 +384,111 @@ export const FactoryPage: GlobalConfig = {
             },
           ],
         },
+      ],
+    },
+    // Legacy storage kept hidden so existing database tables and enums stay intact.
+    // These four sections are now maintained in the shared «合规资料» global.
+    {
+      name: "certifications",
+      type: "array",
+      label: "认证体系证书（旧版）",
+      labels: { singular: "证书", plural: "证书" },
+      admin: { hidden: true, initCollapsed: true },
+      fields: [
+        localizedText("title", "证书名称", undefined, true),
+        localizedText("issuer", "发证机构"),
+        { name: "certificateNumber", type: "text", label: "证书编号" },
+        localizedTextarea("scope", "认证范围"),
+        { name: "validUntil", type: "text", label: "有效期至" },
+        localizedTextarea("summary", "补充说明"),
+        ...sourceFields({
+          prefix: "thumbnail",
+          label: "缩略图",
+          relationTo: "media",
+          uploadLabel: "上传缩略图",
+          optional: true,
+        }),
+        ...sourceFields({
+          prefix: "file",
+          label: "证书文件",
+          relationTo: "factory-files",
+          uploadLabel: "上传证书文件",
+        }),
+        { name: "visible", type: "checkbox", label: "显示在工厂页", defaultValue: true },
+      ],
+    },
+    {
+      name: "reports",
+      type: "array",
+      label: "产品检测报告（旧版）",
+      labels: { singular: "报告", plural: "报告" },
+      admin: { hidden: true, initCollapsed: true },
+      fields: [
+        localizedText("title", "报告标题", undefined, true),
+        localizedText("reportType", "检测标准 / 报告类型"),
+        { name: "reportNumber", type: "text", label: "报告编号" },
+        localizedText("lab", "检测机构"),
+        localizedText("productModel", "适用型号"),
+        localizedText("material", "材质 / 样品"),
+        { name: "issuedAt", type: "text", label: "报告日期" },
+        { name: "validUntil", type: "text", label: "有效期至" },
+        localizedTextarea("summary", "报告摘要 / 结论"),
+        ...sourceFields({
+          prefix: "thumbnail",
+          label: "报告缩略图",
+          relationTo: "media",
+          uploadLabel: "上传缩略图",
+        }),
+        ...sourceFields({
+          prefix: "file",
+          label: "报告文件",
+          relationTo: "factory-files",
+          uploadLabel: "上传报告 PDF",
+        }),
+        { name: "visible", type: "checkbox", label: "显示在工厂页", defaultValue: true },
+      ],
+    },
+    {
+      name: "audits",
+      type: "array",
+      label: "验厂报告（旧版）",
+      labels: { singular: "验厂报告", plural: "验厂报告" },
+      admin: { hidden: true, initCollapsed: true },
+      fields: [
+        localizedText("title", "验厂报告标题", undefined, true),
+        localizedText("auditType", "验厂类型"),
+        localizedText("auditor", "审核 / 验厂机构"),
+        { name: "auditedAt", type: "text", label: "验厂日期" },
+        localizedText("result", "验厂结果 / 等级"),
+        localizedTextarea("summary", "验厂摘要"),
+        ...sourceFields({
+          prefix: "file",
+          label: "验厂报告 PDF",
+          relationTo: "factory-files",
+          uploadLabel: "上传验厂 PDF",
+        }),
+        { name: "visible", type: "checkbox", label: "显示在工厂页", defaultValue: true },
+      ],
+    },
+    {
+      name: "exportStandards",
+      type: "array",
+      label: "出口标准与合规（旧版）",
+      labels: { singular: "出口标准", plural: "出口标准" },
+      admin: { hidden: true, initCollapsed: true },
+      fields: [
+        localizedText("market", "出口市场 / 地区"),
+        localizedText("standard", "标准 / 要求", undefined, true),
+        localizedTextarea("requirement", "说明 / 适用范围"),
+        localizedTextarea("documents", "可提供的文件 / 单证"),
+        ...sourceFields({
+          prefix: "file",
+          label: "相关文件",
+          relationTo: "factory-files",
+          uploadLabel: "上传文件",
+          optional: true,
+        }),
+        { name: "visible", type: "checkbox", label: "显示在工厂页", defaultValue: true },
       ],
     },
   ],
