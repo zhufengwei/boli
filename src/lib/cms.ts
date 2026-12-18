@@ -11,10 +11,12 @@ import {
   mergeSeriesFallback,
 } from "./cms-mappers";
 import {
+  EMPTY_SITE_CONTENT,
   EMPTY_SITE_DATA,
   EMPTY_SITE_SERIES,
   mergeOverrides,
   type CmsProduct,
+  type SiteContent,
   type SiteData,
   type SiteSeries,
 } from "./site-content";
@@ -53,39 +55,10 @@ async function loadSiteData(): Promise<SiteData> {
       }),
     ]);
 
-    let factoryPageEn: unknown = {};
-    let factoryPageZh: unknown = {};
-    try {
-      [factoryPageEn, factoryPageZh] = await Promise.all([
-        payload.findGlobal({
-          slug: "factory-page",
-          locale: "en",
-          fallbackLocale: false,
-          depth: 3,
-        }),
-        payload.findGlobal({
-          slug: "factory-page",
-          locale: "zh",
-          fallbackLocale: false,
-          depth: 3,
-        }),
-      ]);
-    } catch (error) {
-      console.warn("Unable to load CMS factory page content; falling back to built-in content.", error);
-    }
-
-    const buildOverride = (
-      lang: Language,
-      settings: unknown,
-      homepage: unknown,
-      factoryPage: unknown,
-    ) =>
+    const buildOverride = (lang: Language, settings: unknown, homepage: unknown) =>
       mergeOverrides(
-        mergeOverrides(
-          mapSiteSettings(settings as RawDoc, lang),
-          mapHomepage(homepage as RawDoc),
-        ),
-        mapFactoryPage(factoryPage as RawDoc),
+        mapSiteSettings(settings as RawDoc, lang),
+        mapHomepage(homepage as RawDoc),
       );
 
     let series: SiteSeries = EMPTY_SITE_SERIES;
@@ -124,8 +97,8 @@ async function loadSiteData(): Promise<SiteData> {
 
     return {
       content: {
-        en: buildOverride("en", settingsEn, homepageEn, factoryPageEn),
-        zh: buildOverride("zh", settingsZh, homepageZh, factoryPageZh),
+        en: buildOverride("en", settingsEn, homepageEn),
+        zh: buildOverride("zh", settingsZh, homepageZh),
       },
       assets: extractSiteAssets(settingsEn as RawDoc, homepageEn as RawDoc),
       series,
@@ -137,6 +110,39 @@ async function loadSiteData(): Promise<SiteData> {
 }
 
 export const getSiteData = cache(loadSiteData);
+
+async function loadFactoryPageContent(): Promise<SiteContent> {
+  try {
+    const payload = await getPayload({ config });
+    const [factoryPageEn, factoryPageZh] = await Promise.all([
+      payload.findGlobal({
+        slug: "factory-page",
+        locale: "en",
+        fallbackLocale: false,
+        depth: 3,
+      }),
+      payload.findGlobal({
+        slug: "factory-page",
+        locale: "zh",
+        fallbackLocale: false,
+        depth: 3,
+      }),
+    ]);
+    return {
+      en: mapFactoryPage(factoryPageEn as unknown as RawDoc),
+      zh: mapFactoryPage(factoryPageZh as unknown as RawDoc),
+    };
+  } catch (error) {
+    console.warn("Unable to load CMS factory page content; falling back to built-in content.", error);
+    return EMPTY_SITE_CONTENT;
+  }
+}
+
+/**
+ * Loaded only by the `/factory` route — the factory-page global is large and
+ * slow to query, so it must not block every page through the root layout.
+ */
+export const getFactoryPageContent = cache(loadFactoryPageContent);
 
 async function loadPublishedProducts(): Promise<CmsProduct[]> {
   try {

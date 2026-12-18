@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import { CmsImage } from "@/components/CmsImage";
 import { useLanguage } from "@/components/LanguageProvider";
 import type {
@@ -14,6 +14,7 @@ import type {
   FactoryTrialSupport,
 } from "@/lib/factory-types";
 import { dictionaries } from "@/lib/i18n";
+import { mergeDictionary, type SiteContent } from "@/lib/site-content";
 
 type CapacityCopy = (typeof dictionaries)["en"]["factoryPage"]["modules"]["capacity"];
 
@@ -364,9 +365,13 @@ function FactoryModule({
   );
 }
 
-export function FactoryPage() {
-  const { t } = useLanguage();
-  const p = t.factoryPage;
+export function FactoryPage({ content }: { content?: SiteContent } = {}) {
+  const { t, lang } = useLanguage();
+  const p = useMemo(() => {
+    const override = content?.[lang];
+    if (!override) return t.factoryPage;
+    return mergeDictionary(dictionaries[lang], override).factoryPage;
+  }, [content, lang, t]);
   const m = p.modules;
 
   return (

@@ -206,6 +206,31 @@ describe("Factory page", () => {
     expect(container.querySelectorAll(".factory-order-empty")).toHaveLength(1);
   });
 
+  it("merges factory-only CMS content passed to the factory route", () => {
+    const content: SiteContent = {
+      en: {
+        factoryPage: {
+          title: "CMS factory hero",
+          productionTypes: [{ id: "route-pt", name: "Route content type" }],
+        },
+      },
+      zh: {},
+    };
+
+    render(
+      <LanguageProvider>
+        <Header />
+        <FactoryPage content={content} />
+      </LanguageProvider>,
+    );
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "CMS factory hero" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 3, name: "Route content type" })).toBeInTheDocument();
+    expect(screen.getAllByText("Pending").length).toBeGreaterThan(0);
+  });
+
   it("renders CMS-managed videos, photos, certificates, reports, audits and export standards with downloads", () => {
     const content: SiteContent = {
       en: {
