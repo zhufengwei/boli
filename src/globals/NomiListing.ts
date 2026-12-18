@@ -1,6 +1,47 @@
 import type { GlobalConfig } from "payload";
 import { NOMI_LISTING_CONSENT_VERSION } from "@/lib/nomi-listing";
 
+const resetConsentWhenListingScopeChanges = ({
+  data,
+  originalDoc,
+}: {
+  data: Record<string, unknown>;
+  originalDoc?: Record<string, unknown>;
+}) => {
+  if (!originalDoc) return data;
+
+  const previousConsent =
+    typeof originalDoc.consent === "object" && originalDoc.consent !== null
+      ? (originalDoc.consent as Record<string, unknown>)
+      : {};
+  const nextConsent =
+    typeof data.consent === "object" && data.consent !== null
+      ? (data.consent as Record<string, unknown>)
+      : {};
+  const changed = (key: string) =>
+    data[key] !== undefined && data[key] !== originalDoc[key];
+
+  const consentIdentityChanged =
+    ["ownerName", "ownerEmail", "version"].some(
+      (key) => nextConsent[key] !== undefined && nextConsent[key] !== previousConsent[key],
+    );
+  const publicScopeChanged =
+    ["siteUrl", "includeProducts", "includeContact"].some(changed);
+
+  if (previousConsent.accepted === true && (consentIdentityChanged || publicScopeChanged)) {
+    return {
+      ...data,
+      consent: {
+        ...previousConsent,
+        ...nextConsent,
+        accepted: false,
+      },
+    };
+  }
+
+  return data;
+};
+
 export const NomiListing: GlobalConfig = {
   slug: "nomi-listing",
   label: "诺米收录",
@@ -12,6 +53,9 @@ export const NomiListing: GlobalConfig = {
   access: {
     read: ({ req }) => Boolean(req.user),
     update: ({ req }) => Boolean(req.user),
+  },
+  hooks: {
+    beforeChange: [resetConsentWhenListingScopeChanges],
   },
   fields: [
     {
