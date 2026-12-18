@@ -246,7 +246,7 @@ export function mapProductSeries(
       id: seriesIdFromCode(code),
       ...(docId ? { docId } : {}),
       code,
-      name: getString(doc, "name") ?? fallback?.name ?? code,
+      name: getString(doc, "name") ?? fallback?.name ?? (allowTemplateFallback ? code : ""),
     };
     const description = getString(doc, "description") ?? fallback?.description;
     if (description) item.description = description;
