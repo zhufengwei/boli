@@ -9,7 +9,7 @@ export const ProductSeries: CollectionConfig = {
     defaultColumns: ["code", "name", "sortOrder", "visible", "updatedAt"],
     group: "产品中心",
     description:
-      "产品系列由后台统一管理，前台首页与产品页只展示此处已启用显示的系列。点击「新增产品系列」即可添加新板块；产品可在「产品中心 → 产品 → 所属产品系列」中挂到对应系列。排序值越小越靠前。",
+      "产品系列是产品中心的唯一归类：每个产品归属一个系列，并显示在本系列编辑页下方；前台首页与产品页只展示此处已启用显示的系列。排序值越小越靠前。",
   },
   access: { read: () => true },
   defaultSort: "sortOrder",
@@ -58,6 +58,22 @@ export const ProductSeries: CollectionConfig = {
       label: "启用显示",
       defaultValue: true,
       admin: { description: "取消勾选后，该系列不在首页和产品页显示。" },
+    },
+    {
+      name: "products",
+      type: "join",
+      label: "该系列下的产品",
+      collection: "products",
+      on: "series",
+      admin: {
+        allowCreate: true,
+        defaultColumns: ["name", "published", "featured", "updatedAt"],
+        description:
+          "该系列下的产品会自动显示在这里；可点击产品编辑（含多个款式），或直接在本系列下新增产品（需勾选「已发布」才会在前台显示）。",
+      },
+      access: {
+        read: ({ req }) => Boolean(req.user),
+      },
     },
   ],
 };

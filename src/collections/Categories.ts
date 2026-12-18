@@ -4,11 +4,12 @@ export const Categories: CollectionConfig = {
   slug: "categories",
   labels: { singular: "产品类别", plural: "产品类别管理" },
   admin: {
+    hidden: true,
     useAsTitle: "name",
     defaultColumns: ["name", "slug", "updatedAt"],
     group: "产品中心",
     description:
-      "产品类别用于归类「产品中心 → 产品」，不会单独显示在首页。每个类别下的产品会自动显示在编辑页下方；首页产品系列板块请在「产品中心 → 产品系列」中维护。",
+      "已停用：产品分类已合并到「产品中心 → 产品系列」，此集合仅保留旧数据兼容。",
   },
   access: { read: () => true },
   fields: [

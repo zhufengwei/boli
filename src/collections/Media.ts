@@ -4,10 +4,12 @@ export const Media: CollectionConfig = {
   slug: "media",
   labels: { singular: "媒体文件", plural: "媒体库" },
   admin: {
-    group: "媒体素材",
-    defaultColumns: ["filename", "category", "alt", "updatedAt"],
-    description: "上传图片后请选择媒体分类，便于按分类查找和管理素材。",
+    group: "媒体库",
+    defaultColumns: ["filename", "alt", "updatedAt"],
+    description:
+      "图片可在媒体库中按文件夹分类管理：进入「按文件夹浏览」或列表中的文件夹操作，可自由新建、重命名、删除文件夹，并把图片移动到对应文件夹下。",
   },
+  folders: true,
   access: { read: () => true },
   upload: {
     staticDir: "media",
@@ -24,14 +26,12 @@ export const Media: CollectionConfig = {
       required: true,
     },
     {
+      // 旧版媒体分类（已停用），图片分类改由媒体库原生文件夹管理，保留字段避免删除数据库列。
       name: "category",
       type: "relationship",
       relationTo: "media-categories",
-      label: "媒体分类",
-      admin: {
-        position: "sidebar",
-        description: "分类可在「媒体素材 → 媒体分类」中维护。",
-      },
+      label: "旧版媒体分类（已停用）",
+      admin: { hidden: true },
     },
   ],
 };

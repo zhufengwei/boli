@@ -39,18 +39,33 @@ export default buildConfig({
     fallbackLanguage: "zh",
   },
   collections: [
-    // 菜单分组顺序与条目顺序按此数组顺序生成：产品中心 → 网站管理 → 媒体素材 → 客户询盘 → 系统设置
-    Categories,
-    Products,
+    // 侧边栏只显示可见集合，分组顺序按此数组顺序生成：产品中心 → 网站管理 → 媒体库 → 客户询盘 → 系统设置。
+    // 旧集合（Products/Categories/MediaCategories/ModelImages）保留兼容，不显示在菜单中。
     ProductSeries,
-    ModelImages,
     SitePages,
     Media,
-    MediaCategories,
     Inquiries,
     Users,
+    Products,
+    Categories,
+    MediaCategories,
+    ModelImages,
   ],
   globals: [Homepage, SiteSettings],
+  folders: {
+    browseByFolder: true,
+    collectionOverrides: [
+      ({ collection }) => ({
+        ...collection,
+        labels: { singular: "文件夹", plural: "文件夹" },
+        admin: {
+          ...collection.admin,
+          description:
+            "媒体库文件夹：可在「媒体库 → 按文件夹」中自由新建、重命名、删除文件夹，并将图片移动到对应文件夹下。",
+        },
+      }),
+    ],
+  },
   localization: {
     locales: [
       { code: "en", label: "English" },

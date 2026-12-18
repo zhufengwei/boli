@@ -44,8 +44,8 @@ export function FeaturedProducts({ products }: { products: CmsProduct[] }) {
                     )}
                   </Link>
                   <div className="featured-product-body">
-                    {product.categoryName && (
-                      <p className="featured-product-category">{product.categoryName}</p>
+                    {product.seriesName && (
+                      <p className="featured-product-series">{product.seriesName}</p>
                     )}
                     <h3 className="display featured-product-name">
                       <Link href={href}>{product.name}</Link>

@@ -3,7 +3,6 @@ import {
   extractSiteAssets,
   mapCmsProduct,
   mapHomepage,
-  mapModelImage,
   mapProductSeries,
   mapSiteSettings,
   mergeSeriesFallback,
@@ -212,16 +211,25 @@ describe("CMS content mappers", () => {
     expect(zh.catalog?.title).toBe("{seriesCount} 大系列，{modelCount} 个目录型号。");
   });
 
-  it("maps CMS products with category, hero image, gallery and specifications", () => {
+  it("maps CMS products with series, styles, hero image, gallery and specifications", () => {
     const product = mapCmsProduct({
       id: 2,
       name: "KBS-1",
       slug: "kbs-1",
       featured: true,
       summary: "Product summary",
-      category: { id: 1, name: "冷水壶" },
       series: { id: 7, code: "NEW", name: "New Series" },
       heroImage: { id: 6, filename: "hero.png", url: "/api/media/file/hero.png", alt: "Hero alt" },
+      styles: [
+        {
+          name: "Clear",
+          code: "KBS-1-A",
+          description: "Clear glass style",
+          image: { id: 8, filename: "clear.png", alt: "Clear style" },
+        },
+        { name: "Amber", code: "KBS-1-B" },
+        { name: "" },
+      ],
       gallery: [
         { image: { id: 1, filename: "gallery.webp" }, alt: "Gallery alt" },
         { image: null },
@@ -240,7 +248,7 @@ describe("CMS content mappers", () => {
       slug: "kbs-1",
       featured: true,
       summary: "Product summary",
-      categoryName: "冷水壶",
+      seriesName: "New Series",
       seriesId: "7",
       heroImage: {
         url: "/api/media/file/hero.png",
@@ -252,6 +260,15 @@ describe("CMS content mappers", () => {
           alt: "Gallery alt",
         },
       ],
+      styles: [
+        {
+          name: "Clear",
+          code: "KBS-1-A",
+          description: "Clear glass style",
+          image: { url: "/api/media/file/clear.png", alt: "Clear style" },
+        },
+        { name: "Amber", code: "KBS-1-B" },
+      ],
       material: "High-borosilicate glass",
       capacity: "500 ml",
       dimensions: "80 mm",
@@ -260,28 +277,17 @@ describe("CMS content mappers", () => {
       moq: "Confirmed on inquiry",
     });
     expect(mapCmsProduct({ name: "Missing slug" })).toBeUndefined();
-  });
-
-  it("maps model images with localized alt text and captions", () => {
-    const asset = mapModelImage(
-      {
-        image: { filename: "sc-001.webp", width: 800, height: 600 },
-        alt: "SC-001 product photo",
-        caption: "Factory-supplied product photo.",
-      },
-      {
-        image: { filename: "sc-001.webp" },
-        alt: "SC-001 产品图",
-        caption: "工厂提供的产品图片。",
-      },
-    );
-
-    expect(asset).toEqual({
-      image: { url: "/api/media/file/sc-001.webp", width: 800, height: 600 },
-      alt: { en: "SC-001 product photo", zh: "SC-001 产品图" },
-      caption: { en: "Factory-supplied product photo.", zh: "工厂提供的产品图片。" },
+    const styleFallback = mapCmsProduct({
+      id: 3,
+      name: "Style Fallback",
+      slug: "style-fallback",
+      series: { id: 9, name: "Series" },
+      styles: [{ name: "Only Style", image: { filename: "style.png", alt: "Style image" } }],
     });
-    expect(mapModelImage({}, {})).toBeUndefined();
+    expect(styleFallback?.heroImage).toEqual({
+      url: "/api/media/file/style.png",
+      alt: "Style image",
+    });
   });
 
   it("extracts uploaded image assets with local media paths", () => {

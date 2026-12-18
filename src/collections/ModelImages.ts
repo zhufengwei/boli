@@ -4,13 +4,13 @@ import { localizedText, localizedTextarea } from "../globals/fields";
 
 export const ModelImages: CollectionConfig = {
   slug: "model-images",
-  labels: { singular: "产品型号图", plural: "产品型号图" },
+  labels: { singular: "旧版型号图片（已停用）", plural: "旧版型号图片（已停用）" },
   admin: {
+    hidden: true,
     useAsTitle: "modelCode",
     defaultColumns: ["modelCode", "image", "updatedAt"],
-    group: "产品中心",
-    description:
-      "为产品内页的型号上传对应产品图。型号代码需与产品目录一致（如 SC-001），保存后对应产品内页黑色展示框下方立即显示。",
+    group: false,
+    description: "已停用：旧版型号图片功能不再使用，此集合仅保留旧数据兼容。",
   },
   access: { read: () => true },
   fields: [

@@ -29,10 +29,10 @@ export function CmsProductDetail({ product }: { product: CmsProduct }) {
         <div className="model-layout">
           <div className="model-visual-column">
             <div className="model-visual">
-              <p className="model-visual-kicker">{product.categoryName || featured.productEyebrow}</p>
+              <p className="model-visual-kicker">{product.seriesName || featured.productEyebrow}</p>
               <p className="model-code-large">{product.name}</p>
-              {product.categoryName && (
-                <p className="model-series-name">{product.categoryName}</p>
+              {product.seriesName && (
+                <p className="model-series-name">{product.seriesName}</p>
               )}
             </div>
             {product.heroImage && (
@@ -63,6 +63,32 @@ export function CmsProductDetail({ product }: { product: CmsProduct }) {
                   ))}
                 </dl>
               </>
+            )}
+
+            {product.styles.length > 0 && (
+              <div className="model-more model-styles">
+                <h2 className="panel-label">{featured.stylesTitle}</h2>
+                <ul className="model-style-grid">
+                  {product.styles.map((style, index) => (
+                    <li key={`${product.id}-style-${index}`} className="model-style-card">
+                      {style.image && (
+                        <CmsImage
+                          className="model-style-photo"
+                          image={style.image}
+                          alt={style.image.alt || style.name}
+                        />
+                      )}
+                      <div className="model-style-body">
+                        <p className="display model-style-name">{style.name}</p>
+                        {style.code && <p className="model-style-code mono">{style.code}</p>}
+                        {style.description && (
+                          <p className="model-style-desc">{style.description}</p>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             )}
 
             <div className="model-actions">

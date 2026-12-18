@@ -5,7 +5,6 @@ import {
   extractSiteAssets,
   mapCmsProduct,
   mapHomepage,
-  mapModelImage,
   mapProductSeries,
   mapSiteSettings,
   mergeSeriesFallback,
@@ -15,7 +14,6 @@ import {
   EMPTY_SITE_SERIES,
   mergeOverrides,
   type CmsProduct,
-  type ModelImageAsset,
   type SiteData,
   type SiteSeries,
 } from "./site-content";
@@ -106,40 +104,6 @@ async function loadSiteData(): Promise<SiteData> {
 }
 
 export const getSiteData = cache(loadSiteData);
-
-async function loadModelImage(code: string): Promise<ModelImageAsset | undefined> {
-  try {
-    const payload = await getPayload({ config });
-    const normalized = code.trim().toUpperCase();
-    const [en, zh] = await Promise.all([
-      payload.find({
-        collection: "model-images",
-        locale: "en",
-        fallbackLocale: false,
-        depth: 1,
-        limit: 1,
-        where: { modelCode: { equals: normalized } },
-      }),
-      payload.find({
-        collection: "model-images",
-        locale: "zh",
-        fallbackLocale: false,
-        depth: 1,
-        limit: 1,
-        where: { modelCode: { equals: normalized } },
-      }),
-    ]);
-    return mapModelImage(
-      en.docs[0] as unknown as RawDoc | undefined,
-      zh.docs[0] as unknown as RawDoc | undefined,
-    );
-  } catch (error) {
-    console.warn("Unable to load model image from CMS; continuing without it.", error);
-    return undefined;
-  }
-}
-
-export const getModelImage = cache(loadModelImage);
 
 async function loadPublishedProducts(): Promise<CmsProduct[]> {
   try {

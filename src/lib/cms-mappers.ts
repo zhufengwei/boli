@@ -7,9 +7,9 @@ import {
   type CmsImage,
   type CmsProduct,
   type CmsProductGalleryItem,
+  type CmsProductStyle,
   type DictionaryOverride,
   type HeroSlide,
-  type ModelImageAsset,
   type ProductSeriesItem,
   type SiteAssets,
 } from "./site-content";
@@ -242,30 +242,6 @@ export function mergeSeriesFallback(
   });
 }
 
-export function mapModelImage(enDoc?: RawDoc, zhDoc?: RawDoc): ModelImageAsset | undefined {
-  const en = asObject(enDoc);
-  const zh = asObject(zhDoc);
-  const image = toImage(en?.image) ?? toImage(zh?.image);
-  if (!image) return undefined;
-
-  const alt: Partial<Record<Language, string>> = {};
-  const enAlt = getString(en, "alt");
-  const zhAlt = getString(zh, "alt");
-  if (enAlt) alt.en = enAlt;
-  if (zhAlt) alt.zh = zhAlt;
-
-  const caption: Partial<Record<Language, string>> = {};
-  const enCaption = getString(en, "caption");
-  const zhCaption = getString(zh, "caption");
-  if (enCaption) caption.en = enCaption;
-  if (zhCaption) caption.zh = zhCaption;
-
-  const asset: ModelImageAsset = { image };
-  if (hasKeys(alt)) asset.alt = alt;
-  if (hasKeys(caption)) asset.caption = caption;
-  return asset;
-}
-
 export function mapCmsProduct(doc: RawDoc): CmsProduct | undefined {
   const name = getString(doc, "name");
   const slug = getString(doc, "slug");
@@ -280,12 +256,10 @@ export function mapCmsProduct(doc: RawDoc): CmsProduct | undefined {
     slug,
     featured: doc.featured === true,
     gallery: [],
+    styles: [],
   };
   const summary = getString(doc, "summary");
   if (summary) product.summary = summary;
-  const category = asObject(doc.category);
-  const categoryName = getString(category, "name");
-  if (categoryName) product.categoryName = categoryName;
   const rawSeries = doc.series;
   const seriesDoc = asObject(rawSeries);
   const seriesId = seriesDoc
@@ -296,6 +270,8 @@ export function mapCmsProduct(doc: RawDoc): CmsProduct | undefined {
       ? String(rawSeries)
       : undefined;
   if (seriesId) product.seriesId = seriesId;
+  const seriesName = getString(seriesDoc, "name");
+  if (seriesName) product.seriesName = seriesName;
   const heroImage = toImage(doc.heroImage);
   if (heroImage) product.heroImage = heroImage;
 
@@ -309,6 +285,22 @@ export function mapCmsProduct(doc: RawDoc): CmsProduct | undefined {
     gallery.push(item);
   }
   if (gallery.length) product.gallery = gallery;
+
+  const styles: CmsProductStyle[] = [];
+  for (const row of getRows(doc, "styles")) {
+    const styleName = getString(row, "name");
+    if (!styleName) continue;
+    const style: CmsProductStyle = { name: styleName };
+    const code = getString(row, "code");
+    const description = getString(row, "description");
+    const image = toImage(row.image);
+    if (code) style.code = code;
+    if (description) style.description = description;
+    if (image) style.image = image;
+    styles.push(style);
+  }
+  if (styles.length) product.styles = styles;
+  if (!product.heroImage && styles[0]?.image) product.heroImage = styles[0].image;
 
   const material = getString(doc, "material");
   const capacity = getString(doc, "capacity");

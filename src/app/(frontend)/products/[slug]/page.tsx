@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { CmsProductDetail } from "@/components/CmsProductDetail";
 import { ModelDetail } from "@/components/ModelDetail";
 import { findModelBySlug } from "@/lib/catalog";
-import { getCmsProductBySlug, getModelImage } from "@/lib/cms";
+import { getCmsProductBySlug } from "@/lib/cms";
 
 export const dynamic = "force-dynamic";
 
@@ -35,8 +35,7 @@ export default async function ProductDetailPage({
   const { slug } = await params;
   const model = findModelBySlug(slug);
   if (model) {
-    const modelImage = await getModelImage(model.code);
-    return <ModelDetail code={model.code} modelImage={modelImage} />;
+    return <ModelDetail code={model.code} />;
   }
   const product = await getCmsProductBySlug(slug);
   if (!product) notFound();

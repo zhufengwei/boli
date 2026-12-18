@@ -1925,7 +1925,7 @@ html[lang="zh-CN"] .profile-copy .lead {
   gap: 6px;
 }
 
-.featured-product-category {
+.featured-product-series {
   margin: 0;
   font-size: 11.5px;
   letter-spacing: 0.04em;
@@ -2041,6 +2041,60 @@ html[lang="zh-CN"] .profile-copy .lead {
   min-height: 40px;
   background: var(--surface);
   font-size: 12px;
+}
+
+.model-style-grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+}
+
+.model-style-card {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+}
+
+.model-style-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.model-style-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px 14px;
+}
+
+.model-style-name {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+.model-style-code {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--accent-strong);
+}
+
+.model-style-desc {
+  margin: 2px 0 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.model-styles + .model-actions {
+  margin-top: 22px;
 }
 
 .not-found-section {

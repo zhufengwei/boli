@@ -6,9 +6,9 @@ export const Products: CollectionConfig = {
   admin: {
     useAsTitle: "name",
     defaultColumns: ["name", "series", "published", "featured", "updatedAt"],
-    group: "产品中心",
+    group: false,
     description:
-      "每个产品必须选择所属产品类别；所属产品系列可选，用于决定产品在首页哪个系列板块显示。需勾选「已发布」；勾选「首页推荐」还会显示在首页推荐产品区。",
+      "产品统一在「产品中心 → 产品系列」下管理：每个产品必须归属一个产品系列。需勾选「已发布」；勾选「首页推荐」还会显示在首页推荐产品区。",
   },
   access: { read: () => true },
   versions: { drafts: true },
@@ -29,29 +29,48 @@ export const Products: CollectionConfig = {
       hooks: { beforeValidate: [autoSlugFromName] },
     },
     {
+      // 旧版产品分类（已合并到产品系列），保留字段避免删除数据库列。
       name: "category",
       type: "relationship",
-      label: "所属产品类别",
+      label: "旧版产品分类（已停用）",
       relationTo: "categories",
-      required: true,
-      admin: {
-        description: "产品会归入所选产品类别，并显示在该类别的「该类别下的产品」列表中。",
-      },
+      admin: { hidden: true },
     },
     {
       name: "series",
       type: "relationship",
       relationTo: "product-series",
       label: "所属产品系列",
+      required: true,
       admin: {
-        position: "sidebar",
         description:
-          "选择后，该产品会显示在首页对应产品系列板块中（需勾选「已发布」）。产品系列可在「产品中心 → 产品系列」中维护。",
+          "每个产品必须归属一个产品系列，会显示在该产品的「所属产品系列」以及首页对应系列板块中。产品系列可在「产品中心 → 产品系列」中维护。",
       },
     },
     { name: "summary", type: "textarea", label: "产品摘要" },
     { name: "description", type: "richText", label: "详细描述" },
     { name: "heroImage", type: "upload", label: "主图", relationTo: "media" },
+    {
+      name: "styles",
+      type: "array",
+      label: "产品款式",
+      labels: { singular: "款式", plural: "款式" },
+      admin: {
+        description:
+          "一个产品可以有多个款式。每个款式可填写名称、编号、说明并上传图片；前台产品详情页会列出所有款式。",
+      },
+      fields: [
+        { name: "name", type: "text", label: "款式名称", required: true },
+        {
+          name: "code",
+          type: "text",
+          label: "款式编号",
+          admin: { description: "可选，如 KBS-1-A，用于区分不同款式。" },
+        },
+        { name: "image", type: "upload", label: "款式图片", relationTo: "media" },
+        { name: "description", type: "textarea", label: "款式说明" },
+      ],
+    },
     {
       name: "gallery",
       type: "array",

@@ -4,11 +4,12 @@ export const MediaCategories: CollectionConfig = {
   slug: "media-categories",
   labels: { singular: "媒体分类", plural: "媒体分类" },
   admin: {
+    hidden: true,
     useAsTitle: "name",
     defaultColumns: ["name", "sortOrder", "updatedAt"],
-    group: "媒体素材",
+    group: "媒体库",
     description:
-      "用于给媒体库中的图片分类。可新增、改名或调整排序；在「媒体库」上传或编辑图片时选择所属分类。",
+      "已停用：媒体分类已改为媒体库原生文件夹（在「媒体库 → 按文件夹浏览」中新建和管理），此集合仅保留旧数据兼容。",
   },
   access: { read: () => true },
   defaultSort: "sortOrder",

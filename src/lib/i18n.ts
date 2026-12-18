@@ -114,6 +114,7 @@ export const en = {
     viewProduct: "View product",
     productEyebrow: "Product",
     specsTitle: "Product details",
+    stylesTitle: "Styles",
     inquiryCta: "Inquire about this product",
   },
   factory: {
@@ -301,8 +302,6 @@ export const en = {
       moqLabel: "MOQ",
       confirmedOnInquiry: "Confirmed on inquiry",
       illustrativeNote: "Series line drawing for identification only — not a product photograph.",
-      productImageAlt: "Product image for model {code}",
-      productImagePending: "Product image for this model has not been uploaded yet.",
       productImageGallery: "Product gallery",
       cta: "Inquire about this model",
       note: "Product imagery, full specifications and compliance documents for this model are confirmed on inquiry.",
@@ -432,6 +431,7 @@ export const zh: Dictionary = {
     viewProduct: "查看产品",
     productEyebrow: "产品",
     specsTitle: "产品信息",
+    stylesTitle: "款式",
     inquiryCta: "咨询此产品",
   },
   factory: {
@@ -616,8 +616,6 @@ export const zh: Dictionary = {
       moqLabel: "起订量",
       confirmedOnInquiry: "询盘时确认",
       illustrativeNote: "系列识别线稿，仅用于区分系列 — 非产品实拍。",
-      productImageAlt: "型号 {code} 产品图片",
-      productImagePending: "该型号的产品图片待上传。",
       productImageGallery: "产品图集",
       cta: "咨询此型号",
       note: "此型号的产品图片、完整规格与合规文件将在询盘时确认。",
