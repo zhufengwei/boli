@@ -153,7 +153,7 @@ function bilingual(en?: string, zh?: string): BilingualText | undefined {
   const cleanEn = en?.trim() || undefined;
   const cleanZh = zh?.trim() || undefined;
   if (!cleanEn && !cleanZh) return undefined;
-  return { en: cleanEn ?? cleanZh!, zh: cleanZh ?? cleanEn! };
+  return { ...(cleanEn ? { en: cleanEn } : {}), ...(cleanZh ? { zh: cleanZh } : {}) };
 }
 
 function cleanContact(
@@ -229,8 +229,8 @@ export function buildNomiSiteListing(input: NomiListingBuildInput): NomiListingF
       );
       const [enName, zhName] =
         enSeries.length > 0
-          ? [series.name, counterpart?.name ?? series.name]
-          : [counterpart?.name ?? series.name, series.name];
+          ? [series.name, counterpart?.name]
+          : [counterpart?.name, series.name];
       const name = bilingual(enName, zhName);
       if (!name) continue;
 
@@ -263,7 +263,7 @@ export function buildNomiSiteListing(input: NomiListingBuildInput): NomiListingF
       if (seen.has(product.slug)) continue;
       seen.add(product.slug);
 
-      const name = bilingual(product.name, product.nameZh ?? product.name);
+      const name = bilingual(product.name, product.nameZh);
       if (!name) continue;
       const item: NomiListingProduct = {
         id: product.id,
@@ -272,7 +272,7 @@ export function buildNomiSiteListing(input: NomiListingBuildInput): NomiListingF
         categoryCode,
         url: `${siteUrl}/products/${encodeURIComponent(product.slug)}`,
       };
-      const productSummary = bilingual(product.summary, product.summaryZh ?? product.summary);
+      const productSummary = bilingual(product.summary, product.summaryZh);
       if (productSummary) item.summary = productSummary;
       const imageUrl = absoluteSiteUrl(siteUrl, product.heroImage?.url);
       if (imageUrl) item.imageUrl = imageUrl;
