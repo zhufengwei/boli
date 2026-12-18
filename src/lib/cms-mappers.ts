@@ -1,9 +1,12 @@
-import { dictionaries, type Language } from "./i18n";
+import {
+  dictionaries, type Language } from "./i18n";
 import {
   defaultSeriesForLanguage,
   mergeOverrides,
   seriesIdFromCode,
   type CmsImage,
+  type CmsProduct,
+  type CmsProductGalleryItem,
   type DictionaryOverride,
   type HeroSlide,
   type ModelImageAsset,
@@ -257,6 +260,50 @@ export function mapModelImage(enDoc?: RawDoc, zhDoc?: RawDoc): ModelImageAsset |
   if (hasKeys(alt)) asset.alt = alt;
   if (hasKeys(caption)) asset.caption = caption;
   return asset;
+}
+
+export function mapCmsProduct(doc: RawDoc): CmsProduct | undefined {
+  const name = getString(doc, "name");
+  const slug = getString(doc, "slug");
+  const rawId = doc.id;
+  const id =
+    typeof rawId === "string" || typeof rawId === "number" ? String(rawId) : undefined;
+  if (!name || !slug || !id) return undefined;
+
+  const product: CmsProduct = { id, name, slug, gallery: [] };
+  const summary = getString(doc, "summary");
+  if (summary) product.summary = summary;
+  const category = asObject(doc.category);
+  const categoryName = getString(category, "name");
+  if (categoryName) product.categoryName = categoryName;
+  const heroImage = toImage(doc.heroImage);
+  if (heroImage) product.heroImage = heroImage;
+
+  const gallery: CmsProductGalleryItem[] = [];
+  for (const row of getRows(doc, "gallery")) {
+    const image = toImage(row.image);
+    if (!image) continue;
+    const item: CmsProductGalleryItem = { image };
+    const alt = getString(row, "alt");
+    if (alt) item.alt = alt;
+    gallery.push(item);
+  }
+  if (gallery.length) product.gallery = gallery;
+
+  const material = getString(doc, "material");
+  const capacity = getString(doc, "capacity");
+  const dimensions = getString(doc, "dimensions");
+  const weight = getString(doc, "weight");
+  const customization = getString(doc, "customization");
+  const moq = getString(doc, "moq");
+  if (material) product.material = material;
+  if (capacity) product.capacity = capacity;
+  if (dimensions) product.dimensions = dimensions;
+  if (weight) product.weight = weight;
+  if (customization) product.customization = customization;
+  if (moq) product.moq = moq;
+
+  return product;
 }
 
 export function mapHomepage(doc: RawDoc): DictionaryOverride {

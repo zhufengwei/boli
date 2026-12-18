@@ -3,6 +3,7 @@ import { getPayload } from "payload";
 import config from "@payload-config";
 import {
   extractSiteAssets,
+  mapCmsProduct,
   mapHomepage,
   mapModelImage,
   mapProductSeries,
@@ -13,6 +14,7 @@ import {
   DEFAULT_SITE_SERIES,
   EMPTY_SITE_DATA,
   mergeOverrides,
+  type CmsProduct,
   type ModelImageAsset,
   type SiteData,
 } from "./site-content";
@@ -141,3 +143,47 @@ async function loadModelImage(code: string): Promise<ModelImageAsset | undefined
 }
 
 export const getModelImage = cache(loadModelImage);
+
+async function loadFeaturedProducts(): Promise<CmsProduct[]> {
+  try {
+    const payload = await getPayload({ config });
+    const result = await payload.find({
+      collection: "products",
+      depth: 2,
+      limit: 12,
+      sort: "-updatedAt",
+      where: {
+        and: [{ published: { equals: true } }, { featured: { equals: true } }],
+      },
+    });
+    return (result.docs as unknown as RawDoc[])
+      .map(mapCmsProduct)
+      .filter((product): product is CmsProduct => Boolean(product));
+  } catch (error) {
+    console.warn("Unable to load featured products from CMS; continuing without them.", error);
+    return [];
+  }
+}
+
+export const getFeaturedProducts = cache(loadFeaturedProducts);
+
+async function loadCmsProductBySlug(slug: string): Promise<CmsProduct | undefined> {
+  try {
+    const payload = await getPayload({ config });
+    const result = await payload.find({
+      collection: "products",
+      depth: 2,
+      limit: 1,
+      where: {
+        and: [{ slug: { equals: slug.trim() } }, { published: { equals: true } }],
+      },
+    });
+    const doc = result.docs[0] as unknown as RawDoc | undefined;
+    return doc ? mapCmsProduct(doc) : undefined;
+  } catch (error) {
+    console.warn("Unable to load CMS product from database.", error);
+    return undefined;
+  }
+}
+
+export const getCmsProductBySlug = cache(loadCmsProductBySlug);

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { CmsProductDetail } from "@/components/CmsProductDetail";
 import { ModelDetail } from "@/components/ModelDetail";
 import { findModelBySlug } from "@/lib/catalog";
-import { getModelImage } from "@/lib/cms";
+import { getCmsProductBySlug, getModelImage } from "@/lib/cms";
 
 export const dynamic = "force-dynamic";
 
@@ -13,11 +14,16 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const model = findModelBySlug(slug);
+  if (model) {
+    return {
+      title: model.code,
+      description: `Catalog model ${model.code} from the Xintyiyuan Glass collection. Specifications and compliance documents are confirmed on inquiry.`,
+    };
+  }
+  const product = await getCmsProductBySlug(slug);
   return {
-    title: model ? model.code : "Catalog model",
-    description: model
-      ? `Catalog model ${model.code} from the Xintyiyuan Glass collection. Specifications and compliance documents are confirmed on inquiry.`
-      : undefined,
+    title: product ? product.name : "Catalog model",
+    description: product?.summary,
   };
 }
 
@@ -28,7 +34,11 @@ export default async function ProductDetailPage({
 }) {
   const { slug } = await params;
   const model = findModelBySlug(slug);
-  if (!model) notFound();
-  const modelImage = await getModelImage(model.code);
-  return <ModelDetail code={model.code} modelImage={modelImage} />;
+  if (model) {
+    const modelImage = await getModelImage(model.code);
+    return <ModelDetail code={model.code} modelImage={modelImage} />;
+  }
+  const product = await getCmsProductBySlug(slug);
+  if (!product) notFound();
+  return <CmsProductDetail product={product} />;
 }

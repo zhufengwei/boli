@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   extractSiteAssets,
+  mapCmsProduct,
   mapHomepage,
   mapModelImage,
   mapProductSeries,
@@ -209,6 +210,52 @@ describe("CMS content mappers", () => {
     expect(zh.hero?.primaryCta).toBe("查看 {modelCount} 个型号");
     expect(zh.hero?.facts).toEqual([{ value: "{seriesCount}", label: "大产品系列" }]);
     expect(zh.catalog?.title).toBe("{seriesCount} 大系列，{modelCount} 个目录型号。");
+  });
+
+  it("maps CMS products with category, hero image, gallery and specifications", () => {
+    const product = mapCmsProduct({
+      id: 2,
+      name: "KBS-1",
+      slug: "kbs-1",
+      summary: "Product summary",
+      category: { id: 1, name: "冷水壶" },
+      heroImage: { id: 6, filename: "hero.png", url: "/api/media/file/hero.png", alt: "Hero alt" },
+      gallery: [
+        { image: { id: 1, filename: "gallery.webp" }, alt: "Gallery alt" },
+        { image: null },
+      ],
+      material: "High-borosilicate glass",
+      capacity: "500 ml",
+      dimensions: "80 mm",
+      weight: "200 g",
+      customization: "OEM/ODM",
+      moq: "Confirmed on inquiry",
+    });
+
+    expect(product).toEqual({
+      id: "2",
+      name: "KBS-1",
+      slug: "kbs-1",
+      summary: "Product summary",
+      categoryName: "冷水壶",
+      heroImage: {
+        url: "/api/media/file/hero.png",
+        alt: "Hero alt",
+      },
+      gallery: [
+        {
+          image: { url: "/api/media/file/gallery.webp" },
+          alt: "Gallery alt",
+        },
+      ],
+      material: "High-borosilicate glass",
+      capacity: "500 ml",
+      dimensions: "80 mm",
+      weight: "200 g",
+      customization: "OEM/ODM",
+      moq: "Confirmed on inquiry",
+    });
+    expect(mapCmsProduct({ name: "Missing slug" })).toBeUndefined();
   });
 
   it("maps model images with localized alt text and captions", () => {

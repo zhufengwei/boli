@@ -16,6 +16,27 @@ export interface CmsImage {
   height?: number;
 }
 
+export interface CmsProductGalleryItem {
+  image: CmsImage;
+  alt?: string;
+}
+
+export interface CmsProduct {
+  id: string;
+  name: string;
+  slug: string;
+  summary?: string;
+  categoryName?: string;
+  heroImage?: CmsImage;
+  gallery: CmsProductGalleryItem[];
+  material?: string;
+  capacity?: string;
+  dimensions?: string;
+  weight?: string;
+  customization?: string;
+  moq?: string;
+}
+
 export interface ModelImageAsset {
   image: CmsImage;
   alt?: Partial<Record<Language, string>>;
