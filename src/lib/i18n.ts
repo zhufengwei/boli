@@ -28,6 +28,10 @@ export const en = {
     closeMenu: "Close navigation menu",
     mobileLabel: "Mobile navigation",
     cta: "Inquire",
+    allProducts: "All products",
+    featuredProducts: "Featured products",
+    categoriesLabel: "Product categories",
+    productsMenuLabel: "Products menu",
   },
   hero: {
     kicker: "Glass manufacturer · Zhucheng, Shandong",
@@ -346,6 +350,10 @@ export const zh: Dictionary = {
     closeMenu: "关闭导航菜单",
     mobileLabel: "移动端导航",
     cta: "询盘",
+    allProducts: "全部产品",
+    featuredProducts: "精选产品",
+    categoriesLabel: "产品分类",
+    productsMenuLabel: "产品导航",
   },
   hero: {
     kicker: "玻璃器具制造商 · 山东诸城",
