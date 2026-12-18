@@ -25,8 +25,10 @@ export interface CmsProduct {
   id: string;
   name: string;
   slug: string;
+  featured: boolean;
   summary?: string;
   categoryName?: string;
+  seriesId?: string;
   heroImage?: CmsImage;
   gallery: CmsProductGalleryItem[];
   material?: string;
@@ -52,6 +54,7 @@ export interface HeroSlide {
 
 export interface ProductSeriesItem {
   id: string;
+  docId?: string;
   code: string;
   name: string;
   description?: string;
@@ -60,6 +63,8 @@ export interface ProductSeriesItem {
 }
 
 export type SiteSeries = Record<Language, ProductSeriesItem[]>;
+
+export const EMPTY_SITE_SERIES: SiteSeries = { en: [], zh: [] };
 
 export function seriesIdFromCode(code: string): string {
   return code
@@ -112,7 +117,7 @@ export const EMPTY_SITE_ASSETS: SiteAssets = {};
 export const EMPTY_SITE_DATA: SiteData = {
   content: EMPTY_SITE_CONTENT,
   assets: EMPTY_SITE_ASSETS,
-  series: DEFAULT_SITE_SERIES,
+  series: EMPTY_SITE_SERIES,
 };
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {

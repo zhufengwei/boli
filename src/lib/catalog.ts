@@ -50,11 +50,18 @@ export interface CatalogStats {
   modelCount: number;
 }
 
-export function catalogStatsForSeries(series: readonly { code: string }[]): CatalogStats {
+export function catalogStatsForSeries(
+  series: readonly { code: string; docId?: string }[],
+  products: readonly { seriesId?: string }[] = [],
+): CatalogStats {
   let modelCount = 0;
   for (const item of series) {
     const collection = findCatalogCollectionByCode(item.code);
-    if (collection) modelCount += collectionCount(collection);
+    if (collection) {
+      modelCount += collectionCount(collection);
+    } else if (item.docId) {
+      modelCount += products.filter((product) => product.seriesId === item.docId).length;
+    }
   }
   return { seriesCount: series.length, modelCount };
 }
@@ -62,7 +69,10 @@ export function catalogStatsForSeries(series: readonly { code: string }[]): Cata
 export function interpolateCatalogStats(template: string, stats: CatalogStats): string {
   return template
     .replace(/\{seriesCount\}/g, String(stats.seriesCount))
-    .replace(/\{modelCount\}/g, String(stats.modelCount));
+    .replace(/\{modelCount\}/g, String(stats.modelCount))
+    .replace(/\b1 collections\b/g, "1 collection")
+    .replace(/\b1 catalog models\b/g, "1 catalog model")
+    .replace(/\b1 models\b/g, "1 model");
 }
 
 export function modelRangeLabel(collection: ProductCollection): string {

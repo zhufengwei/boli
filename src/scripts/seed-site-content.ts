@@ -1,6 +1,5 @@
 import { getPayload } from "payload";
 import config from "@payload-config";
-import { CATALOG_COLLECTIONS } from "@/lib/catalog";
 import { dictionaries, type Language } from "@/lib/i18n";
 
 const COMPANY_NAME_ZH = "诸城市鑫亿源玻璃科技有限公司";
@@ -121,29 +120,9 @@ function homepageFor(lang: Language) {
   };
 }
 
-function seriesSeedFor(lang: Language) {
-  const t = dictionaries[lang];
-  return CATALOG_COLLECTIONS.map((collection, index) => {
-    const copy = t.catalog.collections[collection.id];
-    return {
-      code: collection.prefix,
-      sortOrder: (index + 1) * 10,
-      visible: true,
-      name: copy.name,
-      description: copy.description,
-      imageAlt: copy.imageAlt,
-    };
-  });
-}
-
 type SeedCheck = {
   brand?: { brandWordmark?: string };
   hero?: { title?: string };
-};
-
-type ExistingSeries = {
-  id: number | string;
-  code?: string | null;
 };
 
 type ExistingMediaCategory = {
@@ -165,19 +144,6 @@ async function main() {
     locale: "en",
     depth: 0,
   })) as SeedCheck;
-  const existingSeriesResult = await payload.find({
-    collection: "product-series",
-    locale: "en",
-    depth: 0,
-    limit: 100,
-    pagination: false,
-  });
-  const existingSeries = existingSeriesResult.docs as unknown as ExistingSeries[];
-  const seriesByCode = new Map(
-    existingSeries
-      .filter((doc) => typeof doc.code === "string" && doc.code.trim())
-      .map((doc) => [String(doc.code).trim().toUpperCase(), doc]),
-  );
   const existingMediaCategoriesResult = await payload.find({
     collection: "media-categories",
     depth: 0,
@@ -194,20 +160,11 @@ async function main() {
 
   const settingsExists = Boolean(existingSettings.brand?.brandWordmark);
   const homepageExists = Boolean(existingHomepage.hero?.title);
-  const missingSeries = CATALOG_COLLECTIONS.filter(
-    (collection) => !seriesByCode.has(collection.prefix.toUpperCase()),
-  );
   const missingMediaCategories = DEFAULT_MEDIA_CATEGORIES.filter(
     (category) => !mediaCategoryByName.has(category.name),
   );
 
-  if (
-    !force &&
-    settingsExists &&
-    homepageExists &&
-    missingSeries.length === 0 &&
-    missingMediaCategories.length === 0
-  ) {
+  if (!force && settingsExists && homepageExists && missingMediaCategories.length === 0) {
     payload.logger.info("Site content already seeded; skipping. Set SEED_FORCE=1 to overwrite.");
     return;
   }
@@ -226,65 +183,6 @@ async function main() {
         locale: lang,
         data: homepageFor(lang),
       });
-    }
-  }
-
-  const englishSeries = seriesSeedFor("en");
-  const chineseSeries = seriesSeedFor("zh");
-  for (const en of englishSeries) {
-    const existing = seriesByCode.get(en.code.toUpperCase());
-    if (!force && existing) continue;
-    const zh = chineseSeries.find((item) => item.code === en.code);
-    if (existing) {
-      await payload.update({
-        collection: "product-series",
-        id: existing.id,
-        locale: "en",
-        data: {
-          code: en.code,
-          name: en.name,
-          description: en.description,
-          imageAlt: en.imageAlt,
-          sortOrder: en.sortOrder,
-          visible: en.visible,
-        },
-      });
-      if (zh) {
-        await payload.update({
-          collection: "product-series",
-          id: existing.id,
-          locale: "zh",
-          data: {
-            name: zh.name,
-            description: zh.description,
-            imageAlt: zh.imageAlt,
-          },
-        });
-      }
-    } else {
-      const created = await payload.create({
-        collection: "product-series",
-        data: {
-          code: en.code,
-          name: en.name,
-          description: en.description,
-          imageAlt: en.imageAlt,
-          sortOrder: en.sortOrder,
-          visible: en.visible,
-        },
-      });
-      if (zh) {
-        await payload.update({
-          collection: "product-series",
-          id: created.id,
-          locale: "zh",
-          data: {
-            name: zh.name,
-            description: zh.description,
-            imageAlt: zh.imageAlt,
-          },
-        });
-      }
     }
   }
 

@@ -11,12 +11,13 @@ import {
   mergeSeriesFallback,
 } from "./cms-mappers";
 import {
-  DEFAULT_SITE_SERIES,
   EMPTY_SITE_DATA,
+  EMPTY_SITE_SERIES,
   mergeOverrides,
   type CmsProduct,
   type ModelImageAsset,
   type SiteData,
+  type SiteSeries,
 } from "./site-content";
 import type { Language } from "./i18n";
 
@@ -56,7 +57,7 @@ async function loadSiteData(): Promise<SiteData> {
     const buildOverride = (lang: Language, settings: unknown, homepage: unknown) =>
       mergeOverrides(mapSiteSettings(settings as RawDoc, lang), mapHomepage(homepage as RawDoc));
 
-    let series = DEFAULT_SITE_SERIES;
+    let series: SiteSeries = EMPTY_SITE_SERIES;
     try {
       const [seriesEn, seriesZh] = await Promise.all([
         payload.find({
@@ -82,16 +83,12 @@ async function loadSiteData(): Promise<SiteData> {
       ]);
       const rawEn = mapProductSeries(seriesEn.docs as unknown as RawDoc[], "en");
       const rawZh = mapProductSeries(seriesZh.docs as unknown as RawDoc[], "zh");
-      if (rawEn.length > 0 || rawZh.length > 0) {
-        const enItems = mergeSeriesFallback(rawEn, rawZh);
-        const zhItems = mergeSeriesFallback(rawZh, rawEn);
-        series = {
-          en: enItems.length > 0 ? enItems : DEFAULT_SITE_SERIES.en,
-          zh: zhItems.length > 0 ? zhItems : DEFAULT_SITE_SERIES.zh,
-        };
-      }
+      series = {
+        en: mergeSeriesFallback(rawEn, rawZh),
+        zh: mergeSeriesFallback(rawZh, rawEn),
+      };
     } catch (error) {
-      console.warn("Unable to load CMS product series; falling back to built-in series.", error);
+      console.warn("Unable to load CMS product series.", error);
     }
 
     return {
@@ -144,25 +141,30 @@ async function loadModelImage(code: string): Promise<ModelImageAsset | undefined
 
 export const getModelImage = cache(loadModelImage);
 
-async function loadFeaturedProducts(): Promise<CmsProduct[]> {
+async function loadPublishedProducts(): Promise<CmsProduct[]> {
   try {
     const payload = await getPayload({ config });
     const result = await payload.find({
       collection: "products",
       depth: 2,
-      limit: 12,
+      limit: 100,
       sort: "-updatedAt",
-      where: {
-        and: [{ published: { equals: true } }, { featured: { equals: true } }],
-      },
+      where: { published: { equals: true } },
     });
     return (result.docs as unknown as RawDoc[])
       .map(mapCmsProduct)
       .filter((product): product is CmsProduct => Boolean(product));
   } catch (error) {
-    console.warn("Unable to load featured products from CMS; continuing without them.", error);
+    console.warn("Unable to load published products from CMS; continuing without them.", error);
     return [];
   }
+}
+
+export const getPublishedProducts = cache(loadPublishedProducts);
+
+async function loadFeaturedProducts(): Promise<CmsProduct[]> {
+  const products = await getPublishedProducts();
+  return products.filter((product) => product.featured);
 }
 
 export const getFeaturedProducts = cache(loadFeaturedProducts);

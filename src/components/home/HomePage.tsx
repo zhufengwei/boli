@@ -10,12 +10,18 @@ import { ProductCollections } from "@/components/home/ProductCollections";
 import { QualitySection } from "@/components/home/QualitySection";
 import type { CmsProduct } from "@/lib/site-content";
 
-export function HomePage({ featuredProducts = [] }: { featuredProducts?: CmsProduct[] }) {
+export function HomePage({
+  products = [],
+  featuredProducts = [],
+}: {
+  products?: CmsProduct[];
+  featuredProducts?: CmsProduct[];
+}) {
   return (
     <div className="home-page">
-      <Hero />
+      <Hero products={products} />
       <CompanyProfile />
-      <ProductCollections />
+      <ProductCollections products={products} />
       <FeaturedProducts products={featuredProducts} />
       <FactorySection />
       <QualitySection />

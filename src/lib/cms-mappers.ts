@@ -203,8 +203,12 @@ export function mapProductSeries(docs: RawDoc[], lang: Language): ProductSeriesI
     if (!code) continue;
 
     const fallback = defaults.find((item) => item.code === code);
+    const rawId = doc.id;
+    const docId =
+      typeof rawId === "string" || typeof rawId === "number" ? String(rawId) : undefined;
     const item: ProductSeriesItem = {
       id: seriesIdFromCode(code),
+      ...(docId ? { docId } : {}),
       code,
       name: getString(doc, "name") ?? fallback?.name ?? code,
     };
@@ -270,12 +274,28 @@ export function mapCmsProduct(doc: RawDoc): CmsProduct | undefined {
     typeof rawId === "string" || typeof rawId === "number" ? String(rawId) : undefined;
   if (!name || !slug || !id) return undefined;
 
-  const product: CmsProduct = { id, name, slug, gallery: [] };
+  const product: CmsProduct = {
+    id,
+    name,
+    slug,
+    featured: doc.featured === true,
+    gallery: [],
+  };
   const summary = getString(doc, "summary");
   if (summary) product.summary = summary;
   const category = asObject(doc.category);
   const categoryName = getString(category, "name");
   if (categoryName) product.categoryName = categoryName;
+  const rawSeries = doc.series;
+  const seriesDoc = asObject(rawSeries);
+  const seriesId = seriesDoc
+    ? typeof seriesDoc.id === "string" || typeof seriesDoc.id === "number"
+      ? String(seriesDoc.id)
+      : undefined
+    : typeof rawSeries === "string" || typeof rawSeries === "number"
+      ? String(rawSeries)
+      : undefined;
+  if (seriesId) product.seriesId = seriesId;
   const heroImage = toImage(doc.heroImage);
   if (heroImage) product.heroImage = heroImage;
 

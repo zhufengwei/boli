@@ -1,9 +1,10 @@
 import { HomePage } from "@/components/home/HomePage";
-import { getFeaturedProducts } from "@/lib/cms";
+import { getPublishedProducts } from "@/lib/cms";
 
 export const dynamic = "force-dynamic";
 
 export default async function Page() {
-  const featuredProducts = await getFeaturedProducts();
-  return <HomePage featuredProducts={featuredProducts} />;
+  const products = await getPublishedProducts();
+  const featuredProducts = products.filter((product) => product.featured);
+  return <HomePage products={products} featuredProducts={featuredProducts} />;
 }

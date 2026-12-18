@@ -10,6 +10,7 @@ const product: CmsProduct = {
   id: "2",
   name: "KBS-1",
   slug: "kbs-1",
+  featured: true,
   summary: "Cold water pitcher for table service.",
   categoryName: "冷水壶",
   heroImage: { url: "/api/media/file/kbs-1.png", width: 800, height: 600, alt: "KBS-1 hero" },

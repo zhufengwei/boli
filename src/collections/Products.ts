@@ -5,8 +5,10 @@ export const Products: CollectionConfig = {
   labels: { singular: "产品", plural: "产品" },
   admin: {
     useAsTitle: "name",
-    defaultColumns: ["name", "category", "featured", "updatedAt"],
+    defaultColumns: ["name", "series", "published", "featured", "updatedAt"],
     group: "内容管理",
+    description:
+      "产品的所属产品系列决定它显示在首页哪个系列板块中。需勾选「已发布」；勾选「首页推荐」还会显示在首页推荐产品区。",
   },
   access: { read: () => true },
   versions: { drafts: true },
@@ -27,6 +29,17 @@ export const Products: CollectionConfig = {
       hooks: { beforeValidate: [autoSlugFromName] },
     },
     { name: "category", type: "relationship", label: "所属分类", relationTo: "categories", required: true },
+    {
+      name: "series",
+      type: "relationship",
+      relationTo: "product-series",
+      label: "所属产品系列",
+      admin: {
+        position: "sidebar",
+        description:
+          "选择后，该产品会显示在首页对应产品系列板块中（需勾选「已发布」）。产品系列可在「网站管理 → 产品系列」中维护。",
+      },
+    },
     { name: "summary", type: "textarea", label: "产品摘要" },
     { name: "description", type: "richText", label: "详细描述" },
     { name: "heroImage", type: "upload", label: "主图", relationTo: "media" },

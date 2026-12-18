@@ -8,7 +8,7 @@ export const Categories: CollectionConfig = {
     defaultColumns: ["name", "slug", "updatedAt"],
     group: "内容管理",
     description:
-      "用于产品库中产品所属的分类，目前不会显示在首页。首页展示的产品系列请在「网站管理 → 首页产品系列」中维护。",
+      "用于产品库中产品所属的分类，不会单独显示在首页。首页产品系列板块请在「网站管理 → 产品系列」中维护，并在「内容管理 → 产品」中选择所属产品系列。",
   },
   access: { read: () => true },
   fields: [

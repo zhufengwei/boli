@@ -5,7 +5,7 @@ Next.js 15 + React 19 + Payload CMS 3.75 + PostgreSQL 16。前台面向海外客
 ## 当前版本说明（首页改版）
 
 - 首页已重构为完整企业官网结构：Hero、Company Profile、Product Collections、Factory、Quality、Markets、Contact 七个区块。
-- 首页完整展示四大产品系列与 78 个型号，并生成 78 个型号详情页（`/products/sc-001` 等）：
+- 首页产品系列板块完全由后台「网站管理 → 产品系列」管理：前台只展示后台已启用显示的系列，新增、修改、排序或隐藏后立即反映到首页与 `/products`；「内容管理 → 产品」选择「所属产品系列」并勾选「已发布」后，会显示在对应系列板块中。旧版目录的 78 个型号详情页（`/products/sc-001` 等）仍保留兼容：
   - Single-Wall Glass Cups：SC-001 ～ SC-030（30 款）
   - Double-Wall Glass Cups：DC-001 ～ DC-013（13 款）
   - Glass Storage Jars：ST-001 ～ ST-018（18 款）
@@ -37,7 +37,7 @@ Next.js 15 + React 19 + Payload CMS 3.75 + PostgreSQL 16。前台面向海外客
    ```
 3. 安装依赖：`npm install`。
 4. 修改集合或 Payload 配置后运行 `npm run generate:importmap` 更新 `src/app/(payload)/admin/importMap.js`（仓库已包含最新生成结果）。
-5. 首次初始化首页与网站信息默认内容（含四个产品系列与默认媒体分类）：`npm run seed:content`（已有内容时默认跳过；设置 `SEED_FORCE=1` 可强制用内置默认值覆盖）。
+5. 首次初始化首页与网站信息默认内容（含默认媒体分类；产品系列由后台自行维护，种子脚本不再创建默认系列）：`npm run seed:content`（已有内容时默认跳过；设置 `SEED_FORCE=1` 可强制用内置默认值覆盖）。
 6. 启动开发服务：`npm run dev`（本次本地预览使用 `http://localhost:3200`）。
 7. 前台：`http://localhost:3200`；后台：`http://localhost:3200/admin`。
 8. 首次进入后台按提示在 `/admin/create-first-user` 创建管理员账户；之后从 `/admin/login` 登录。
@@ -51,19 +51,19 @@ Next.js 15 + React 19 + Payload CMS 3.75 + PostgreSQL 16。前台面向海外客
 ```bash
 npm run lint       # ESLint（Next.js core-web-vitals + TypeScript）
 npm run typecheck  # tsc --noEmit
-npm test           # Vitest + Testing Library（56 个测试）
+npm test           # Vitest + Testing Library（59 个测试）
 npm run build      # Next.js 生产构建（含 78 个型号详情路由，按需动态渲染）
 ```
 
 ## 后台与数据结构
 
-- 集合：Users、Products、Categories（产品分类（产品库））、Product Series（首页产品系列）、Media Categories（媒体分类）、Model Images（产品型号图）、Media（媒体库）、Inquiries、Site Pages。
+- 集合：Users、Products、Categories（产品分类（产品库））、Product Series（产品系列）、Media Categories（媒体分类）、Model Images（产品型号图）、Media（媒体库）、Inquiries、Site Pages。
 - 全局内容（网站管理）：
   - `网站信息`（`site-settings`）：品牌字标/副标题、SEO 标题与描述、网站 Logo、企业中英文名称、地址、主要港口、主营产品、经营范围、合作方式、销售邮箱/电话/WhatsApp、页脚简介/视觉图说明/合规说明/版权后缀。
   - `首页内容`（`homepage`）：Hero 文案与「首屏轮播图」数组（每张可上传图片并单独填写中英文替代文字与说明；多张时自动轮播 + 上一张/下一张/圆点手动切换，悬停或聚焦暂停，系统开启减少动态效果时停止自动播放；为空时兼容旧版单图或默认 SVG）、企业简介、产品系列区文案、工厂与生产文案及工厂图、质量与合规、出口市场与路线图、联系区文案。工厂图、路线图等图片均为可选上传字段，上传后替换默认 SVG，未上传时保持默认示意图。Hero 数据条目、主按钮文字与产品系列区标题支持占位符 `{seriesCount}`（当前显示的首页产品系列数）与 `{modelCount}`（当前目录型号总数），前台按最新产品系列自动替换；旧版已写入的默认统计文案会自动按占位符处理。
-- `首页产品系列`（`product-series`，网站管理）：首页与 `/products` 展示的产品系列单独维护，每个系列包含系列代码（唯一，如 SC）、中英文名称与描述、系列图片、中英文图片替代文字、排序值与启用显示。点击「新增首页产品系列」即可添加新系列，保存后首页索引、首页产品区与 `/products` 自动按排序值展示，首页「产品系列数 / 型号总数」统计与标题数字自动更新；隐藏/停用后前台不再显示且统计数随之更新。
-- `产品分类（产品库）`（`categories`，内容管理）：产品库分类，目前用于给「产品」选择分类，不直接显示在首页。
-- `产品`（`products`，内容管理）：在后台新建产品并勾选「已发布」和「首页推荐」后，首页会在产品系列区下方自动显示“推荐产品”卡片（主图、分类、名称、摘要与详情链接）；产品详情页为 `/products/{slug}`，展示主图、图集、规格字段与询盘按钮。只勾选其中一项或保存为草稿的不会显示在首页。
+- `产品系列`（`product-series`，网站管理）：首页与 `/products` 的产品系列板块唯一来源，每个系列包含系列代码（唯一）、中英文名称与描述、系列图片、中英文图片替代文字、排序值与启用显示。新增/修改/隐藏系列后前台立即按排序展示或隐藏，统计数同步更新；后台没有任何已启用系列时前台显示“当前暂无已发布的产品系列”，不会回退内置默认系列。
+- `产品分类（产品库）`（`categories`，内容管理）：产品库分类，用于给「产品」选择分类，不直接显示在首页。
+- `产品`（`products`，内容管理）：可填写「所属产品系列」，勾选「已发布」后产品会显示在首页对应系列板块中（主图、名称、摘要、详情链接）；同时勾选「首页推荐」还会显示在首页“推荐产品”区。产品详情页为 `/products/{slug}`，展示主图、图集、规格字段与询盘按钮。
 - Slug 自动生成：产品分类、产品与站点页面的「链接标识（Slug）」留空时，会根据名称/标题自动生成小写短横线 Slug（中文通过 `pinyin-pro` 转拼音，如「冷水壶」→ `leng-shui-hu`）；手动填写时会自动规范化为小写短横线格式。
 - 后台支持双语内容（Payload localization：`en` / `zh`）：编辑全局或产品系列时可在顶部「语言环境」切换 English / 简体中文分别维护；前台按当前语言读取对应内容，未填写时回退内置文案。
 - `媒体分类`（`media-categories`，内容管理）：用于给媒体库图片分类，包含分类名称（唯一）、分类说明与排序值；种子脚本默认创建「首页首屏、产品系列、工厂与生产、出口市场、品牌与标识、其他」六个分类，可在后台增删改。
@@ -72,7 +72,7 @@ npm run build      # Next.js 生产构建（含 78 个型号详情路由，按�
 - 后台默认简体中文界面（Payload i18n `zh`，回退语言 `zh`，同时保留英文选项）；集合、字段、状态选项与导航分组均已使用中文标签。可在「账号 → Payload 设置 → 语言」切换 English。
 - `Inquiries` 新增字段：`interest`、`models`、`quantity`、`language`；保留原有 `product` 合并字段兼容旧数据。
 - 新增全局字段与本地化表属于 Payload 数据库结构变更：部署到已有数据库时需按项目既有 Payload/PostgreSQL 流程同步 schema（开发环境 `push` 或生成并执行 migration）。
-- 首页、网站信息与产品系列已接入 CMS 动态读取（前台布局 `dynamic = "force-dynamic"`，后台保存后刷新前台即可生效）；78 个型号目录与详情页仍使用代码内静态数据（`src/lib/catalog.ts`），新增系列在未配置对应型号前，前台如实显示“型号代码请在询盘时确认”，下一阶段可接入 Payload 产品/型号动态查询。
+- 首页、网站信息、产品系列与产品已接入 CMS 动态读取（前台布局 `dynamic = "force-dynamic"`，后台保存后刷新前台即可生效）；旧版 78 个静态型号目录与详情页仍保留在 `src/lib/catalog.ts` 中作兼容，产品系列由后台管理，新增系列可显示通过「内容管理 → 产品」关联到该系列的已发布产品；未关联产品或旧型号时如实显示“型号代码请在询盘时确认”。
 
 ## Docker 部署
 
@@ -95,7 +95,7 @@ npm run build      # Next.js 生产构建（含 78 个型号详情路由，按�
 
 ## 已知限制 / 待办
 
-- 产品系列名称/描述/图片可在后台新增与维护，但 78 个型号目录与详情页仍为静态代码数据；新增系列尚未接入产品型号数据，下一阶段需把产品与型号接入 CMS。
+- 产品系列名称/描述/图片/产品关联已由后台管理，但旧版 78 个静态型号目录与详情页仍保留在代码中；下一步可将这 78 个型号导入后台产品并移除静态目录。
 - 真实工厂照片、产能与设备信息未提供，页面仅展示明确标注的示意图。
 - 销售邮箱与电话待确认，联系区如实显示 pending 状态。
 - 询盘已写入 Payload 后台，尚未配置邮件通知或反垃圾验证。

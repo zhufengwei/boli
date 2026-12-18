@@ -217,8 +217,10 @@ describe("CMS content mappers", () => {
       id: 2,
       name: "KBS-1",
       slug: "kbs-1",
+      featured: true,
       summary: "Product summary",
       category: { id: 1, name: "冷水壶" },
+      series: { id: 7, code: "NEW", name: "New Series" },
       heroImage: { id: 6, filename: "hero.png", url: "/api/media/file/hero.png", alt: "Hero alt" },
       gallery: [
         { image: { id: 1, filename: "gallery.webp" }, alt: "Gallery alt" },
@@ -236,8 +238,10 @@ describe("CMS content mappers", () => {
       id: "2",
       name: "KBS-1",
       slug: "kbs-1",
+      featured: true,
       summary: "Product summary",
       categoryName: "冷水壶",
+      seriesId: "7",
       heroImage: {
         url: "/api/media/file/hero.png",
         alt: "Hero alt",
