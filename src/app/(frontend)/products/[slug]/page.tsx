@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ModelDetail } from "@/components/ModelDetail";
-import { allModelSlugs, findModelBySlug } from "@/lib/catalog";
+import { findModelBySlug } from "@/lib/catalog";
 
-export function generateStaticParams() {
-  return allModelSlugs().map((slug) => ({ slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,

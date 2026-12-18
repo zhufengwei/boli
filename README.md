@@ -13,7 +13,7 @@ Next.js 15 + React 19 + Payload CMS 3.75 + PostgreSQL 16。前台面向海外客
 - 导航：Home / Products / Factory / Quality / Contact；桌面端锚点定位，移动端折叠菜单（支持 Esc 关闭、点击后关闭）。
 - 中英文切换：覆盖全站前台页面、导航、页脚、型号详情与询盘表单，语言偏好保存在浏览器 `localStorage`；默认英文。
 - 设计：暖白（#fbfaf7 / #f5f3ed）+ 墨色（#20231f）+ 橄榄绿（#68705a）+ 金色（#b58d58 / #c5a579）的克制编辑式视觉系统，使用自托管字体（Newsreader / Manrope / IBM Plex Mono），无外部图库依赖。
-- 所有产品与工厂视觉均为 SVG 示意渲染图或示意图，并在页面明确标注“非实拍照片”；不使用 Unsplash 库存图。
+- 默认产品与工厂视觉为 SVG 示意渲染图或示意图，并在页面明确标注“非实拍照片”；首页 Hero 图、四个产品系列图、工厂图、路线图与网站 Logo 均可在后台「网站管理」中上传图片替换，未上传时回退默认 SVG；不使用 Unsplash 库存图。
 - 合规表述：明确说明 FDA / LFGB 合规与检测报告需按具体型号核实，不声称全部产品均已认证。
 - 不使用 “Storage Tank” 作为储物罐英文名称。
 - 询盘表单：提交到 `/api/inquiries` 并写入 Payload `inquiries` 集合；仅当服务端返回 `ok: true` 时才显示“已收到”，服务端/数据库失败时显示“询盘未确认”，不伪造成功。
@@ -37,9 +37,10 @@ Next.js 15 + React 19 + Payload CMS 3.75 + PostgreSQL 16。前台面向海外客
    ```
 3. 安装依赖：`npm install`。
 4. 修改集合或 Payload 配置后运行 `npm run generate:importmap` 更新 `src/app/(payload)/admin/importMap.js`（仓库已包含最新生成结果）。
-5. 启动开发服务：`npm run dev`（本次本地预览使用 `http://localhost:3200`）。
-6. 前台：`http://localhost:3200`；后台：`http://localhost:3200/admin`。
-7. 首次进入后台按提示在 `/admin/create-first-user` 创建管理员账户；之后从 `/admin/login` 登录。
+5. 首次初始化首页与网站信息默认内容：`npm run seed:content`（已有内容时默认跳过；设置 `SEED_FORCE=1` 可强制用内置默认值覆盖）。
+6. 启动开发服务：`npm run dev`（本次本地预览使用 `http://localhost:3200`）。
+7. 前台：`http://localhost:3200`；后台：`http://localhost:3200/admin`。
+8. 首次进入后台按提示在 `/admin/create-first-user` 创建管理员账户；之后从 `/admin/login` 登录。
 
 > 未配置 `DATABASE_URL` / PostgreSQL 时，前台页面仍可浏览，但提交询盘会返回 500，表单会如实提示“询盘未确认”，不会假装提交成功。
 >
@@ -50,17 +51,22 @@ Next.js 15 + React 19 + Payload CMS 3.75 + PostgreSQL 16。前台面向海外客
 ```bash
 npm run lint       # ESLint（Next.js core-web-vitals + TypeScript）
 npm run typecheck  # tsc --noEmit
-npm test           # Vitest + Testing Library（36 个测试）
-npm run build      # Next.js 生产构建（含 78 个型号静态页）
+npm test           # Vitest + Testing Library（42 个测试）
+npm run build      # Next.js 生产构建（含 78 个型号详情路由，按需动态渲染）
 ```
 
 ## 后台与数据结构
 
 - 集合：Users、Products、Categories、Media、Inquiries、Site Pages。
+- 全局内容（网站管理）：
+  - `网站信息`（`site-settings`）：品牌字标/副标题、SEO 标题与描述、网站 Logo、企业中英文名称、地址、主要港口、主营产品、经营范围、合作方式、销售邮箱/电话/WhatsApp、页脚简介/视觉图说明/合规说明/版权后缀。
+  - `首页内容`（`homepage`）：Hero 文案与首屏主图、企业简介、产品系列文案与四个系列图片、工厂与生产文案及工厂图、质量与合规、出口市场与路线图、联系区文案。所有图片均为可选上传字段，上传后替换默认 SVG，未上传时保持默认示意图。
+- 后台支持双语内容（Payload localization：`en` / `zh`）：编辑全局时可在顶部「语言环境」切换 English / 简体中文分别维护；前台按当前语言读取对应内容，未填写时回退内置文案。
+- 媒体库（Media）已开放公开读取；已安装并启用 `sharp`，支持图片尺寸生成。本地文件保存于 `media/`（已 gitignore，Docker 中挂载 `media_data` 卷）。
 - 后台默认简体中文界面（Payload i18n `zh`，回退语言 `zh`，同时保留英文选项）；集合、字段、状态选项与导航分组均已使用中文标签。可在「账号 → Payload 设置 → 语言」切换 English。
 - `Inquiries` 新增字段：`interest`、`models`、`quantity`、`language`；保留原有 `product` 合并字段兼容旧数据。
-- 新字段属于 Payload 数据库结构变更：部署到已有数据库时需按项目既有 Payload/PostgreSQL 流程同步 schema（开发环境 `push` 或生成并执行 migration）。
-- 首页产品目录目前使用代码内静态数据（`src/lib/catalog.ts`），便于测试与审阅；下一阶段可按需接入 Payload 动态查询。
+- 新增全局字段与本地化表属于 Payload 数据库结构变更：部署到已有数据库时需按项目既有 Payload/PostgreSQL 流程同步 schema（开发环境 `push` 或生成并执行 migration）。
+- 首页与网站信息已接入 CMS 动态读取（前台布局 `dynamic = "force-dynamic"`，后台保存后刷新前台即可生效）；78 个型号目录与详情页仍使用代码内静态数据（`src/lib/catalog.ts`），下一阶段可按需接入 Payload 动态查询。
 
 ## Docker 部署
 

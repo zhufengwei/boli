@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useLanguage } from "@/components/LanguageProvider";
+import { CmsImage } from "@/components/CmsImage";
 import { CollectionMark } from "@/components/visuals/CollectionMark";
 import {
   CATALOG_COLLECTIONS,
@@ -13,7 +14,7 @@ import {
 } from "@/lib/catalog";
 
 export function ProductCollections({ asPage = false }: { asPage?: boolean }) {
-  const { t } = useLanguage();
+  const { t, assets } = useLanguage();
   const Heading = asPage ? "h1" : "h2";
 
   return (
@@ -41,18 +42,28 @@ export function ProductCollections({ asPage = false }: { asPage?: boolean }) {
         <div className="collection-list">
           {CATALOG_COLLECTIONS.map((collection) => {
             const models = modelsForCollection(collection);
-            const name = t.catalog.collections[collection.id].name;
+            const collectionCopy = t.catalog.collections[collection.id];
+            const name = collectionCopy.name;
+            const image = assets.collections?.[collection.id];
             const anchor = collectionAnchorId(collection.id);
             const titleId = `${anchor}-title`;
 
             return (
               <article key={collection.id} id={anchor} className="collection-block" aria-labelledby={titleId}>
                 <header className="collection-info">
-                  <CollectionMark id={collection.id} label={t.catalog.seriesMarkAria} />
+                  {image ? (
+                    <CmsImage
+                      className="collection-photo"
+                      image={image}
+                      alt={collectionCopy.imageAlt || name}
+                    />
+                  ) : (
+                    <CollectionMark id={collection.id} label={t.catalog.seriesMarkAria} />
+                  )}
                   <h3 id={titleId} className="display collection-name">
                     {name}
                   </h3>
-                  <p className="collection-desc">{t.catalog.collections[collection.id].description}</p>
+                  <p className="collection-desc">{collectionCopy.description}</p>
                   <p className="collection-meta">
                     <span>
                       {t.catalog.rangeLabel} <strong className="mono">{modelRangeLabel(collection)}</strong>

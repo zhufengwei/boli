@@ -1,10 +1,11 @@
 "use client";
 
 import { useLanguage } from "@/components/LanguageProvider";
+import { CmsImage } from "@/components/CmsImage";
 import { RouteDiagram } from "@/components/visuals/RouteDiagram";
 
 export function MarketsSection() {
-  const { t } = useLanguage();
+  const { t, assets } = useLanguage();
 
   return (
     <section id="markets" className="section markets-section" aria-labelledby="markets-title">
@@ -32,7 +33,11 @@ export function MarketsSection() {
           <aside className="port-card" aria-label={t.markets.portLabel}>
             <p className="port-label">{t.markets.portLabel}</p>
             <p className="display port-name">{t.markets.portValue}</p>
-            <RouteDiagram />
+            {assets.route ? (
+              <CmsImage className="route-photo" image={assets.route} alt={t.markets.routeImageAlt} />
+            ) : (
+              <RouteDiagram />
+            )}
             <p className="port-route">{t.markets.portNote}</p>
             <p className="port-caption">{t.markets.routeCaption}</p>
           </aside>

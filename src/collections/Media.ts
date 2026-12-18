@@ -3,6 +3,7 @@ export const Media: CollectionConfig = {
   slug: "media",
   labels: { singular: "媒体文件", plural: "媒体库" },
   admin: { group: "内容管理" },
+  access: { read: () => true },
   upload: {
     staticDir: "media",
     imageSizes: [

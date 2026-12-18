@@ -16,6 +16,7 @@ export function ContactSection({
 }: ContactSectionProps) {
   const { t } = useLanguage();
   const Heading = asPage ? "h1" : "h2";
+  const phoneDisplay = [t.contact.phone, t.contact.whatsapp].filter(Boolean).join(" / ");
 
   return (
     <section id="contact" className="section contact-section" aria-labelledby="contact-title">
@@ -38,11 +39,27 @@ export function ContactSection({
             </div>
             <div>
               <dt>{t.contact.emailLabel}</dt>
-              <dd className="pending">{t.contact.emailPending}</dd>
+              {t.contact.email ? (
+                <dd>
+                  <a href={`mailto:${t.contact.email}`}>{t.contact.email}</a>
+                </dd>
+              ) : (
+                <dd className="pending">{t.contact.emailPending}</dd>
+              )}
             </div>
             <div>
               <dt>{t.contact.phoneLabel}</dt>
-              <dd className="pending">{t.contact.phonePending}</dd>
+              {phoneDisplay ? (
+                <dd>
+                  {t.contact.phone ? (
+                    <a href={`tel:${t.contact.phone.replace(/[^\d+]/g, "")}`}>{t.contact.phone}</a>
+                  ) : null}
+                  {t.contact.phone && t.contact.whatsapp ? " / " : null}
+                  {t.contact.whatsapp ? <span>{t.contact.whatsapp}</span> : null}
+                </dd>
+              ) : (
+                <dd className="pending">{t.contact.phonePending}</dd>
+              )}
             </div>
           </dl>
           <p className="contact-name-note">{t.contact.nameNote}</p>

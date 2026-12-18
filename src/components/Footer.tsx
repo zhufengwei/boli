@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLanguage } from "@/components/LanguageProvider";
+import { CmsImage } from "@/components/CmsImage";
 import { BrandMark } from "@/components/visuals/BrandMark";
 import { sectionHref, type SectionId } from "@/lib/routes";
 
@@ -26,14 +27,18 @@ const COMPANY_LINKS = [
 export function Footer() {
   const pathname = usePathname();
   const onHome = pathname === "/";
-  const { t } = useLanguage();
+  const { t, assets } = useLanguage();
 
   return (
     <footer className="site-footer">
       <div className="footer-inner">
         <div className="footer-brand-block">
           <div className="footer-brand">
-            <BrandMark />
+            {assets.logo ? (
+              <CmsImage className="brand-logo footer-logo" image={assets.logo} alt={t.brand.wordmark} />
+            ) : (
+              <BrandMark />
+            )}
             <span>{t.brand.wordmark}</span>
           </div>
           <p className="footer-tagline">{t.footer.tagline}</p>

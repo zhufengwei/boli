@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/components/LanguageProvider";
+import { CmsImage } from "@/components/CmsImage";
 import { BrandMark } from "@/components/visuals/BrandMark";
 import { sectionHref, type SectionId } from "@/lib/routes";
 
@@ -18,7 +19,7 @@ const NAV_ITEMS: { key: SectionId; label: "home" | "products" | "factory" | "qua
 export function Header() {
   const pathname = usePathname();
   const onHome = pathname === "/";
-  const { lang, setLang, t } = useLanguage();
+  const { lang, setLang, t, assets } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -39,7 +40,11 @@ export function Header() {
       </a>
       <div className="header-inner">
         <Link className="brand" href="/" aria-label={t.brand.homeAria} onClick={closeMenu}>
-          <BrandMark />
+          {assets.logo ? (
+            <CmsImage className="brand-logo" image={assets.logo} alt={t.brand.wordmark} priority />
+          ) : (
+            <BrandMark />
+          )}
           <span className="brand-text">
             <span className="brand-name" lang={lang === "zh" ? "zh-CN" : "en"}>
               {t.brand.wordmark}

@@ -17,13 +17,14 @@
 
 ## 二、企业明确要求不得编造、页面已如实处理的内容
 
-- **工厂照片**：未提供真实照片。Hero 与工厂页使用 SVG 示意渲染/示意图，并明确标注 “Illustrative rendering / Illustrative diagram — not a factory or product photograph”。
+- **工厂照片**：企业尚未提供经核实的真实照片。默认 Hero 与工厂页使用 SVG 示意渲染/示意图，并明确标注 “Illustrative rendering / Illustrative diagram — not a factory or product photograph”。后台「网站管理 → 首页内容」可替换首页图片，但上传非实拍示意图时仍需保留/更新为非实拍标注，上传真实工厂照片需企业授权确认。
+- **后台内容维护**：首页文案、企业信息、网站信息与首页图片现已通过 Payload 全局「网站信息」「首页内容」及媒体库维护；任何后台修改仍应遵循以下真实性与合规要求，不得通过图片或文案暗示未经证实的工厂、产能、设备、客户或认证信息。
 - **产能**：未提供经核实数字。Factory 区块说明“不发布未经核实的产能数字，按项目确认”。
 - **设备型号 / 产线数量**：未提供。Factory 区块说明在供应商评估阶段确认。
 - **客户名称**：未使用任何客户名称或案例。
 - **认证**：未声称任何 ISO 等体系认证；Quality 区块明确说明“不声称所有产品均已获得 FDA 或 LFGB 认证”，检测报告按具体型号、材质与目的地核实。
 - **储物罐英文名称**：统一使用 “Glass Storage Jars”，全站不使用 “Storage Tank”。
-- **联系邮箱 / 电话**：企业未提供，Contact 区块显示 “Pending company confirmation / 待企业确认”，未编造邮箱、电话或 WhatsApp。
+- **联系邮箱 / 电话**：企业尚未提供。后台「网站信息」中销售邮箱、电话、WhatsApp 留空时，Contact 区块显示 “Pending company confirmation / 待企业确认”，未编造邮箱、电话或 WhatsApp；填写后前台才展示对应联系方式。
 - **询盘提交**：调用 `/api/inquiries` 写入 Payload；仅在服务端返回 201 且 `ok: true` 时显示已收到。服务端失败（包括未配置数据库的本地环境）时显示“询盘未确认”，不伪造成功。
 
 ## 三、上线前需企业提供的资料
@@ -39,5 +40,5 @@
 ## 四、素材与字体来源
 
 - 字体：`@fontsource-variable/newsreader`、`@fontsource-variable/manrope`、`@fontsource/ibm-plex-mono`（SIL Open Font License，随项目自托管，运行时不访问 Google Fonts）。
-- 视觉：`src/components/visuals/` 下的全部 SVG 为本项目原创示意图，无外部图库图片或 Unsplash 链接。
+- 视觉：`src/components/visuals/` 下的全部 SVG 为本项目原创示意图，无外部图库图片或 Unsplash 链接；如通过后台媒体库上传替换图片，需确保拥有使用权并按实际性质标注是否实拍。
 - 图标：简单线稿（玻璃杯 / 储物罐 / 水壶等），不构成第三方商标。

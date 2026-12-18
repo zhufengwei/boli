@@ -1,6 +1,7 @@
 "use client";
 
 import { useLanguage } from "@/components/LanguageProvider";
+import { CmsImage } from "@/components/CmsImage";
 import { GlasswareScene } from "@/components/visuals/GlasswareScene";
 import {
   CATALOG_COLLECTIONS,
@@ -10,7 +11,7 @@ import {
 } from "@/lib/catalog";
 
 export function Hero() {
-  const { t } = useLanguage();
+  const { t, assets } = useLanguage();
 
   return (
     <section id="home" className="hero" aria-labelledby="hero-title">
@@ -33,7 +34,11 @@ export function Hero() {
 
         <div className="hero-visual">
           <div className="hero-stage">
-            <GlasswareScene label={t.hero.visualAria} />
+            {assets.hero ? (
+              <CmsImage className="hero-photo" image={assets.hero} alt={t.hero.visualAria} priority />
+            ) : (
+              <GlasswareScene label={t.hero.visualAria} />
+            )}
           </div>
           <p className="visual-caption visual-caption-dark">{t.hero.visualCaption}</p>
 
