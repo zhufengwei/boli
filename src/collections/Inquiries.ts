@@ -9,7 +9,8 @@ export const Inquiries: CollectionConfig = {
     group: "客户询盘",
   },
   access: {
-    create: () => true,
+    // Anonymous submissions must use the validated/rate-limited Next.js endpoint.
+    create: ({ req }) => Boolean(req.user),
     read: ({ req }) => Boolean(req.user),
     update: ({ req }) => Boolean(req.user),
     delete: ({ req }) => Boolean(req.user),

@@ -12,10 +12,10 @@ vi.mock("payload", () => ({
 
 import { POST } from "../inquiries/route";
 
-function makeRequest(body: unknown) {
+function makeRequest(body: unknown, extraHeaders: Record<string, string> = {}) {
   return new Request("http://localhost/api/inquiries", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...extraHeaders },
     body: typeof body === "string" ? body : JSON.stringify(body),
   });
 }
@@ -67,6 +67,7 @@ describe("POST /api/inquiries", () => {
         status: "new",
         sourcePage: "homepage",
       }),
+      overrideAccess: true,
     });
   });
 
@@ -91,6 +92,23 @@ describe("POST /api/inquiries", () => {
     expect(response.status).toBe(400);
     expect((await response.json()).ok).toBe(false);
     expect(mocks.create).not.toHaveBeenCalled();
+  });
+
+  it("limits repeated inquiries by the trusted x-real-ip header", async () => {
+    const responses = [];
+    for (let index = 0; index < 6; index += 1) {
+      responses.push(await POST(makeRequest(validBody, { "x-real-ip": "198.51.100.71" })));
+    }
+    expect(responses.slice(0, 5).every((response) => response.status === 201)).toBe(true);
+    expect(responses[5].status).toBe(429);
+    expect(responses[5].headers.get("retry-after")).toBe("600");
+  });
+
+  it("does not trust an unsanitized x-forwarded-for header as a client identity", async () => {
+    const response = await POST(
+      makeRequest(validBody, { "x-forwarded-for": "198.51.100.72" }),
+    );
+    expect(response.status).toBe(201);
   });
 
   it("returns ok:false with 500 when the database write fails", async () => {

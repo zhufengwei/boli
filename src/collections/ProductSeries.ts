@@ -17,7 +17,14 @@ const preventDeleteWithProducts: CollectionBeforeDeleteHook = async ({ id, req }
     }
   } catch (error) {
     if (error instanceof APIError) throw error;
-    req.payload.logger.warn({ err: error, msg: "Unable to check products before deleting product series." });
+    req.payload.logger.error({
+      err: error,
+      msg: "Unable to verify product references before deleting product series; deletion blocked.",
+    });
+    throw new APIError(
+      "暂时无法确认该分类是否仍有关联产品，请稍后重试；为避免误删，本次操作已取消。",
+      503,
+    );
   }
 };
 
