@@ -6,6 +6,15 @@ import { dictionaries, type Language } from "@/lib/i18n";
 const COMPANY_NAME_ZH = "诸城市鑫亿源玻璃科技有限公司";
 const COMPANY_NAME_EN = "ZHUCHENG XINTYIYUAN GLASS PRODUCTS CO., LTD";
 
+const DEFAULT_MEDIA_CATEGORIES = [
+  { name: "首页首屏", description: "首页 Hero 主图及其他首屏图片。", sortOrder: 10 },
+  { name: "产品系列", description: "产品系列图片与产品图片。", sortOrder: 20 },
+  { name: "工厂与生产", description: "工厂、产线与生产流程图片。", sortOrder: 30 },
+  { name: "出口市场", description: "出口区域、港口与路线相关图片。", sortOrder: 40 },
+  { name: "品牌与标识", description: "网站 Logo、品牌标识与其他品牌素材。", sortOrder: 50 },
+  { name: "其他", description: "暂未归类的媒体文件。", sortOrder: 90 },
+];
+
 function siteSettingsFor(lang: Language) {
   const t = dictionaries[lang];
   return {
@@ -137,6 +146,11 @@ type ExistingSeries = {
   code?: string | null;
 };
 
+type ExistingMediaCategory = {
+  id: number | string;
+  name?: string | null;
+};
+
 async function main() {
   const payload = await getPayload({ config });
   const force = process.env.SEED_FORCE === "1";
@@ -164,14 +178,36 @@ async function main() {
       .filter((doc) => typeof doc.code === "string" && doc.code.trim())
       .map((doc) => [String(doc.code).trim().toUpperCase(), doc]),
   );
+  const existingMediaCategoriesResult = await payload.find({
+    collection: "media-categories",
+    depth: 0,
+    limit: 200,
+    pagination: false,
+  });
+  const existingMediaCategories =
+    existingMediaCategoriesResult.docs as unknown as ExistingMediaCategory[];
+  const mediaCategoryByName = new Map(
+    existingMediaCategories
+      .filter((doc) => typeof doc.name === "string" && doc.name.trim())
+      .map((doc) => [String(doc.name).trim(), doc]),
+  );
 
   const settingsExists = Boolean(existingSettings.brand?.brandWordmark);
   const homepageExists = Boolean(existingHomepage.hero?.title);
   const missingSeries = CATALOG_COLLECTIONS.filter(
     (collection) => !seriesByCode.has(collection.prefix.toUpperCase()),
   );
+  const missingMediaCategories = DEFAULT_MEDIA_CATEGORIES.filter(
+    (category) => !mediaCategoryByName.has(category.name),
+  );
 
-  if (!force && settingsExists && homepageExists && missingSeries.length === 0) {
+  if (
+    !force &&
+    settingsExists &&
+    homepageExists &&
+    missingSeries.length === 0 &&
+    missingMediaCategories.length === 0
+  ) {
     payload.logger.info("Site content already seeded; skipping. Set SEED_FORCE=1 to overwrite.");
     return;
   }
@@ -249,6 +285,23 @@ async function main() {
           },
         });
       }
+    }
+  }
+
+  for (const category of DEFAULT_MEDIA_CATEGORIES) {
+    const existing = mediaCategoryByName.get(category.name);
+    if (!force && existing) continue;
+    if (existing) {
+      await payload.update({
+        collection: "media-categories",
+        id: existing.id,
+        data: category,
+      });
+    } else {
+      await payload.create({
+        collection: "media-categories",
+        data: category,
+      });
     }
   }
 

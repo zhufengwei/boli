@@ -12,6 +12,7 @@ import { Categories } from "./src/collections/Categories";
 import { ProductSeries } from "./src/collections/ProductSeries";
 import { Inquiries } from "./src/collections/Inquiries";
 import { Media } from "./src/collections/Media";
+import { MediaCategories } from "./src/collections/MediaCategories";
 import { SitePages } from "./src/collections/SitePages";
 import { SiteSettings } from "./src/globals/SiteSettings";
 import { Homepage } from "./src/globals/Homepage";
@@ -36,7 +37,16 @@ export default buildConfig({
     supportedLanguages: { zh, en },
     fallbackLanguage: "zh",
   },
-  collections: [Users, Products, Categories, ProductSeries, Inquiries, Media, SitePages],
+  collections: [
+    Users,
+    Products,
+    Categories,
+    ProductSeries,
+    MediaCategories,
+    Inquiries,
+    Media,
+    SitePages,
+  ],
   globals: [SiteSettings, Homepage],
   localization: {
     locales: [

@@ -37,7 +37,7 @@ Next.js 15 + React 19 + Payload CMS 3.75 + PostgreSQL 16。前台面向海外客
    ```
 3. 安装依赖：`npm install`。
 4. 修改集合或 Payload 配置后运行 `npm run generate:importmap` 更新 `src/app/(payload)/admin/importMap.js`（仓库已包含最新生成结果）。
-5. 首次初始化首页与网站信息默认内容（含四个产品系列）：`npm run seed:content`（已有内容时默认跳过；设置 `SEED_FORCE=1` 可强制用内置默认值覆盖）。
+5. 首次初始化首页与网站信息默认内容（含四个产品系列与默认媒体分类）：`npm run seed:content`（已有内容时默认跳过；设置 `SEED_FORCE=1` 可强制用内置默认值覆盖）。
 6. 启动开发服务：`npm run dev`（本次本地预览使用 `http://localhost:3200`）。
 7. 前台：`http://localhost:3200`；后台：`http://localhost:3200/admin`。
 8. 首次进入后台按提示在 `/admin/create-first-user` 创建管理员账户；之后从 `/admin/login` 登录。
@@ -57,13 +57,14 @@ npm run build      # Next.js 生产构建（含 78 个型号详情路由，按�
 
 ## 后台与数据结构
 
-- 集合：Users、Products、Categories、Product Series（产品系列）、Media、Inquiries、Site Pages。
+- 集合：Users、Products、Categories、Product Series（产品系列）、Media Categories（媒体分类）、Media（媒体库）、Inquiries、Site Pages。
 - 全局内容（网站管理）：
   - `网站信息`（`site-settings`）：品牌字标/副标题、SEO 标题与描述、网站 Logo、企业中英文名称、地址、主要港口、主营产品、经营范围、合作方式、销售邮箱/电话/WhatsApp、页脚简介/视觉图说明/合规说明/版权后缀。
   - `首页内容`（`homepage`）：Hero 文案与首屏主图、企业简介、产品系列区文案、工厂与生产文案及工厂图、质量与合规、出口市场与路线图、联系区文案。所有图片均为可选上传字段，上传后替换默认 SVG，未上传时保持默认示意图。
 - `产品系列`（`product-series`，网站管理）：首页与 `/products` 的产品系列单独维护，每个系列包含系列代码（唯一，如 SC）、中英文名称与描述、系列图片、中英文图片替代文字、排序值与启用显示。点击「新增产品系列」即可添加新系列，保存后首页索引、首页产品区与 `/products` 自动按排序值展示；隐藏/停用后前台不再显示。
 - 后台支持双语内容（Payload localization：`en` / `zh`）：编辑全局或产品系列时可在顶部「语言环境」切换 English / 简体中文分别维护；前台按当前语言读取对应内容，未填写时回退内置文案。
-- 媒体库（Media）已开放公开读取；已安装并启用 `sharp`，支持图片尺寸生成。本地文件保存于 `media/`（已 gitignore，Docker 中挂载 `media_data` 卷）。
+- `媒体分类`（`media-categories`，内容管理）：用于给媒体库图片分类，包含分类名称（唯一）、分类说明与排序值；种子脚本默认创建「首页首屏、产品系列、工厂与生产、出口市场、品牌与标识、其他」六个分类，可在后台增删改。
+- 媒体库（Media）已开放公开读取；已安装并启用 `sharp`，支持图片尺寸生成。本地文件保存于 `media/`（已 gitignore，Docker 中挂载 `media_data` 卷）。每个媒体文件可在侧栏选择「媒体分类」，媒体库列表默认显示分类列，便于按分类查找与管理。
 - 后台默认简体中文界面（Payload i18n `zh`，回退语言 `zh`，同时保留英文选项）；集合、字段、状态选项与导航分组均已使用中文标签。可在「账号 → Payload 设置 → 语言」切换 English。
 - `Inquiries` 新增字段：`interest`、`models`、`quantity`、`language`；保留原有 `product` 合并字段兼容旧数据。
 - 新增全局字段与本地化表属于 Payload 数据库结构变更：部署到已有数据库时需按项目既有 Payload/PostgreSQL 流程同步 schema（开发环境 `push` 或生成并执行 migration）。
