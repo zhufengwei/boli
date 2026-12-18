@@ -126,3 +126,109 @@
   font-size: 11px;
   line-height: 1.6;
 }
+
+/* 产品管理列表：按产品分类筛选。 */
+.product-category-filter {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border: 1px solid var(--theme-elevation-100, #e5e5e5);
+  border-radius: 8px;
+  background: var(--theme-elevation-50, #f7f7f7);
+}
+
+.product-category-filter__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-bottom: 9px;
+}
+
+.product-category-filter__title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.product-category-filter__hint {
+  font-size: 12px;
+  color: var(--theme-elevation-500, #777);
+}
+
+.product-category-filter__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.product-category-filter__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border: 1px solid var(--theme-elevation-150, #dcdcdc);
+  border-radius: 999px;
+  background: var(--theme-elevation-0, #fff);
+  color: var(--theme-elevation-800, #222);
+  font-size: 12.5px;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.product-category-filter__button:hover {
+  border-color: var(--theme-elevation-400, #b0b0b0);
+}
+
+.product-category-filter__button:focus-visible {
+  outline: 2px solid var(--theme-success-500, #2f7a4d);
+  outline-offset: 1px;
+}
+
+.product-category-filter__button--active {
+  border-color: var(--theme-elevation-900, #111);
+  background: var(--theme-elevation-900, #111);
+  color: var(--theme-elevation-0, #fff);
+}
+
+.product-category-filter__button--active .product-category-filter__count {
+  background: rgba(255, 255, 255, 0.22);
+  color: inherit;
+}
+
+.product-category-filter__button--active .product-category-filter__icon,
+.product-category-filter__button--active .product-category-filter__icon::before {
+  background: #e8c37a;
+}
+
+.product-category-filter__button--all {
+  font-weight: 600;
+}
+
+.product-category-filter__icon {
+  position: relative;
+  flex: none;
+  width: 13px;
+  height: 10px;
+  border-radius: 2px;
+  background: #d7a94b;
+}
+
+.product-category-filter__icon::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 0;
+  width: 6px;
+  height: 4px;
+  border-radius: 2px 2px 0 0;
+  background: #d7a94b;
+}
+
+.product-category-filter__count {
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--theme-elevation-100, #e8e8e8);
+  color: var(--theme-elevation-600, #555);
+  font-size: 11px;
+  line-height: 1.6;
+}

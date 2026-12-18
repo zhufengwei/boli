@@ -46,11 +46,11 @@ export default buildConfig({
     // 侧边栏只显示可见集合，分组顺序按此数组顺序生成：产品中心 → 网站管理 → 媒体库 → 客户询盘 → 系统设置。
     // 旧集合（Products/Categories/MediaCategories/ModelImages）保留兼容，不显示在菜单中。
     ProductSeries,
+    Products,
     SitePages,
     Media,
     Inquiries,
     Users,
-    Products,
     Categories,
     MediaCategories,
     ModelImages,
