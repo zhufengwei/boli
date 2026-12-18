@@ -68,9 +68,11 @@ const products: CmsProduct[] = [
   {
     id: "100",
     name: "Cup A",
+    nameZh: "玻璃杯 A",
     slug: "cup-a",
     featured: false,
     summary: "Cup A summary",
+    summaryZh: "玻璃杯 A 中文简介",
     seriesId: "10",
     heroImage: { url: "/api/media/file/cup-a.png" },
     gallery: [],
@@ -283,8 +285,8 @@ describe("NOMI site listing builder", () => {
       {
         id: "100",
         slug: "cup-a",
-        name: { en: "Cup A", zh: "Cup A" },
-        summary: { en: "Cup A summary", zh: "Cup A summary" },
+        name: { en: "Cup A", zh: "玻璃杯 A" },
+        summary: { en: "Cup A summary", zh: "玻璃杯 A 中文简介" },
         categoryCode: "SC",
         url: "https://www.example.com/products/cup-a",
         imageUrl: "https://www.example.com/api/media/file/cup-a.png",
@@ -292,7 +294,7 @@ describe("NOMI site listing builder", () => {
       {
         id: "101",
         slug: "cup-b",
-        name: { en: "Cup B", zh: "Cup B" },
+        name: { en: "Cup B" },
         categoryCode: "DC",
         url: "https://www.example.com/products/cup-b",
       },
