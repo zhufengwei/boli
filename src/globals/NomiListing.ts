@@ -21,7 +21,7 @@ const resetConsentWhenListingScopeChanges: GlobalBeforeChangeHook = ({
     nextData[key] !== undefined && nextData[key] !== previousData[key];
 
   const consentIdentityChanged =
-    ["ownerName", "ownerEmail", "version"].some(
+    ["ownerName", "ownerEmail", "acceptedAt", "version"].some(
       (key) => nextConsent[key] !== undefined && nextConsent[key] !== previousConsent[key],
     );
   // Turning listing off is a withdrawal, not merely a temporary display toggle.
