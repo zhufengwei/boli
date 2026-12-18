@@ -1,0 +1,274 @@
+/* 媒体库文件夹视图：单击文件夹卡片直接进入（由 MediaFolderSingleClick 处理）。 */
+.folder-file-card--folder {
+  cursor: pointer;
+}
+
+.folder-file-card--folder:hover,
+.folder-file-card--folder:focus-visible {
+  border-color: var(--theme-elevation-400, #b0b0b0);
+}
+
+.folder-file-card__assigned-collections {
+  display: none;
+}
+
+/* 媒体选择抽屉：按文件夹分类筛选图片（仅从现有媒体中选择图片时显示）。 */
+.media-picker-folders {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--theme-elevation-100, #e5e5e5);
+  border-radius: 8px;
+  background: var(--theme-elevation-50, #f7f7f7);
+}
+
+.media-picker-folders__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-bottom: 8px;
+}
+
+.media-picker-folders__title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.media-picker-folders__hint {
+  font-size: 12px;
+  color: var(--theme-elevation-500, #777);
+}
+
+.media-picker-folders__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.media-picker-folders__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border: 1px solid var(--theme-elevation-150, #dcdcdc);
+  border-radius: 999px;
+  background: var(--theme-elevation-0, #fff);
+  color: var(--theme-elevation-800, #222);
+  font-size: 12.5px;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.media-picker-folders__button:hover {
+  border-color: var(--theme-elevation-400, #b0b0b0);
+}
+
+.media-picker-folders__button:focus-visible {
+  outline: 2px solid var(--theme-success-500, #2f7a4d);
+  outline-offset: 1px;
+}
+
+.media-picker-folders__button--nested {
+  border-style: dashed;
+  font-size: 12px;
+}
+
+.media-picker-folders__button--active {
+  border-color: var(--theme-elevation-900, #111);
+  background: var(--theme-elevation-900, #111);
+  color: var(--theme-elevation-0, #fff);
+}
+
+.media-picker-folders__button--active .media-picker-folders__count {
+  background: rgba(255, 255, 255, 0.22);
+  color: inherit;
+}
+
+.media-picker-folders__button--active .media-picker-folders__icon,
+.media-picker-folders__button--active .media-picker-folders__icon::before {
+  background: #e8c37a;
+}
+
+.media-picker-folders__button--all {
+  font-weight: 600;
+}
+
+.media-picker-folders__branch {
+  color: var(--theme-elevation-400, #999);
+}
+
+.media-picker-folders__icon {
+  position: relative;
+  flex: none;
+  width: 13px;
+  height: 10px;
+  border-radius: 2px;
+  background: #d7a94b;
+}
+
+.media-picker-folders__icon::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 0;
+  width: 6px;
+  height: 4px;
+  border-radius: 2px 2px 0 0;
+  background: #d7a94b;
+}
+
+.media-picker-folders__count {
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--theme-elevation-100, #e8e8e8);
+  color: var(--theme-elevation-600, #555);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* 产品管理列表：按产品分类筛选。 */
+.product-category-filter {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border: 1px solid var(--theme-elevation-100, #e5e5e5);
+  border-radius: 8px;
+  background: var(--theme-elevation-50, #f7f7f7);
+}
+
+.product-category-filter__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-bottom: 9px;
+}
+
+.product-category-filter__title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.product-category-filter__hint {
+  font-size: 12px;
+  color: var(--theme-elevation-500, #777);
+}
+
+.product-category-filter__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.product-category-filter__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border: 1px solid var(--theme-elevation-150, #dcdcdc);
+  border-radius: 999px;
+  background: var(--theme-elevation-0, #fff);
+  color: var(--theme-elevation-800, #222);
+  font-size: 12.5px;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.product-category-filter__button:hover {
+  border-color: var(--theme-elevation-400, #b0b0b0);
+}
+
+.product-category-filter__button:focus-visible {
+  outline: 2px solid var(--theme-success-500, #2f7a4d);
+  outline-offset: 1px;
+}
+
+.product-category-filter__button--active {
+  border-color: var(--theme-elevation-900, #111);
+  background: var(--theme-elevation-900, #111);
+  color: var(--theme-elevation-0, #fff);
+}
+
+.product-category-filter__button--active .product-category-filter__count {
+  background: rgba(255, 255, 255, 0.22);
+  color: inherit;
+}
+
+.product-category-filter__button--active .product-category-filter__icon,
+.product-category-filter__button--active .product-category-filter__icon::before {
+  background: #e8c37a;
+}
+
+.product-category-filter__button--all {
+  font-weight: 600;
+}
+
+.product-category-filter__icon {
+  position: relative;
+  flex: none;
+  width: 13px;
+  height: 10px;
+  border-radius: 2px;
+  background: #d7a94b;
+}
+
+.product-category-filter__icon::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 0;
+  width: 6px;
+  height: 4px;
+  border-radius: 2px 2px 0 0;
+  background: #d7a94b;
+}
+
+.product-category-filter__count {
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--theme-elevation-100, #e8e8e8);
+  color: var(--theme-elevation-600, #555);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* 媒体库文件夹视图：放大图片卡片与预览图，便于看清图片。 */
+.item-card-grid {
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+}
+
+.folder-file-card--file .folder-file-card__preview-area {
+  aspect-ratio: 4 / 3;
+}
+
+/* 媒体库「所有媒体库」列表与选图弹窗：放大文件名前的缩略图。 */
+.cell-filename .file {
+  align-items: center;
+  gap: 14px;
+}
+
+.cell-filename .file__filename {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.cell-filename .file__thumbnail {
+  flex: none;
+  width: 120px;
+  height: 120px;
+  max-width: none;
+  max-height: none;
+  min-height: 120px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.cell-filename .file__thumbnail > img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  border-radius: 6px;
+}

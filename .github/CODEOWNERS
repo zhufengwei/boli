@@ -1,0 +1,7 @@
+# Fixed technical-support credit and footer ownership.
+# Changes to these files require review from the repository owner.
+/src/lib/credit.ts @zhufengwei
+/src/components/Footer.tsx @zhufengwei
+/src/components/__tests__/Footer.test.tsx @zhufengwei
+/scripts/check-footer-credit.mjs @zhufengwei
+/.github/ @zhufengwei

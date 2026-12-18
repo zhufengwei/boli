@@ -94,7 +94,7 @@ export const Homepage: GlobalConfig = {
       label: "产品系列区",
       admin: {
         description:
-          "各系列的名称、描述、图片、排序和显示状态请在「网站管理 → 产品系列」中单独管理；前台只展示后台已启用显示的系列。",
+          "各系列的名称、描述、图片、排序和显示状态请在「产品中心 → 产品系列」中单独管理；前台只展示后台已启用显示的系列。",
       },
       fields: [
         localizedText("kicker", "顶部小标题"),

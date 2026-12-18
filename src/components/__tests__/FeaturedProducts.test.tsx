@@ -12,10 +12,19 @@ const product: CmsProduct = {
   slug: "kbs-1",
   featured: true,
   summary: "Cold water pitcher for table service.",
-  categoryName: "冷水壶",
+  seriesName: "冷水壶",
   heroImage: { url: "/api/media/file/kbs-1.png", width: 800, height: 600, alt: "KBS-1 hero" },
   gallery: [
     { image: { url: "/api/media/file/kbs-1-gallery.png" }, alt: "KBS-1 gallery" },
+  ],
+  styles: [
+    {
+      name: "Clear",
+      code: "KBS-1-A",
+      description: "Clear glass style",
+      image: { url: "/api/media/file/kbs-1-clear.png", alt: "KBS-1 Clear style" },
+    },
+    { name: "Amber", code: "KBS-1-B" },
   ],
   material: "High-borosilicate glass",
   capacity: "1 L",
@@ -84,6 +93,14 @@ describe("CMS featured products", () => {
       "src",
       "/api/media/file/kbs-1-gallery.png",
     );
+    expect(screen.getByRole("heading", { name: "Styles" })).toBeInTheDocument();
+    expect(screen.getByText("Clear")).toBeInTheDocument();
+    expect(screen.getByText("KBS-1-A")).toBeInTheDocument();
+    expect(screen.getByText("Amber")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "KBS-1 Clear style" })).toHaveAttribute(
+      "src",
+      "/api/media/file/kbs-1-clear.png",
+    );
     expect(screen.getByRole("link", { name: "Inquire about this product" })).toHaveAttribute(
       "href",
       "/contact?product=KBS-1",
@@ -95,5 +112,6 @@ describe("CMS featured products", () => {
       "/contact?product=KBS-1",
     );
     expect(screen.getByRole("heading", { name: "产品信息" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "款式" })).toBeInTheDocument();
   });
 });

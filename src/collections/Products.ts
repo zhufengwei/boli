@@ -1,14 +1,18 @@
 import type { CollectionConfig } from "payload";
 import { autoSlugFromName } from "../lib/slug";
+
 export const Products: CollectionConfig = {
   slug: "products",
-  labels: { singular: "产品", plural: "产品" },
+  labels: { singular: "产品", plural: "产品管理" },
   admin: {
     useAsTitle: "name",
     defaultColumns: ["name", "series", "published", "featured", "updatedAt"],
-    group: "内容管理",
+    group: "产品中心",
+    components: {
+      beforeList: ["@/components/admin/ProductCategoryFilter#ProductCategoryFilter"],
+    },
     description:
-      "产品的所属产品系列决定它显示在首页哪个系列板块中。需勾选「已发布」；勾选「首页推荐」还会显示在首页推荐产品区。",
+      "产品管理：查看全部产品，可按产品分类筛选；每个产品必须关联一个产品分类。新建/编辑产品时直接选择「所属产品分类」；需勾选「已发布」才会在前台首页对应分类板块显示，勾选「设为精选产品」还会显示在首页精选产品区。",
   },
   access: { read: () => true },
   versions: { drafts: true },
@@ -28,21 +32,49 @@ export const Products: CollectionConfig = {
       },
       hooks: { beforeValidate: [autoSlugFromName] },
     },
-    { name: "category", type: "relationship", label: "所属分类", relationTo: "categories", required: true },
+    {
+      // 旧版产品分类字段保留以免删除数据库列，产品分类现由「产品中心 → 产品分类」直接承担。
+      name: "category",
+      type: "relationship",
+      relationTo: "categories",
+      label: "旧版产品分类（已停用）",
+      admin: { hidden: true },
+    },
     {
       name: "series",
       type: "relationship",
       relationTo: "product-series",
-      label: "所属产品系列",
+      label: "所属产品分类",
+      required: true,
       admin: {
-        position: "sidebar",
         description:
-          "选择后，该产品会显示在首页对应产品系列板块中（需勾选「已发布」）。产品系列可在「网站管理 → 产品系列」中维护。",
+          "新建产品时直接选择所属产品分类，确定产品属于哪个分类。在某个产品分类下新增产品时会自动带入当前分类，也可在这里修改。",
       },
     },
     { name: "summary", type: "textarea", label: "产品摘要" },
     { name: "description", type: "richText", label: "详细描述" },
     { name: "heroImage", type: "upload", label: "主图", relationTo: "media" },
+    {
+      name: "styles",
+      type: "array",
+      label: "产品款式",
+      labels: { singular: "款式", plural: "款式" },
+      admin: {
+        description:
+          "一个产品可以有多个款式。每个款式可填写名称、编号、说明并上传图片；前台产品详情页会列出所有款式。",
+      },
+      fields: [
+        { name: "name", type: "text", label: "款式名称", required: true },
+        {
+          name: "code",
+          type: "text",
+          label: "款式编号",
+          admin: { description: "可选，如 KBS-1-A，用于区分不同款式。" },
+        },
+        { name: "image", type: "upload", label: "款式图片", relationTo: "media" },
+        { name: "description", type: "textarea", label: "款式说明" },
+      ],
+    },
     {
       name: "gallery",
       type: "array",
@@ -64,7 +96,13 @@ export const Products: CollectionConfig = {
       label: "起订量（MOQ）",
       admin: { description: "仅填写企业确认的 MOQ，请勿填写估算值。" },
     },
-    { name: "featured", type: "checkbox", label: "首页推荐", defaultValue: false },
+    {
+      name: "featured",
+      type: "checkbox",
+      label: "设为精选产品",
+      defaultValue: false,
+      admin: { description: "勾选并发布后，该产品会显示在首页精选产品区。" },
+    },
     { name: "published", type: "checkbox", label: "已发布", defaultValue: false },
   ],
 };

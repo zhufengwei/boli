@@ -3,19 +3,25 @@ import { getPayload } from "payload";
 import config from "@payload-config";
 import {
   extractSiteAssets,
+  mapAboutPage,
   mapCmsProduct,
+  mapFactoryPage,
   mapHomepage,
-  mapModelImage,
   mapProductSeries,
+  mapQualityPage,
+  mapSharedCompliance,
   mapSiteSettings,
   mergeSeriesFallback,
+  type SharedComplianceData,
 } from "./cms-mappers";
 import {
+  EMPTY_SITE_CONTENT,
   EMPTY_SITE_DATA,
   EMPTY_SITE_SERIES,
   mergeOverrides,
   type CmsProduct,
-  type ModelImageAsset,
+  type DictionaryOverride,
+  type SiteContent,
   type SiteData,
   type SiteSeries,
 } from "./site-content";
@@ -55,7 +61,10 @@ async function loadSiteData(): Promise<SiteData> {
     ]);
 
     const buildOverride = (lang: Language, settings: unknown, homepage: unknown) =>
-      mergeOverrides(mapSiteSettings(settings as RawDoc, lang), mapHomepage(homepage as RawDoc));
+      mergeOverrides(
+        mapSiteSettings(settings as RawDoc, lang),
+        mapHomepage(homepage as RawDoc),
+      );
 
     let series: SiteSeries = EMPTY_SITE_SERIES;
     try {
@@ -107,39 +116,142 @@ async function loadSiteData(): Promise<SiteData> {
 
 export const getSiteData = cache(loadSiteData);
 
-async function loadModelImage(code: string): Promise<ModelImageAsset | undefined> {
+async function loadSharedCompliance(): Promise<{ en: SharedComplianceData; zh: SharedComplianceData }> {
   try {
     const payload = await getPayload({ config });
-    const normalized = code.trim().toUpperCase();
-    const [en, zh] = await Promise.all([
-      payload.find({
-        collection: "model-images",
+    const [complianceEn, complianceZh] = await Promise.all([
+      payload.findGlobal({
+        slug: "compliance",
         locale: "en",
         fallbackLocale: false,
-        depth: 1,
-        limit: 1,
-        where: { modelCode: { equals: normalized } },
+        depth: 3,
       }),
-      payload.find({
-        collection: "model-images",
+      payload.findGlobal({
+        slug: "compliance",
         locale: "zh",
         fallbackLocale: false,
-        depth: 1,
-        limit: 1,
-        where: { modelCode: { equals: normalized } },
+        depth: 3,
       }),
     ]);
-    return mapModelImage(
-      en.docs[0] as unknown as RawDoc | undefined,
-      zh.docs[0] as unknown as RawDoc | undefined,
-    );
+    return {
+      en: mapSharedCompliance(complianceEn as unknown as RawDoc),
+      zh: mapSharedCompliance(complianceZh as unknown as RawDoc),
+    };
   } catch (error) {
-    console.warn("Unable to load model image from CMS; continuing without it.", error);
-    return undefined;
+    console.warn("Unable to load shared compliance content.", error);
+    return { en: {}, zh: {} };
   }
 }
 
-export const getModelImage = cache(loadModelImage);
+function combineFactoryPage(base: DictionaryOverride, shared: SharedComplianceData): DictionaryOverride {
+  return { factoryPage: { ...(base.factoryPage ?? {}), ...shared } } as DictionaryOverride;
+}
+
+async function loadFactoryPageContent(): Promise<SiteContent> {
+  try {
+    const payload = await getPayload({ config });
+    const [factoryPageEn, factoryPageZh, shared] = await Promise.all([
+      payload.findGlobal({
+        slug: "factory-page",
+        locale: "en",
+        fallbackLocale: false,
+        depth: 3,
+      }),
+      payload.findGlobal({
+        slug: "factory-page",
+        locale: "zh",
+        fallbackLocale: false,
+        depth: 3,
+      }),
+      loadSharedCompliance(),
+    ]);
+    return {
+      en: combineFactoryPage(mapFactoryPage(factoryPageEn as unknown as RawDoc), shared.en),
+      zh: combineFactoryPage(mapFactoryPage(factoryPageZh as unknown as RawDoc), shared.zh),
+    };
+  } catch (error) {
+    console.warn("Unable to load CMS factory page content; falling back to built-in content.", error);
+    return EMPTY_SITE_CONTENT;
+  }
+}
+
+/**
+ * Loaded only by the `/factory` route — the factory-page global is large and
+ * slow to query, so it must not block every page through the root layout.
+ */
+export const getFactoryPageContent = cache(loadFactoryPageContent);
+
+function combineQualityPage(base: DictionaryOverride, shared: SharedComplianceData): DictionaryOverride {
+  return { qualityPage: { ...(base.qualityPage ?? {}), ...shared } } as DictionaryOverride;
+}
+
+async function loadQualityPageContent(): Promise<SiteContent> {
+  try {
+    const payload = await getPayload({ config });
+    const [qualityEn, qualityZh, shared] = await Promise.all([
+      payload.findGlobal({
+        slug: "quality-page",
+        locale: "en",
+        fallbackLocale: false,
+        depth: 3,
+      }),
+      payload.findGlobal({
+        slug: "quality-page",
+        locale: "zh",
+        fallbackLocale: false,
+        depth: 3,
+      }),
+      loadSharedCompliance(),
+    ]);
+    return {
+      en: combineQualityPage(mapQualityPage(qualityEn as unknown as RawDoc), shared.en),
+      zh: combineQualityPage(mapQualityPage(qualityZh as unknown as RawDoc), shared.zh),
+    };
+  } catch (error) {
+    console.warn("Unable to load CMS quality page content; falling back to built-in content.", error);
+    return EMPTY_SITE_CONTENT;
+  }
+}
+
+/** Loaded only by the `/quality-control` route. */
+export const getQualityPageContent = cache(loadQualityPageContent);
+
+function combineAboutPage(base: DictionaryOverride, shared: SharedComplianceData): DictionaryOverride {
+  const section: Record<string, unknown> = { ...(base.aboutPage ?? {}) };
+  if (shared.certifications) section.certifications = shared.certifications;
+  return { aboutPage: section } as DictionaryOverride;
+}
+
+async function loadAboutPageContent(): Promise<SiteContent> {
+  try {
+    const payload = await getPayload({ config });
+    const [aboutEn, aboutZh, shared] = await Promise.all([
+      payload.findGlobal({
+        slug: "about-page",
+        locale: "en",
+        fallbackLocale: false,
+        depth: 3,
+      }),
+      payload.findGlobal({
+        slug: "about-page",
+        locale: "zh",
+        fallbackLocale: false,
+        depth: 3,
+      }),
+      loadSharedCompliance(),
+    ]);
+    return {
+      en: combineAboutPage(mapAboutPage(aboutEn as unknown as RawDoc), shared.en),
+      zh: combineAboutPage(mapAboutPage(aboutZh as unknown as RawDoc), shared.zh),
+    };
+  } catch (error) {
+    console.warn("Unable to load CMS about page content; falling back to built-in content.", error);
+    return EMPTY_SITE_CONTENT;
+  }
+}
+
+/** Loaded only by the `/about` route. */
+export const getAboutPageContent = cache(loadAboutPageContent);
 
 async function loadPublishedProducts(): Promise<CmsProduct[]> {
   try {

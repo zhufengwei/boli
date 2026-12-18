@@ -13,7 +13,8 @@
     "payload": "payload",
     "generate:types": "payload generate:types",
     "generate:importmap": "payload generate:importmap",
-    "seed:content": "payload run src/scripts/seed-site-content.ts"
+    "seed:content": "payload run src/scripts/seed-site-content.ts",
+    "check:footer-credit": "node scripts/check-footer-credit.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.2",

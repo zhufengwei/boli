@@ -1,18 +1,28 @@
 import type { CollectionConfig } from "payload";
 import { autoSlugFromName } from "../lib/slug";
+
 export const Categories: CollectionConfig = {
   slug: "categories",
-  labels: { singular: "产品分类（产品库）", plural: "产品分类（产品库）" },
+  labels: { singular: "产品分类（旧版）", plural: "产品分类（旧版）" },
   admin: {
+    hidden: true,
     useAsTitle: "name",
     defaultColumns: ["name", "slug", "updatedAt"],
-    group: "内容管理",
+    group: false,
     description:
-      "用于产品库中产品所属的分类，不会单独显示在首页。首页产品系列板块请在「网站管理 → 产品系列」中维护，并在「内容管理 → 产品」中选择所属产品系列。",
+      "已停用：产品分类统一在「产品中心 → 产品分类」管理，此集合仅保留旧数据兼容。",
   },
   access: { read: () => true },
   fields: [
-    { name: "name", type: "text", label: "分类名称", required: true },
+    {
+      // 保留旧版字段避免删除数据库列，不在后台显示。
+      name: "series",
+      type: "relationship",
+      relationTo: "product-series",
+      label: "旧版关联（已停用）",
+      admin: { hidden: true },
+    },
+    { name: "name", type: "text", label: "类别名称", required: true },
     {
       name: "slug",
       type: "text",
@@ -20,14 +30,10 @@ export const Categories: CollectionConfig = {
       required: true,
       unique: true,
       index: true,
-      admin: {
-        description:
-          "留空时会根据分类名称自动生成（中文转拼音小写，短横线连接）；可手动修改，发布后不建议再改。",
-        placeholder: "留空自动生成",
-      },
+      admin: { hidden: true },
       hooks: { beforeValidate: [autoSlugFromName] },
     },
-    { name: "description", type: "textarea", label: "分类描述" },
-    { name: "sortOrder", type: "number", label: "排序值", defaultValue: 0 },
+    { name: "description", type: "textarea", label: "类别描述", admin: { hidden: true } },
+    { name: "sortOrder", type: "number", label: "排序值", defaultValue: 0, admin: { hidden: true } },
   ],
 };

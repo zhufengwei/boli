@@ -2,7 +2,7 @@ import type { CollectionConfig } from "payload";
 
 export const Inquiries: CollectionConfig = {
   slug: "inquiries",
-  labels: { singular: "询盘", plural: "询盘" },
+  labels: { singular: "询盘", plural: "询盘记录" },
   admin: {
     useAsTitle: "name",
     defaultColumns: ["name", "company", "country", "models", "status", "createdAt"],
@@ -21,7 +21,7 @@ export const Inquiries: CollectionConfig = {
     { name: "country", type: "text", label: "国家 / 地区" },
     { name: "whatsapp", type: "text", label: "WhatsApp" },
     { name: "product", type: "text", label: "产品（合并字段）" },
-    { name: "interest", type: "text", label: "意向产品系列" },
+    { name: "interest", type: "text", label: "意向产品分类" },
     { name: "models", type: "text", label: "意向型号" },
     { name: "quantity", type: "text", label: "预计数量" },
     { name: "language", type: "text", label: "页面语言" },

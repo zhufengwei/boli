@@ -1,23 +1,46 @@
-import type { CollectionConfig } from "payload";
+import type { CollectionBeforeDeleteHook, CollectionConfig } from "payload";
+import { APIError } from "payload";
 import { imageUpload, localizedText, localizedTextarea } from "@/globals/fields";
+
+const preventDeleteWithProducts: CollectionBeforeDeleteHook = async ({ id, req }) => {
+  try {
+    const result = await req.payload.count({
+      collection: "products",
+      where: { series: { equals: id } },
+      overrideAccess: true,
+    });
+    if (result.totalDocs > 0) {
+      throw new APIError(
+        "该产品分类下还有产品，请先删除或移动这些产品后再删除分类。",
+        400,
+      );
+    }
+  } catch (error) {
+    if (error instanceof APIError) throw error;
+    req.payload.logger.warn({ err: error, msg: "Unable to check products before deleting product series." });
+  }
+};
 
 export const ProductSeries: CollectionConfig = {
   slug: "product-series",
-  labels: { singular: "产品系列", plural: "产品系列" },
+  labels: { singular: "产品分类", plural: "产品分类" },
   admin: {
     useAsTitle: "name",
     defaultColumns: ["code", "name", "sortOrder", "visible", "updatedAt"],
-    group: "网站管理",
+    group: "产品中心",
     description:
-      "产品系列由后台统一管理，前台首页与产品页只展示此处已启用显示的系列。点击「新增产品系列」即可添加新板块；产品可在「内容管理 → 产品 → 所属产品系列」中挂到对应系列。排序值越小越靠前。",
+      "产品中心下的产品分类：每个产品归属一个产品分类。点击分类可查看和管理该分类下的产品；前台首页与产品页只展示此处已启用显示的分类。排序值越小越靠前。",
   },
   access: { read: () => true },
+  hooks: {
+    beforeDelete: [preventDeleteWithProducts],
+  },
   defaultSort: "sortOrder",
   fields: [
     {
       name: "code",
       type: "text",
-      label: "系列代码",
+      label: "分类代码",
       required: true,
       unique: true,
       index: true,
@@ -33,17 +56,17 @@ export const ProductSeries: CollectionConfig = {
       validate: (value: unknown) =>
         typeof value === "string" && /^[A-Z0-9][A-Z0-9-]*$/.test(value)
           ? true
-          : "系列代码只允许大写字母、数字和连字符。",
+          : "分类代码只允许大写字母、数字和连字符。",
     },
     {
       name: "name",
       type: "text",
-      label: "系列名称",
+      label: "分类名称",
       localized: true,
       required: true,
     },
-    localizedTextarea("description", "系列描述"),
-    imageUpload("image", "系列图片", "上传后替换默认系列线稿图标。"),
+    localizedTextarea("description", "分类描述"),
+    imageUpload("image", "分类图片", "上传后替换默认分类线稿图标。"),
     localizedText("imageAlt", "图片替代文字（无障碍）"),
     {
       name: "sortOrder",
@@ -57,7 +80,23 @@ export const ProductSeries: CollectionConfig = {
       type: "checkbox",
       label: "启用显示",
       defaultValue: true,
-      admin: { description: "取消勾选后，该系列不在首页和产品页显示。" },
+      admin: { description: "取消勾选后，该分类不在首页和产品页显示。" },
+    },
+    {
+      name: "products",
+      type: "join",
+      label: "该分类下的产品",
+      collection: "products",
+      on: "series",
+      admin: {
+        allowCreate: true,
+        defaultColumns: ["name", "published", "featured", "updatedAt"],
+        description:
+          "该分类下的产品会自动显示在这里；可点击产品编辑（含多个款式），或直接在本分类下新增产品（需勾选「已发布」才会在前台显示）。",
+      },
+      access: {
+        read: ({ req }) => Boolean(req.user),
+      },
     },
   ],
 };

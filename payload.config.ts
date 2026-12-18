@@ -15,8 +15,13 @@ import { Media } from "./src/collections/Media";
 import { MediaCategories } from "./src/collections/MediaCategories";
 import { ModelImages } from "./src/collections/ModelImages";
 import { SitePages } from "./src/collections/SitePages";
+import { FactoryFiles } from "./src/collections/FactoryFiles";
 import { SiteSettings } from "./src/globals/SiteSettings";
 import { Homepage } from "./src/globals/Homepage";
+import { FactoryPage } from "./src/globals/FactoryPage";
+import { Compliance } from "./src/globals/Compliance";
+import { QualityPage } from "./src/globals/QualityPage";
+import { AboutPage } from "./src/globals/AboutPage";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -27,6 +32,10 @@ export default buildConfig({
     importMap: { baseDir: path.resolve(dirname) },
     meta: { titleSuffix: " · 鑫亿源玻璃" },
     components: {
+      header: [
+        "@/components/admin/MediaDefaultFolderView#MediaDefaultFolderView",
+        "@/components/admin/MediaFolderSingleClick#MediaFolderSingleClick",
+      ],
       views: {
         dashboard: {
           Component: "@/components/admin/Dashboard#AdminDashboard",
@@ -39,17 +48,34 @@ export default buildConfig({
     fallbackLanguage: "zh",
   },
   collections: [
-    Users,
-    Products,
-    Categories,
+    // 侧边栏只显示可见集合，分组顺序按此数组顺序生成：产品中心 → 网站管理 → 媒体库 → 客户询盘 → 系统设置。
+    // 旧集合（Products/Categories/MediaCategories/ModelImages）保留兼容，不显示在菜单中。
     ProductSeries,
+    Products,
+    SitePages,
+    FactoryFiles,
+    Media,
+    Inquiries,
+    Users,
+    Categories,
     MediaCategories,
     ModelImages,
-    Inquiries,
-    Media,
-    SitePages,
   ],
-  globals: [SiteSettings, Homepage],
+  globals: [Homepage, SiteSettings, FactoryPage, Compliance, QualityPage, AboutPage],
+  folders: {
+    browseByFolder: true,
+    collectionOverrides: [
+      ({ collection }) => ({
+        ...collection,
+        labels: { singular: "文件夹", plural: "文件夹" },
+        admin: {
+          ...collection.admin,
+          description:
+            "媒体库文件夹：进入「媒体库」后以文件夹方式显示，点击文件夹即可查看其中内容；可在媒体库内新建、重命名、移动或删除文件夹。",
+        },
+      }),
+    ],
+  },
   localization: {
     locales: [
       { code: "en", label: "English" },
