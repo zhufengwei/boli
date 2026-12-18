@@ -1,17 +1,51 @@
-import type { CollectionConfig } from "payload";
+import type { CollectionBeforeValidateHook, CollectionConfig } from "payload";
 import { autoSlugFromName } from "../lib/slug";
+
+type RelationValue = number | string | { id: number | string } | null | undefined;
+
+function relationId(value: RelationValue): number | string | null {
+  if (value === null || value === undefined) return null;
+  if (typeof value === "object") return value.id;
+  return value;
+}
+
+// 产品的所属产品系列由所选「产品分类」自动带入，保证系列、分类、产品层级一致。
+const syncSeriesFromCategory: CollectionBeforeValidateHook = async ({ data, req }) => {
+  if (!data) return data;
+  const categoryId = relationId(data.category as RelationValue);
+  if (!categoryId) return data;
+  try {
+    const category = await req.payload.findByID({
+      collection: "categories",
+      id: categoryId,
+      depth: 0,
+      overrideAccess: true,
+    });
+    const seriesId = relationId(category.series as RelationValue);
+    if (seriesId) {
+      return { ...data, series: seriesId };
+    }
+  } catch (error) {
+    req.payload.logger.warn({ err: error, msg: "Unable to resolve product series from category." });
+  }
+  return data;
+};
+
 export const Products: CollectionConfig = {
   slug: "products",
   labels: { singular: "产品", plural: "产品" },
   admin: {
     useAsTitle: "name",
-    defaultColumns: ["name", "series", "published", "featured", "updatedAt"],
+    defaultColumns: ["name", "category", "published", "featured", "updatedAt"],
     group: false,
     description:
-      "产品统一在「产品中心 → 产品系列」下管理：每个产品必须归属一个产品系列。需勾选「已发布」；勾选「首页推荐」还会显示在首页推荐产品区。",
+      "产品统一在「产品中心 → 产品系列 → 产品分类」下管理：每个产品必须归属一个产品分类，所属产品系列会根据分类自动带入。需勾选「已发布」；勾选「首页推荐」还会显示在首页推荐产品区。",
   },
   access: { read: () => true },
   versions: { drafts: true },
+  hooks: {
+    beforeValidate: [syncSeriesFromCategory],
+  },
   fields: [
     { name: "name", type: "text", label: "产品名称", required: true },
     {
@@ -29,22 +63,24 @@ export const Products: CollectionConfig = {
       hooks: { beforeValidate: [autoSlugFromName] },
     },
     {
-      // 旧版产品分类（已合并到产品系列），保留字段避免删除数据库列。
       name: "category",
       type: "relationship",
-      label: "旧版产品分类（已停用）",
       relationTo: "categories",
-      admin: { hidden: true },
+      label: "所属产品分类",
+      required: true,
+      admin: {
+        description:
+          "每个产品必须归属一个产品分类；所属产品系列会根据所选分类自动填入。产品分类可在「产品中心 → 产品系列」的系列页中维护。",
+      },
     },
     {
       name: "series",
       type: "relationship",
       relationTo: "product-series",
-      label: "所属产品系列",
-      required: true,
+      label: "所属产品系列（自动）",
       admin: {
-        description:
-          "每个产品必须归属一个产品系列，会显示在该产品的「所属产品系列」以及首页对应系列板块中。产品系列可在「产品中心 → 产品系列」中维护。",
+        hidden: true,
+        description: "根据所属产品分类自动带入，无需手动填写。",
       },
     },
     { name: "summary", type: "textarea", label: "产品摘要" },

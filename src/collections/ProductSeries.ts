@@ -1,5 +1,25 @@
-import type { CollectionConfig } from "payload";
+import type { CollectionBeforeDeleteHook, CollectionConfig } from "payload";
+import { APIError } from "payload";
 import { imageUpload, localizedText, localizedTextarea } from "@/globals/fields";
+
+const preventDeleteWithCategories: CollectionBeforeDeleteHook = async ({ id, req }) => {
+  try {
+    const result = await req.payload.count({
+      collection: "categories",
+      where: { series: { equals: id } },
+      overrideAccess: true,
+    });
+    if (result.totalDocs > 0) {
+      throw new APIError(
+        "该产品系列下还有产品分类，请先删除或移动这些产品分类后再删除系列。",
+        400,
+      );
+    }
+  } catch (error) {
+    if (error instanceof APIError) throw error;
+    req.payload.logger.warn({ err: error, msg: "Unable to check categories before deleting product series." });
+  }
+};
 
 export const ProductSeries: CollectionConfig = {
   slug: "product-series",
@@ -9,9 +29,12 @@ export const ProductSeries: CollectionConfig = {
     defaultColumns: ["code", "name", "sortOrder", "visible", "updatedAt"],
     group: "产品中心",
     description:
-      "产品系列是产品中心的唯一归类：每个产品归属一个系列，并显示在本系列编辑页下方；前台首页与产品页只展示此处已启用显示的系列。排序值越小越靠前。",
+      "产品系列是产品中心的第一层分类：点击系列可查看和管理该系列下的产品分类，再在产品分类下查看和管理产品。前台首页与产品页只展示此处已启用显示的系列。排序值越小越靠前。",
   },
   access: { read: () => true },
+  hooks: {
+    beforeDelete: [preventDeleteWithCategories],
+  },
   defaultSort: "sortOrder",
   fields: [
     {
@@ -60,16 +83,16 @@ export const ProductSeries: CollectionConfig = {
       admin: { description: "取消勾选后，该系列不在首页和产品页显示。" },
     },
     {
-      name: "products",
+      name: "categories",
       type: "join",
-      label: "该系列下的产品",
-      collection: "products",
+      label: "该系列下的产品分类",
+      collection: "categories",
       on: "series",
       admin: {
         allowCreate: true,
-        defaultColumns: ["name", "published", "featured", "updatedAt"],
+        defaultColumns: ["name", "sortOrder", "updatedAt"],
         description:
-          "该系列下的产品会自动显示在这里；可点击产品编辑（含多个款式），或直接在本系列下新增产品（需勾选「已发布」才会在前台显示）。",
+          "该系列下的产品分类会自动显示在这里；点击某个分类即可查看和管理该分类下的产品，或直接在本系列下新增产品分类。",
       },
       access: {
         read: ({ req }) => Boolean(req.user),
