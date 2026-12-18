@@ -14,7 +14,7 @@ function json(body: unknown, status: number): Response {
   return new Response(JSON.stringify(body), { status, headers: RESPONSE_HEADERS });
 }
 
-export async function GET(request: Request): Promise<Response> {
+export async function GET(): Promise<Response> {
   const result = await loadNomiSiteListing({
     envUrl: process.env.NEXT_PUBLIC_SERVER_URL,
   });
