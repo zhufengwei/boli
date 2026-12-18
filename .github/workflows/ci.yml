@@ -14,7 +14,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       PAYLOAD_SECRET: ci-only-payload-secret-not-for-production-0123456789
-      NEXT_PUBLIC_SERVER_URL: https://boli-ci.example.invalid
       DATABASE_URL: postgres://postgres:postgres@127.0.0.1:55432/boli
     steps:
       - uses: actions/checkout@v4
@@ -37,9 +36,13 @@ jobs:
         run: npx vitest run
 
       - name: Production build
+        env:
+          NEXT_PUBLIC_SERVER_URL: https://boli-ci.example.invalid
         run: npm run build
 
       - name: Verify fixed footer credit and NOMI structured data in rendered output
+        env:
+          NEXT_PUBLIC_SERVER_URL: https://boli-ci.example.invalid
         run: |
           node node_modules/next/dist/bin/next start -p 3210 > /tmp/boli-start.log 2>&1 &
           SERVER_PID=$!
