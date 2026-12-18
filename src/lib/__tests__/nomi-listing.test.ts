@@ -37,7 +37,7 @@ const seriesEn: ProductSeriesItem[] = [
     code: "SC",
     name: "Single-Wall Glass Cups",
     description: "English cups description",
-    image: { url: "/api/media/file/sc.png" },
+    image: { url: "/api/media/file/sc.png", public: true },
   },
   {
     id: "dc",
@@ -74,7 +74,7 @@ const products: CmsProduct[] = [
     summary: "Cup A summary",
     summaryZh: "玻璃杯 A 中文简介",
     seriesId: "10",
-    heroImage: { url: "/api/media/file/cup-a.png" },
+    heroImage: { url: "/api/media/file/cup-a.png", public: true },
     gallery: [],
     styles: [],
   },
@@ -122,7 +122,7 @@ function buildInput(overrides: Partial<NomiListingBuildInput> = {}): NomiListing
       businessScope: { en: "R&D, production, sales", zh: "研发、生产、销售" },
       cooperation: { en: "OEM/ODM", zh: "OEM/ODM" },
       port: { en: "Qingdao Port", zh: "青岛港" },
-      logo: { url: "/api/media/file/logo.png" },
+      logo: { url: "/api/media/file/logo.png", public: true },
       contact: {
         email: "sales@example.com",
         phone: "+86 000 0000",
@@ -346,6 +346,24 @@ describe("NOMI site listing builder", () => {
       zh: "单层玻璃杯",
     });
     expect(feed?.categories[1].name).toEqual({ en: "Double-Wall Glass Cups" });
+  });
+
+  it("omits media URLs unless the asset is explicitly public", () => {
+    const input = buildInput({
+      profile: { ...buildInput().profile, logo: { url: "/api/media/file/private-logo.png" } },
+      series: {
+        en: seriesEn.map((item) => ({ ...item, image: { url: "/api/media/file/private-category.png" } })),
+        zh: seriesZh,
+      },
+      products: products.map((item) => ({
+        ...item,
+        heroImage: { url: "/api/media/file/private-product.png" },
+      })),
+    });
+    const feed = buildNomiSiteListing(input);
+    expect(feed?.site.logoUrl).toBeUndefined();
+    expect(feed?.categories[0].imageUrl).toBeUndefined();
+    expect(feed?.products[0].imageUrl).toBeUndefined();
   });
 
   it("returns null when the site URL cannot be resolved", () => {
