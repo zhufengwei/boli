@@ -27,18 +27,29 @@ export const Media: CollectionConfig = {
   labels: { singular: "媒体文件", plural: "媒体库" },
   admin: {
     group: "媒体库",
-    defaultColumns: ["filename", "alt", "updatedAt"],
+    defaultColumns: ["filename", "alt", "public", "updatedAt"],
     components: {
       beforeList: ["@/components/admin/MediaPickerFolders#MediaPickerFolders"],
     },
     description:
-      "媒体库按文件夹管理。此集合用于网站公开图片素材，读取权限为公开；请勿上传内部验厂底稿、客户资料、合同或含个人信息的图片。此类文件请使用「工厂文件」，并保持「允许公开访问」关闭。",
+      "媒体库按文件夹管理。新图片默认不公开，只有勾选「允许公开访问」后访客才能通过媒体 API 读取；历史图片（尚无该字段）保持原有公开行为。请勿将内部验厂底稿、客户资料或含个人信息的图片设为公开。",
   },
   folders: true,
   hooks: {
     beforeChange: [ensureMediaFolder],
   },
-  access: { read: () => true },
+  access: {
+    read: ({ req }) =>
+      req.user
+        ? true
+        : {
+            or: [
+              { public: { equals: true } },
+              // Preserve the existing public behavior of media uploaded before this field existed.
+              { public: { exists: false } },
+            ],
+          },
+  },
   upload: {
     staticDir: "media",
     imageSizes: [
@@ -52,6 +63,17 @@ export const Media: CollectionConfig = {
       type: "text",
       label: "图片替代文本",
       required: true,
+    },
+    {
+      name: "public",
+      type: "checkbox",
+      label: "允许公开访问",
+      defaultValue: false,
+      index: true,
+      admin: {
+        position: "sidebar",
+        description: "新上传图片默认关闭。需要在网站前台展示的图片请勾选；内部图片请保持关闭。",
+      },
     },
     {
       // 旧版媒体分类（已停用），图片分类改由媒体库原生文件夹管理，保留字段避免删除数据库列。
