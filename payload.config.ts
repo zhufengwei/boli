@@ -27,6 +27,10 @@ export default buildConfig({
     importMap: { baseDir: path.resolve(dirname) },
     meta: { titleSuffix: " · 鑫亿源玻璃" },
     components: {
+      header: [
+        "@/components/admin/MediaDefaultFolderView#MediaDefaultFolderView",
+        "@/components/admin/MediaFolderSingleClick#MediaFolderSingleClick",
+      ],
       views: {
         dashboard: {
           Component: "@/components/admin/Dashboard#AdminDashboard",
@@ -61,7 +65,7 @@ export default buildConfig({
         admin: {
           ...collection.admin,
           description:
-            "媒体库文件夹：可在「媒体库 → 按文件夹」中自由新建、重命名、删除文件夹，并将图片移动到对应文件夹下。",
+            "媒体库文件夹：进入「媒体库」后以文件夹方式显示，点击文件夹即可查看其中内容；可在媒体库内新建、重命名、移动或删除文件夹。",
         },
       }),
     ],
