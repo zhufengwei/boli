@@ -23,8 +23,8 @@ export interface NomiListingSettings {
 }
 
 export interface BilingualText {
-  en: string;
-  zh: string;
+  en?: string;
+  zh?: string;
 }
 
 export interface NomiListingProfile {
