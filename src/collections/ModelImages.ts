@@ -8,7 +8,7 @@ export const ModelImages: CollectionConfig = {
   admin: {
     useAsTitle: "modelCode",
     defaultColumns: ["modelCode", "image", "updatedAt"],
-    group: "产品管理",
+    group: "产品中心",
     description:
       "为产品内页的型号上传对应产品图。型号代码需与产品目录一致（如 SC-001），保存后对应产品内页黑色展示框下方立即显示。",
   },

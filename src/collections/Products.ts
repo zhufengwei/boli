@@ -6,9 +6,9 @@ export const Products: CollectionConfig = {
   admin: {
     useAsTitle: "name",
     defaultColumns: ["name", "series", "published", "featured", "updatedAt"],
-    group: "产品管理",
+    group: "产品中心",
     description:
-      "产品的所属产品系列决定它显示在首页哪个系列板块中。需勾选「已发布」；勾选「首页推荐」还会显示在首页推荐产品区。",
+      "每个产品必须选择所属产品类别；所属产品系列可选，用于决定产品在首页哪个系列板块显示。需勾选「已发布」；勾选「首页推荐」还会显示在首页推荐产品区。",
   },
   access: { read: () => true },
   versions: { drafts: true },
@@ -28,7 +28,16 @@ export const Products: CollectionConfig = {
       },
       hooks: { beforeValidate: [autoSlugFromName] },
     },
-    { name: "category", type: "relationship", label: "所属分类", relationTo: "categories", required: true },
+    {
+      name: "category",
+      type: "relationship",
+      label: "所属产品类别",
+      relationTo: "categories",
+      required: true,
+      admin: {
+        description: "产品会归入所选产品类别，并显示在该类别的「该类别下的产品」列表中。",
+      },
+    },
     {
       name: "series",
       type: "relationship",
@@ -37,7 +46,7 @@ export const Products: CollectionConfig = {
       admin: {
         position: "sidebar",
         description:
-          "选择后，该产品会显示在首页对应产品系列板块中（需勾选「已发布」）。产品系列可在「产品管理 → 产品系列」中维护。",
+          "选择后，该产品会显示在首页对应产品系列板块中（需勾选「已发布」）。产品系列可在「产品中心 → 产品系列」中维护。",
       },
     },
     { name: "summary", type: "textarea", label: "产品摘要" },

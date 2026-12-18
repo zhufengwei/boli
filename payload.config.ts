@@ -39,10 +39,10 @@ export default buildConfig({
     fallbackLanguage: "zh",
   },
   collections: [
-    // 菜单分组顺序与条目顺序按此数组顺序生成：产品管理 → 网站管理 → 媒体素材 → 客户询盘 → 系统设置
+    // 菜单分组顺序与条目顺序按此数组顺序生成：产品中心 → 网站管理 → 媒体素材 → 客户询盘 → 系统设置
+    Categories,
     Products,
     ProductSeries,
-    Categories,
     ModelImages,
     SitePages,
     Media,
