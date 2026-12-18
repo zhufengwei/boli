@@ -54,7 +54,9 @@ export function buildOrganizationJsonLd({
   const description = t.meta.description?.trim();
   if (description) data.description = description;
 
-  const logo = absoluteSiteUrl(normalized, assets.logo?.url);
+  const logo = assets.logo?.public === true
+    ? absoluteSiteUrl(normalized, assets.logo.url)
+    : undefined;
   if (logo) data.logo = logo;
 
   const address = t.contact.address?.trim();
