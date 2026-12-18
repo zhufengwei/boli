@@ -1,0 +1,2 @@
+import Link from "next/link";
+export function Footer(){return <footer className="site-footer"><div><div className="footer-brand">GLASS.</div><p>Glassware / OEM / ODM</p></div><div className="footer-links"><Link href="/products">Products</Link><Link href="/oem-odm">OEM / ODM</Link><Link href="/contact">Contact</Link></div><span>© {new Date().getFullYear()} Glassware. All rights reserved.</span></footer>}

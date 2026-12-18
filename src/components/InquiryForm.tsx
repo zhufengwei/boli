@@ -1,0 +1,7 @@
+ "use client";
+import { useState } from "react";
+export function InquiryForm({initialProduct=""}:{initialProduct?:string}){
+ const [status,setStatus]=useState("");
+ async function submit(e:React.FormEvent<HTMLFormElement>){e.preventDefault();setStatus("Sending...");const form=new FormData(e.currentTarget);const payload=Object.fromEntries(form.entries());try{const res=await fetch("/api/inquiries",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});if(!res.ok)throw new Error("Request failed");setStatus("Thank you. Your inquiry has been received.");e.currentTarget.reset();}catch{setStatus("The form could not be submitted. Please try again later.");}}
+ return <form className="inquiry-form" onSubmit={submit}><label>Your name *<input name="name" required autoComplete="name" /></label><label>Company<input name="company" autoComplete="organization" /></label><label>Business email *<input name="email" type="email" required autoComplete="email" /></label><label>Country / region<input name="country" autoComplete="country-name" /></label><label>WhatsApp<input name="whatsapp" /></label><label>Product of interest<input name="product" defaultValue={initialProduct} /></label><label>Tell us about your project *<textarea name="message" required /></label><button className="button button-dark" type="submit">Send inquiry ↗</button>{status&&<p className="form-status" role="status">{status}</p>}</form>;
+}

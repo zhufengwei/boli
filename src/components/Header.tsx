@@ -1,0 +1,2 @@
+import Link from "next/link";
+export function Header(){return <header className="site-header"><Link href="/" className="brand">GLASS<span style={{color:"#b58b57"}}>.</span><small>OBJECTS / EVERYDAY</small></Link><nav className="nav"><Link href="/products">Products</Link><Link href="/manufacturing">Manufacturing</Link><Link href="/oem-odm">OEM / ODM</Link><Link href="/quality-control">Quality</Link><Link href="/about">About</Link><Link className="nav-cta" href="/contact">Contact ↗</Link></nav></header>}
