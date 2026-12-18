@@ -6,7 +6,7 @@ export const MediaCategories: CollectionConfig = {
   admin: {
     useAsTitle: "name",
     defaultColumns: ["name", "sortOrder", "updatedAt"],
-    group: "内容管理",
+    group: "媒体素材",
     description:
       "用于给媒体库中的图片分类。可新增、改名或调整排序；在「媒体库」上传或编辑图片时选择所属分类。",
   },

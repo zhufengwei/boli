@@ -39,17 +39,18 @@ export default buildConfig({
     fallbackLanguage: "zh",
   },
   collections: [
-    Users,
+    // 菜单分组顺序与条目顺序按此数组顺序生成：产品管理 → 网站管理 → 媒体素材 → 客户询盘 → 系统设置
     Products,
-    Categories,
     ProductSeries,
-    MediaCategories,
+    Categories,
     ModelImages,
-    Inquiries,
-    Media,
     SitePages,
+    Media,
+    MediaCategories,
+    Inquiries,
+    Users,
   ],
-  globals: [SiteSettings, Homepage],
+  globals: [Homepage, SiteSettings],
   localization: {
     locales: [
       { code: "en", label: "English" },

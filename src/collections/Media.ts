@@ -4,7 +4,7 @@ export const Media: CollectionConfig = {
   slug: "media",
   labels: { singular: "媒体文件", plural: "媒体库" },
   admin: {
-    group: "内容管理",
+    group: "媒体素材",
     defaultColumns: ["filename", "category", "alt", "updatedAt"],
     description: "上传图片后请选择媒体分类，便于按分类查找和管理素材。",
   },
@@ -30,7 +30,7 @@ export const Media: CollectionConfig = {
       label: "媒体分类",
       admin: {
         position: "sidebar",
-        description: "分类可在「内容管理 → 媒体分类」中维护。",
+        description: "分类可在「媒体素材 → 媒体分类」中维护。",
       },
     },
   ],

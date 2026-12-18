@@ -2,7 +2,7 @@ import type { CollectionConfig } from "payload";
 
 export const Inquiries: CollectionConfig = {
   slug: "inquiries",
-  labels: { singular: "询盘", plural: "询盘" },
+  labels: { singular: "询盘", plural: "询盘记录" },
   admin: {
     useAsTitle: "name",
     defaultColumns: ["name", "company", "country", "models", "status", "createdAt"],

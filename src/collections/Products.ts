@@ -6,7 +6,7 @@ export const Products: CollectionConfig = {
   admin: {
     useAsTitle: "name",
     defaultColumns: ["name", "series", "published", "featured", "updatedAt"],
-    group: "内容管理",
+    group: "产品管理",
     description:
       "产品的所属产品系列决定它显示在首页哪个系列板块中。需勾选「已发布」；勾选「首页推荐」还会显示在首页推荐产品区。",
   },
@@ -37,7 +37,7 @@ export const Products: CollectionConfig = {
       admin: {
         position: "sidebar",
         description:
-          "选择后，该产品会显示在首页对应产品系列板块中（需勾选「已发布」）。产品系列可在「网站管理 → 产品系列」中维护。",
+          "选择后，该产品会显示在首页对应产品系列板块中（需勾选「已发布」）。产品系列可在「产品管理 → 产品系列」中维护。",
       },
     },
     { name: "summary", type: "textarea", label: "产品摘要" },

@@ -2,13 +2,13 @@ import type { CollectionConfig } from "payload";
 import { autoSlugFromName } from "../lib/slug";
 export const Categories: CollectionConfig = {
   slug: "categories",
-  labels: { singular: "产品分类（产品库）", plural: "产品分类（产品库）" },
+  labels: { singular: "产品分类", plural: "产品分类" },
   admin: {
     useAsTitle: "name",
     defaultColumns: ["name", "slug", "updatedAt"],
-    group: "内容管理",
+    group: "产品管理",
     description:
-      "用于产品库中产品所属的分类，不会单独显示在首页。首页产品系列板块请在「网站管理 → 产品系列」中维护，并在「内容管理 → 产品」中选择所属产品系列。",
+      "用于产品库中产品所属的分类，不会单独显示在首页。首页产品系列板块请在「产品管理 → 产品系列」中维护，并在「产品管理 → 产品」中选择所属产品系列。",
   },
   access: { read: () => true },
   fields: [
