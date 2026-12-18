@@ -32,7 +32,7 @@ export const Media: CollectionConfig = {
       beforeList: ["@/components/admin/MediaPickerFolders#MediaPickerFolders"],
     },
     description:
-      "媒体库按文件夹管理：默认进入文件夹视图，点击文件夹即可进入查看该文件夹下的子文件夹与图片（左上角可返回上级）。点击「创建文件夹」可新建分类文件夹；上传或编辑图片时可选择所属文件夹，未指定时自动归入「未分类」。",
+      "媒体库按文件夹管理。此集合用于网站公开图片素材，读取权限为公开；请勿上传内部验厂底稿、客户资料、合同或含个人信息的图片。此类文件请使用「工厂文件」，并保持「允许公开访问」关闭。",
   },
   folders: true,
   hooks: {
