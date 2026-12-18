@@ -1,7 +1,7 @@
 import type { GlobalBeforeChangeHook, GlobalConfig } from "payload";
 import { NOMI_LISTING_CONSENT_VERSION } from "@/lib/nomi-listing";
 
-const resetConsentWhenListingScopeChanges: GlobalBeforeChangeHook = ({
+export const resetConsentWhenListingScopeChanges: GlobalBeforeChangeHook = ({
   data,
   originalDoc,
 }) => {
