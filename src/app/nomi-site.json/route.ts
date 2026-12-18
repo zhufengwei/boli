@@ -1,5 +1,4 @@
 import { loadNomiSiteListing } from "@/lib/nomi-listing-source";
-import { requestOriginFromHeaders } from "@/lib/site-url";
 
 export const dynamic = "force-dynamic";
 
@@ -16,14 +15,7 @@ function json(body: unknown, status: number): Response {
 }
 
 export async function GET(request: Request): Promise<Response> {
-  const requestUrl = new URL(request.url);
-  const requestOrigin = requestOriginFromHeaders(
-    (name) => request.headers.get(name),
-    requestUrl.origin,
-  );
-
   const result = await loadNomiSiteListing({
-    requestOrigin,
     envUrl: process.env.NEXT_PUBLIC_SERVER_URL,
   });
 
