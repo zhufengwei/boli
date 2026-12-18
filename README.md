@@ -22,16 +22,28 @@ Next.js 15 + React 19 + Payload CMS 3.75 + PostgreSQL 16。前台面向海外客
 
 ## 本地运行
 
-需要 Node.js 22+（本次在 Node 24.16 验证）、Docker（用于 PostgreSQL 与 Payload 后台）。
+需要 Node.js 22+（本次在 Node 24.16 验证）、Docker（用于 PostgreSQL 与 Payload 后台）。项目使用 ESM（`package.json` 中 `"type": "module"`），这样 Payload CLI（`payload generate:importmap` / `generate:types`）可以直接加载 `payload.config.ts`。
 
-1. 复制环境变量：`cp .env.example .env`，设置强随机 `PAYLOAD_SECRET`。
-2. 启动数据库：`docker compose up -d db`。
+1. 复制环境变量：`cp .env.example .env`，把 `POSTGRES_PASSWORD` 改成强密码，并让 `DATABASE_URL` 中的密码保持一致；设置强随机 `PAYLOAD_SECRET`。
+2. 启动本地数据库（宿主机端口映射到 `55432`，避免与本机其他 PostgreSQL 的 `5432` 冲突）：
+   ```bash
+   docker run -d --name boli-postgres-local \
+     -e POSTGRES_DB=boli \
+     -e POSTGRES_USER=postgres \
+     -e POSTGRES_PASSWORD=<与 .env 中的 POSTGRES_PASSWORD 一致> \
+     -p 127.0.0.1:55432:5432 \
+     -v boli_postgres_local:/var/lib/postgresql/data \
+     postgres:16-alpine
+   ```
 3. 安装依赖：`npm install`。
-4. 启动开发服务：`npm run dev`。
-5. 前台：`http://localhost:3000`；后台：`http://localhost:3000/admin`。
-6. 首次进入后台按提示创建管理员账户。
+4. 修改集合或 Payload 配置后运行 `npm run generate:importmap` 更新 `src/app/(payload)/admin/importMap.js`（仓库已包含最新生成结果）。
+5. 启动开发服务：`npm run dev`（本次本地预览使用 `http://localhost:3200`）。
+6. 前台：`http://localhost:3200`；后台：`http://localhost:3200/admin`。
+7. 首次进入后台按提示在 `/admin/create-first-user` 创建管理员账户；之后从 `/admin/login` 登录。
 
 > 未配置 `DATABASE_URL` / PostgreSQL 时，前台页面仍可浏览，但提交询盘会返回 500，表单会如实提示“询盘未确认”，不会假装提交成功。
+>
+> 本地后台验证流程：前台联系表单提交后写入 `inquiries` 表，可在 `/admin/collections/inquiries` 查看并把状态改为 In progress / Replied / Closed。注意：公开询盘接口 `POST /api/inquiries` 与 Payload REST 的集合根路径同名，因此 `GET /api/inquiries` 列表请求会返回 405；后台列表页使用服务端查询不受影响，单条记录的读取/更新走 `/api/inquiries/:id`。
 
 ## 质量检查
 
