@@ -131,7 +131,6 @@ export async function loadNomiSiteListing(
   const siteUrl = resolveSiteUrl({
     configured: settings.siteUrl,
     envUrl: options.envUrl ?? process.env.NEXT_PUBLIC_SERVER_URL,
-    requestOrigin: options.requestOrigin,
   });
   if (!siteUrl) {
     console.warn("NOMI listing is enabled but no public site URL could be resolved.");
