@@ -363,4 +363,25 @@ describe("NOMI listing source data boundaries", () => {
     expect(result.feed.categories).toEqual([]);
     expect(result.feed.products).toEqual([]);
   });
+  it("does not copy English company facts into missing Chinese fields", async () => {
+    installPayloadMock();
+    mocks.findGlobal.mockImplementation(async (args: { slug: string; locale?: string }) => {
+      if (args.slug === "nomi-listing") return authorizedListingDoc;
+      if (args.slug === "site-settings") {
+        return args.locale === "zh" ? { brand: {}, company: {} } : settingsEnRaw;
+      }
+      return {};
+    });
+
+    const result = await loadNomiSiteListing();
+    expect(result.status).toBe("ok");
+    if (result.status !== "ok") return;
+    expect(result.feed.site.nameZh).toBeUndefined();
+    expect(result.feed.site.nameEn).toBe("ZHUCHENG XINTYIYUAN GLASS PRODUCTS CO., LTD");
+    expect(result.feed.site.summary).toEqual({ en: "English site description" });
+    expect(result.feed.site.address).toEqual({
+      en: "Zhucheng City, Weifang, Shandong, China",
+    });
+  });
+
 });
