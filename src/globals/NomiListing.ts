@@ -20,10 +20,12 @@ export const resetConsentWhenListingScopeChanges: GlobalBeforeChangeHook = ({
   const changed = (key: string) =>
     nextData[key] !== undefined && nextData[key] !== previousData[key];
 
-  const consentIdentityChanged =
-    ["ownerName", "ownerEmail", "acceptedAt", "version"].some(
-      (key) => nextConsent[key] !== undefined && nextConsent[key] !== previousConsent[key],
-    );
+  const consentOwnerChanged = ["ownerName", "ownerEmail", "version"].some(
+    (key) => nextConsent[key] !== undefined && nextConsent[key] !== previousConsent[key],
+  );
+  const acceptanceTimeChanged =
+    nextConsent.acceptedAt !== undefined &&
+    nextConsent.acceptedAt !== previousConsent.acceptedAt;
   // Turning listing off is a withdrawal, not merely a temporary display toggle.
   // Re-enabling must require a fresh explicit owner confirmation.
   const publicScopeChanged =
@@ -41,7 +43,19 @@ export const resetConsentWhenListingScopeChanges: GlobalBeforeChangeHook = ({
     } as typeof data;
   }
 
-  if (previousConsent.accepted === true && (consentIdentityChanged || publicScopeChanged)) {
+  if (previousConsent.accepted === true && (consentOwnerChanged || publicScopeChanged)) {
+    return {
+      ...nextData,
+      consent: {
+        ...previousConsent,
+        ...nextConsent,
+        accepted: false,
+        acceptedAt: "",
+      },
+    } as typeof data;
+  }
+
+  if (previousConsent.accepted === true && acceptanceTimeChanged) {
     return {
       ...nextData,
       consent: {
