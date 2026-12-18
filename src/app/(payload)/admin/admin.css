@@ -232,3 +232,43 @@
   font-size: 11px;
   line-height: 1.6;
 }
+
+/* 媒体库文件夹视图：放大图片卡片与预览图，便于看清图片。 */
+.item-card-grid {
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+}
+
+.folder-file-card--file .folder-file-card__preview-area {
+  aspect-ratio: 4 / 3;
+}
+
+/* 媒体库「所有媒体库」列表与选图弹窗：放大文件名前的缩略图。 */
+.cell-filename .file {
+  align-items: center;
+  gap: 14px;
+}
+
+.cell-filename .file__filename {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.cell-filename .file__thumbnail {
+  flex: none;
+  width: 120px;
+  height: 120px;
+  max-width: none;
+  max-height: none;
+  min-height: 120px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.cell-filename .file__thumbnail > img {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  border-radius: 6px;
+}
