@@ -366,6 +366,17 @@ describe("NOMI site listing builder", () => {
     expect(feed?.products[0].imageUrl).toBeUndefined();
   });
 
+  it("does not publish a category code as its localized name", () => {
+    const feed = buildNomiSiteListing(buildInput({
+      series: {
+        en: [{ id: "sc", docId: "10", code: "SC", name: "" }],
+        zh: [],
+      },
+      products: [],
+    }));
+    expect(feed?.categories).toEqual([]);
+  });
+
   it("returns null when the site URL cannot be resolved", () => {
     expect(buildNomiSiteListing(buildInput({ siteUrl: "not a url" }))).toBeNull();
   });
