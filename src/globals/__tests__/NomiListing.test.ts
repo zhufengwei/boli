@@ -18,7 +18,7 @@ describe("NOMI listing consent invalidation", () => {
 
     expect(result).toMatchObject({
       enabled: false,
-      consent: { ...priorConsent, accepted: false },
+      consent: { ...priorConsent, accepted: false, acceptedAt: "" },
     });
   });
 
@@ -58,7 +58,7 @@ describe("NOMI listing consent invalidation", () => {
     } as never);
 
     expect(result).toMatchObject({
-      consent: { accepted: false, [field]: value },
+      consent: { accepted: false, acceptedAt: "", [field]: value },
     });
   });
 
@@ -80,7 +80,7 @@ describe("NOMI listing consent invalidation", () => {
 
     expect(result).toMatchObject({
       [field]: value,
-      consent: { ...priorConsent, accepted: false },
+      consent: { ...priorConsent, accepted: false, acceptedAt: "" },
     });
   });
 
