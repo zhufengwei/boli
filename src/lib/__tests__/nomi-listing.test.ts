@@ -274,7 +274,7 @@ describe("NOMI site listing builder", () => {
         id: "20",
         code: "DC",
         name: { en: "Double-Wall Glass Cups", zh: "双层玻璃杯" },
-        description: { en: "English double-wall description", zh: "English double-wall description" },
+        description: { en: "English double-wall description" },
         url: "https://www.example.com/products#collection-dc",
       },
     ]);
