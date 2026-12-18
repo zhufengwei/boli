@@ -7,13 +7,15 @@ import { useLanguage } from "@/components/LanguageProvider";
 import { CmsImage } from "@/components/CmsImage";
 import { BrandMark } from "@/components/visuals/BrandMark";
 import { collectionAnchorId } from "@/lib/catalog";
-import { sectionHref, type SectionId } from "@/lib/routes";
+import { pageNavHref, sectionHref, type PageNavKey } from "@/lib/routes";
 
-const NAV_ITEMS: { key: SectionId; label: "home" | "products" | "factory" | "quality" | "contact" }[] = [
+const NAV_ITEMS: { key: PageNavKey; label: PageNavKey }[] = [
   { key: "home", label: "home" },
   { key: "products", label: "products" },
   { key: "factory", label: "factory" },
+  { key: "oemOdm", label: "oemOdm" },
   { key: "quality", label: "quality" },
+  { key: "about", label: "about" },
   { key: "contact", label: "contact" },
 ];
 
@@ -87,7 +89,7 @@ function ProductsNavItem({
       <div className={`mobile-nav-item mobile-nav-item--products${open ? " is-open" : ""}`}>
         <Link
           className="mobile-link mobile-link--trigger"
-          href={sectionHref("products", onHome)}
+          href="/products"
           aria-expanded={open}
           aria-haspopup="true"
           aria-controls={open ? "mobile-products-menu" : undefined}
@@ -104,7 +106,7 @@ function ProductsNavItem({
           <div id="mobile-products-menu" className="mobile-subnav">
             <Link
               className="mobile-sublink mobile-sublink--strong"
-              href={sectionHref("products", onHome)}
+              href="/products"
               onClick={handleNavigate}
             >
               {t.nav.allProducts}
@@ -123,7 +125,7 @@ function ProductsNavItem({
                   <Link
                     key={item.id}
                     className="mobile-sublink"
-                    href={homeAnchor(collectionAnchorId(item.id), onHome)}
+                    href={`/products#${collectionAnchorId(item.id)}`}
                     onClick={handleNavigate}
                   >
                     <span>{item.name}</span>
@@ -153,7 +155,7 @@ function ProductsNavItem({
       <Link
         ref={triggerRef}
         className="nav-link nav-trigger"
-        href={sectionHref("products", onHome)}
+        href="/products"
         aria-expanded={open}
         aria-haspopup="true"
         aria-controls={open ? "products-menu" : undefined}
@@ -182,7 +184,7 @@ function ProductsNavItem({
             <div className="nav-dropdown-group">
               <Link
                 className="nav-dropdown-link nav-dropdown-link--strong"
-                href={sectionHref("products", onHome)}
+                href="/products"
                 onClick={handleNavigate}
               >
                 {t.nav.allProducts}
@@ -203,7 +205,7 @@ function ProductsNavItem({
                     <li key={item.id}>
                       <Link
                         className="nav-dropdown-link"
-                        href={homeAnchor(collectionAnchorId(item.id), onHome)}
+                        href={`/products#${collectionAnchorId(item.id)}`}
                         onClick={handleNavigate}
                       >
                         <span>{item.name}</span>
@@ -266,7 +268,7 @@ export function Header() {
               <Link
                 key={item.key}
                 className="nav-link"
-                href={sectionHref(item.key, onHome)}
+                href={pageNavHref(item.key, onHome)}
                 onClick={closeMenu}
               >
                 {t.nav[item.label]}
@@ -335,7 +337,7 @@ export function Header() {
               <Link
                 key={item.key}
                 className="mobile-link"
-                href={sectionHref(item.key, onHome)}
+                href={pageNavHref(item.key, onHome)}
                 onClick={closeMenu}
               >
                 {t.nav[item.label]}

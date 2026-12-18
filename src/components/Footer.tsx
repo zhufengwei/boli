@@ -5,19 +5,21 @@ import { usePathname } from "next/navigation";
 import { useLanguage } from "@/components/LanguageProvider";
 import { CmsImage } from "@/components/CmsImage";
 import { BrandMark } from "@/components/visuals/BrandMark";
-import { sectionHref, type SectionId } from "@/lib/routes";
+import { pageNavHref, type PageNavKey } from "@/lib/routes";
 
-const EXPLORE_LINKS: { key: SectionId; label: "home" | "products" | "factory" | "quality" | "contact" }[] = [
+const EXPLORE_LINKS: { key: PageNavKey; label: PageNavKey }[] = [
   { key: "home", label: "home" },
   { key: "products", label: "products" },
   { key: "factory", label: "factory" },
+  { key: "oemOdm", label: "oemOdm" },
   { key: "quality", label: "quality" },
+  { key: "about", label: "about" },
   { key: "contact", label: "contact" },
 ];
 
 const COMPANY_LINKS = [
   { href: "/about", key: "about" },
-  { href: "/manufacturing", key: "manufacturing" },
+  { href: "/factory", key: "manufacturing" },
   { href: "/oem-odm", key: "oemOdm" },
   { href: "/quality-control", key: "quality" },
   { href: "/products", key: "directory" },
@@ -54,7 +56,7 @@ export function Footer() {
           <ul>
             {EXPLORE_LINKS.map((item) => (
               <li key={item.key}>
-                <Link href={sectionHref(item.key, onHome)}>{t.nav[item.label]}</Link>
+                <Link href={pageNavHref(item.key, onHome)}>{t.nav[item.label]}</Link>
               </li>
             ))}
           </ul>

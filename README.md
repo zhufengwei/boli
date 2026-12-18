@@ -10,7 +10,8 @@ Next.js 15 + React 19 + Payload CMS 3.75 + PostgreSQL 16。前台面向海外客
   - Double-Wall Glass Cups：DC-001 ～ DC-013（13 款）
   - Glass Storage Jars：ST-001 ～ ST-018（18 款）
   - Glass Kettles / Pitchers：WK-001 ～ WK-017（17 款）
-- 导航：Home / Products / Factory / Quality / Contact；桌面端锚点定位，移动端折叠菜单（支持 Esc 关闭、点击后关闭）。
+- 导航：Home / Products / Factory / OEM/ODM / Quality / About Us / Contact；Products 带下拉菜单（全部产品、精选产品、后台已启用的产品分类，链接到 `/products` 及对应分类锚点），Factory、OEM/ODM、Quality、About Us、Contact 均为独立页面；移动端折叠菜单（支持 Esc 关闭、点击后关闭，Products 可展开子菜单）。
+- 独立工厂页面 `/factory`：包含工厂介绍、厂房环境、生产设备、生产流程、生产能力、研发能力、仓储包装、工厂合作八个模块。尚未提供的厂房/车间实拍照片、设备名称/品牌/型号/照片、实际产能与仓储数据均以「待补充 / Pending」占位，不编造；旧地址 `/manufacturing` 重定向到 `/factory`。`/oem-odm` 为独立的定制服务页面，`/about`、`/quality-control`、`/contact` 分别为企业简介、质量控制、联系我们页面。
 - 中英文切换：覆盖全站前台页面、导航、页脚、型号详情与询盘表单，语言偏好保存在浏览器 `localStorage`；默认英文。
 - 设计：暖白（#fbfaf7 / #f5f3ed）+ 墨色（#20231f）+ 橄榄绿（#68705a）+ 金色（#b58d58 / #c5a579）的克制编辑式视觉系统，使用自托管字体（Newsreader / Manrope / IBM Plex Mono），无外部图库依赖。
 - 默认产品与工厂视觉为 SVG 示意渲染图或示意图，并在页面明确标注“非实拍照片”；首页首屏支持在后台上传一张或多张轮播图（多张自动轮播，可手动切换，支持每张独立中英文替代文字与说明，并适配减少动态效果偏好）、产品系列图（「产品系列」集合中每个系列单独上传）、工厂图、路线图与网站 Logo 均可在后台「网站管理」中上传图片替换，未上传时回退默认 SVG；不使用 Unsplash 库存图。
