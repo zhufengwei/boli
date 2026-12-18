@@ -14,6 +14,8 @@ export interface CmsImage {
   alt?: string;
   width?: number;
   height?: number;
+  /** True only when the corresponding media asset is explicitly public. */
+  public?: boolean;
 }
 
 export interface CmsProductGalleryItem {
