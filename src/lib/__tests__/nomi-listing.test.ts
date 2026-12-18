@@ -328,7 +328,7 @@ describe("NOMI site listing builder", () => {
     expect(feed?.site.nameEn).toBe("ZHUCHENG XINTYIYUAN GLASS PRODUCTS CO., LTD");
   });
 
-  it("falls back to one language when a translation is missing", () => {
+  it("omits missing translations instead of copying another language", () => {
     const feed = buildNomiSiteListing(
       buildInput({
         series: {
@@ -343,10 +343,7 @@ describe("NOMI site listing builder", () => {
       en: "Single-Wall Glass Cups",
       zh: "单层玻璃杯",
     });
-    expect(feed?.categories[1].name).toEqual({
-      en: "Double-Wall Glass Cups",
-      zh: "Double-Wall Glass Cups",
-    });
+    expect(feed?.categories[1].name).toEqual({ en: "Double-Wall Glass Cups" });
   });
 
   it("returns null when the site URL cannot be resolved", () => {
