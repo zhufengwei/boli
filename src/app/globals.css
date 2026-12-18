@@ -3395,6 +3395,22 @@ html[lang="zh-CN"] .profile-copy .lead {
   text-decoration: underline;
 }
 
+.footer-bottom-meta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 18px;
+}
+
+.footer-bottom .footer-credit {
+  color: rgba(245, 243, 237, 0.72);
+}
+
+.footer-bottom .footer-credit:hover,
+.footer-bottom .footer-credit:focus-visible {
+  color: #fbfaf7;
+}
+
 /* ------------------------------------------------------------------
    Responsive
 ------------------------------------------------------------------- */

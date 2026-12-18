@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useLanguage } from "@/components/LanguageProvider";
 import { CmsImage } from "@/components/CmsImage";
 import { BrandMark } from "@/components/visuals/BrandMark";
+import { TECH_SUPPORT_CREDIT, technicalSupportLabel } from "@/lib/credit";
 import { pageNavHref, type PageNavKey } from "@/lib/routes";
 
 const EXPLORE_LINKS: { key: PageNavKey; label: PageNavKey }[] = [
@@ -29,7 +30,7 @@ const COMPANY_LINKS = [
 export function Footer() {
   const pathname = usePathname();
   const onHome = pathname === "/";
-  const { t, assets } = useLanguage();
+  const { t, assets, lang } = useLanguage();
 
   return (
     <footer className="site-footer">
@@ -83,8 +84,17 @@ export function Footer() {
         <span>
           © {new Date().getFullYear()} {t.footer.companyNameZh}. {t.footer.rights}
         </span>
-        <span>
+        <span className="footer-bottom-meta">
           <Link href="/">{t.nav.home}</Link>
+          <a
+            className="footer-credit"
+            data-testid="technical-support-credit"
+            href={TECH_SUPPORT_CREDIT.url}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {technicalSupportLabel(lang)}
+          </a>
         </span>
       </div>
     </footer>
