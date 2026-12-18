@@ -31,8 +31,11 @@ export interface CmsProductStyle {
 export interface CmsProduct {
   id: string;
   name: string;
+  /** Explicit Chinese translation used by the NOMI export; never filled from UI defaults. */
+  nameZh?: string;
   slug: string;
   featured: boolean;
+  summaryZh?: string;
   summary?: string;
   seriesName?: string;
   seriesId?: string;
