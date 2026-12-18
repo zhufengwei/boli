@@ -57,6 +57,7 @@ npm run build      # Next.js 生产构建（含 78 个型号静态页）
 ## 后台与数据结构
 
 - 集合：Users、Products、Categories、Media、Inquiries、Site Pages。
+- 后台默认简体中文界面（Payload i18n `zh`，回退语言 `zh`，同时保留英文选项）；集合、字段、状态选项与导航分组均已使用中文标签。可在「账号 → Payload 设置 → 语言」切换 English。
 - `Inquiries` 新增字段：`interest`、`models`、`quantity`、`language`；保留原有 `product` 合并字段兼容旧数据。
 - 新字段属于 Payload 数据库结构变更：部署到已有数据库时需按项目既有 Payload/PostgreSQL 流程同步 schema（开发环境 `push` 或生成并执行 migration）。
 - 首页产品目录目前使用代码内静态数据（`src/lib/catalog.ts`），便于测试与审阅；下一阶段可按需接入 Payload 动态查询。
