@@ -224,8 +224,12 @@ export function mapSiteSettings(doc: RawDoc, lang: Language): DictionaryOverride
   return result;
 }
 
-export function mapProductSeries(docs: RawDoc[], lang: Language): ProductSeriesItem[] {
-  const defaults = defaultSeriesForLanguage(lang);
+export function mapProductSeries(
+  docs: RawDoc[],
+  lang: Language,
+  allowTemplateFallback = true,
+): ProductSeriesItem[] {
+  const defaults = allowTemplateFallback ? defaultSeriesForLanguage(lang) : [];
   const items: ProductSeriesItem[] = [];
 
   for (const doc of docs) {
