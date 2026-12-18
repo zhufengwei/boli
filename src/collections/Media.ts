@@ -7,7 +7,7 @@ export const Media: CollectionConfig = {
     group: "媒体库",
     defaultColumns: ["filename", "alt", "updatedAt"],
     description:
-      "图片可在媒体库中按文件夹分类管理：进入「按文件夹浏览」或列表中的文件夹操作，可自由新建、重命名、删除文件夹，并把图片移动到对应文件夹下。",
+      "默认「所有媒体库」显示全部图片缩略图；点击「按文件夹」可按文件夹分类查看。点击「创建文件夹」可自由新建、重命名、删除文件夹；上传或编辑图片时请在文件夹（Folder）字段选择所属文件夹，在某个文件夹内新增会自动归入该文件夹。未放入文件夹的图片只在「所有媒体库」中显示。",
   },
   folders: true,
   access: { read: () => true },
