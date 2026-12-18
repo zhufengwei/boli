@@ -12,11 +12,14 @@ const WINDOW_MS = 10 * 60 * 1000;
 const MAX_REQUESTS_PER_WINDOW = 5;
 const requestWindows = new Map<string, { count: number; resetAt: number }>();
 
-function getClientKey(request: Request): string {
-  const trustedIp =
-    request.headers.get("x-real-ip") ??
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return trustedIp || "unknown";
+/**
+ * Trust only x-real-ip, which must be overwritten by the deployment's trusted
+ * reverse proxy. Never fall back to x-forwarded-for: clients can append or
+ * spoof that header when the proxy does not sanitize it.
+ */
+function getClientKey(request: Request): string | undefined {
+  const trustedIp = request.headers.get("x-real-ip")?.trim();
+  return trustedIp && !trustedIp.includes(",") ? trustedIp : undefined;
 }
 
 function isRateLimited(key: string, now = Date.now()): boolean {
@@ -41,7 +44,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "Request too large" }, { status: 413 });
   }
 
-  if (isRateLimited(getClientKey(request))) {
+  const clientKey = getClientKey(request);
+  if (clientKey && isRateLimited(clientKey)) {
     return NextResponse.json(
       { ok: false, error: "Too many inquiries. Please try again later." },
       { status: 429, headers: { "Retry-After": String(WINDOW_MS / 1000) } },
