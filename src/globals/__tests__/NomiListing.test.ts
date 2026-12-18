@@ -36,4 +36,41 @@ describe("NOMI listing consent invalidation", () => {
       },
     });
   });
+  it.each([
+    ["ownerName", "New Owner"],
+    ["ownerEmail", "new-owner@example.com"],
+    ["version", "NOMI-LISTING-v2"],
+  ])("invalidates consent when %s changes", async (field, value) => {
+    const result = await resetConsentWhenListingScopeChanges({
+      data: { consent: { [field]: value } },
+      originalDoc: { enabled: true, consent: priorConsent },
+    } as never);
+
+    expect(result).toMatchObject({
+      consent: { accepted: false, [field]: value },
+    });
+  });
+
+  it.each([
+    ["siteUrl", "https://new.example.com"],
+    ["includeProducts", false],
+    ["includeContact", true],
+  ])("invalidates consent when public listing scope %s changes", async (field, value) => {
+    const result = await resetConsentWhenListingScopeChanges({
+      data: { [field]: value },
+      originalDoc: {
+        enabled: true,
+        siteUrl: "https://www.example.com",
+        includeProducts: true,
+        includeContact: false,
+        consent: priorConsent,
+      },
+    } as never);
+
+    expect(result).toMatchObject({
+      [field]: value,
+      consent: { ...priorConsent, accepted: false },
+    });
+  });
+
 });
