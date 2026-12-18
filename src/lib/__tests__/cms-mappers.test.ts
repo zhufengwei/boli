@@ -178,6 +178,38 @@ describe("CMS content mappers", () => {
     });
   });
 
+  it("normalizes legacy baked-in collection and model counts to dynamic placeholders", () => {
+    const en = mapHomepage({
+      hero: {
+        primaryCta: "Explore 78 models",
+        facts: [
+          { value: "4", label: "product collections" },
+          { value: "78", label: "catalog models" },
+          { value: "Est. 2020", label: "Founded" },
+        ],
+      },
+      catalog: { title: "Four collections. 78 catalog models." },
+    });
+    expect(en.hero?.primaryCta).toBe("Explore {modelCount} models");
+    expect(en.hero?.facts).toEqual([
+      { value: "{seriesCount}", label: "product collections" },
+      { value: "{modelCount}", label: "catalog models" },
+      { value: "Est. 2020", label: "Founded" },
+    ]);
+    expect(en.catalog?.title).toBe("{seriesCount} collections. {modelCount} catalog models.");
+
+    const zh = mapHomepage({
+      hero: {
+        primaryCta: "查看 78 个型号",
+        facts: [{ value: "4", label: "大产品系列" }],
+      },
+      catalog: { title: "四大系列，78 个目录型号。" },
+    });
+    expect(zh.hero?.primaryCta).toBe("查看 {modelCount} 个型号");
+    expect(zh.hero?.facts).toEqual([{ value: "{seriesCount}", label: "大产品系列" }]);
+    expect(zh.catalog?.title).toBe("{seriesCount} 大系列，{modelCount} 个目录型号。");
+  });
+
   it("extracts uploaded image assets with local media paths", () => {
     const assets = extractSiteAssets(
       {

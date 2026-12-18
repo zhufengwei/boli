@@ -50,6 +50,31 @@ function hasKeys(value: object): boolean {
   return Object.keys(value).length > 0;
 }
 
+const LEGACY_COUNT_COPY: Record<string, string> = {
+  "Explore 78 models": "Explore {modelCount} models",
+  "查看 78 个型号": "查看 {modelCount} 个型号",
+  "Four collections. 78 catalog models.": "{seriesCount} collections. {modelCount} catalog models.",
+  "四大系列，78 个目录型号。": "{seriesCount} 大系列，{modelCount} 个目录型号。",
+};
+
+function normalizeCountCopy(value: string | undefined): string | undefined {
+  if (!value) return value;
+  return LEGACY_COUNT_COPY[value] ?? value;
+}
+
+const SERIES_FACT_LABELS = new Set(["product collections", "大产品系列"]);
+const MODEL_FACT_LABELS = new Set(["catalog models", "个目录型号"]);
+
+function normalizeFactValue(
+  value: string | undefined,
+  label: string | undefined,
+): string | undefined {
+  if (!label) return value;
+  if (SERIES_FACT_LABELS.has(label)) return "{seriesCount}";
+  if (MODEL_FACT_LABELS.has(label)) return "{modelCount}";
+  return value;
+}
+
 function toImage(value: unknown): CmsImage | undefined {
   const doc = asObject(value);
   if (!doc) return undefined;
@@ -221,16 +246,17 @@ export function mapHomepage(doc: RawDoc): DictionaryOverride {
     put(frag, "kicker", getString(hero, "kicker"));
     put(frag, "title", getString(hero, "title"));
     put(frag, "body", getString(hero, "body"));
-    put(frag, "primaryCta", getString(hero, "primaryCta"));
+    put(frag, "primaryCta", normalizeCountCopy(getString(hero, "primaryCta")));
     put(frag, "secondaryCta", getString(hero, "secondaryCta"));
     put(frag, "indexTitle", getString(hero, "indexTitle"));
     put(frag, "visualAria", getString(hero, "visualAlt"));
     put(frag, "visualCaption", getString(hero, "visualCaption"));
     const facts = getRows(hero, "facts")
-      .map((row) => ({
-        value: getString(row, "value"),
-        label: getString(row, "label"),
-      }))
+      .map((row) => {
+        const label = getString(row, "label");
+        const value = normalizeFactValue(getString(row, "value"), label);
+        return { value, label };
+      })
       .filter((row): row is { value: string; label: string } => Boolean(row.value && row.label));
     if (facts.length) frag.facts = facts;
     if (hasKeys(frag)) add({ hero: frag });
@@ -253,7 +279,7 @@ export function mapHomepage(doc: RawDoc): DictionaryOverride {
   const catalogFrag: NonNullable<DictionaryOverride["catalog"]> = {};
   if (catalog) {
     put(catalogFrag, "kicker", getString(catalog, "kicker"));
-    put(catalogFrag, "title", getString(catalog, "title"));
+    put(catalogFrag, "title", normalizeCountCopy(getString(catalog, "title")));
     put(catalogFrag, "body", getString(catalog, "body"));
     put(catalogFrag, "note", getString(catalog, "note"));
   }

@@ -5,9 +5,11 @@ import { useLanguage } from "@/components/LanguageProvider";
 import { CmsImage } from "@/components/CmsImage";
 import { CollectionMark } from "@/components/visuals/CollectionMark";
 import {
+  catalogStatsForSeries,
   collectionAnchorId,
   collectionCount,
   findCatalogCollectionByCode,
+  interpolateCatalogStats,
   modelHref,
   modelRangeLabel,
   modelsForCollection,
@@ -15,6 +17,7 @@ import {
 
 export function ProductCollections({ asPage = false }: { asPage?: boolean }) {
   const { t, series } = useLanguage();
+  const stats = catalogStatsForSeries(series);
   const Heading = asPage ? "h1" : "h2";
 
   return (
@@ -24,7 +27,7 @@ export function ProductCollections({ asPage = false }: { asPage?: boolean }) {
           <div>
             <p className="kicker">{t.catalog.kicker}</p>
             <Heading id="catalog-title" className="display section-title">
-              {t.catalog.title}
+              {interpolateCatalogStats(t.catalog.title, stats)}
             </Heading>
           </div>
           <p className="section-lead">{t.catalog.body}</p>

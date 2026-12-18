@@ -92,6 +92,10 @@ describe("CMS-driven homepage and site chrome", () => {
 
     expect(screen.getByRole("heading", { level: 1, name: "CMS Hero Title" })).toBeInTheDocument();
     expect(screen.getByText("CMS hero caption")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "2 collections. 30 catalog models." })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Explore 30 models" })).toHaveAttribute("href", "#products");
+    expect(screen.getByText("product collections").nextElementSibling).toHaveTextContent("2");
+    expect(screen.getByText("catalog models").nextElementSibling).toHaveTextContent("30");
 
     const heroImage = container.querySelector("img.hero-photo");
     expect(heroImage).toHaveAttribute("src", "/api/media/file/hero.webp");
@@ -233,5 +237,8 @@ describe("CMS-driven homepage and site chrome", () => {
     expect(screen.getByRole("heading", { level: 3, name: "CMS 单层玻璃杯" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { level: 3, name: "新增系列" })).toBeInTheDocument();
     expect(screen.getByText("新增系列描述")).toBeInTheDocument();
+    expect(screen.getByText("2 大系列，30 个目录型号。")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "查看 30 个型号" })).toBeInTheDocument();
+    expect(screen.getByText("大产品系列").nextElementSibling).toHaveTextContent("2");
   });
 });

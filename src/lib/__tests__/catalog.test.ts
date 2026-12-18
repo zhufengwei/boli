@@ -3,10 +3,12 @@ import {
   CATALOG_COLLECTIONS,
   TOTAL_MODELS,
   allModelSlugs,
+  catalogStatsForSeries,
   collectionCount,
   findModelByCode,
   findModelBySlug,
   formatModelCode,
+  interpolateCatalogStats,
   modelHref,
   modelRangeLabel,
   modelsForCollection,
@@ -66,6 +68,23 @@ describe("catalog data", () => {
     expect(findModelByCode("XX-001")).toBeNull();
     expect(findModelByCode("SC-1")).toBeNull();
     expect(findModelBySlug("classic-tumbler")).toBeNull();
+  });
+
+  it("computes catalog statistics from the currently visible series", () => {
+    const defaults = CATALOG_COLLECTIONS.map((collection) => ({ code: collection.prefix }));
+    expect(catalogStatsForSeries(defaults)).toEqual({ seriesCount: 4, modelCount: 78 });
+    expect(catalogStatsForSeries([...defaults, { code: "NEW-1" }])).toEqual({
+      seriesCount: 5,
+      modelCount: 78,
+    });
+    expect(catalogStatsForSeries([{ code: "SC" }])).toEqual({ seriesCount: 1, modelCount: 30 });
+    expect(catalogStatsForSeries([])).toEqual({ seriesCount: 0, modelCount: 0 });
+    expect(
+      interpolateCatalogStats("{seriesCount} collections. {modelCount} catalog models.", {
+        seriesCount: 5,
+        modelCount: 78,
+      }),
+    ).toBe("5 collections. 78 catalog models.");
   });
 
   it("lists 78 unique model slugs and model detail links", () => {

@@ -3,15 +3,18 @@
 import { useLanguage } from "@/components/LanguageProvider";
 import { HeroCarousel } from "@/components/home/HeroCarousel";
 import {
+  catalogStatsForSeries,
   collectionAnchorId,
   collectionCount,
   findCatalogCollectionByCode,
+  interpolateCatalogStats,
   modelRangeLabel,
 } from "@/lib/catalog";
 import type { HeroSlide } from "@/lib/site-content";
 
 export function Hero() {
   const { t, assets, series } = useLanguage();
+  const stats = catalogStatsForSeries(series);
   const slides: HeroSlide[] = assets.heroSlides?.length
     ? assets.heroSlides
     : assets.hero
@@ -29,7 +32,7 @@ export function Hero() {
           <p className="hero-body">{t.hero.body}</p>
           <div className="hero-actions">
             <a className="button button-light" href="#products">
-              {t.hero.primaryCta}
+              {interpolateCatalogStats(t.hero.primaryCta, stats)}
             </a>
             <a className="button button-ghost" href="#contact">
               {t.hero.secondaryCta}
@@ -83,7 +86,7 @@ export function Hero() {
           {t.hero.facts.map((fact) => (
             <div key={fact.label}>
               <dt>{fact.label}</dt>
-              <dd className="display">{fact.value}</dd>
+              <dd className="display">{interpolateCatalogStats(fact.value, stats)}</dd>
             </div>
           ))}
         </dl>

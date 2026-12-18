@@ -33,7 +33,7 @@ export const en = {
     kicker: "Glass manufacturer · Zhucheng, Shandong",
     title: "High-borosilicate glass, shaped with precision.",
     body: "Xintyiyuan Glass manufactures high-borosilicate household glassware and laboratory glassware. Our work covers research and development, production and sales, with OEM/ODM, custom sampling and small-batch trial production for overseas buyers.",
-    primaryCta: "Explore 78 models",
+    primaryCta: "Explore {modelCount} models",
     secondaryCta: "Send an inquiry",
     visualAria:
       "Illustrative glassware rendering showing a single-wall tumbler, a double-wall cup, a storage jar, a kettle and a laboratory flask.",
@@ -44,8 +44,8 @@ export const en = {
     carouselGoTo: "Go to image",
     indexTitle: "Catalog index",
     facts: [
-      { value: "4", label: "product collections" },
-      { value: "78", label: "catalog models" },
+      { value: "{seriesCount}", label: "product collections" },
+      { value: "{modelCount}", label: "catalog models" },
       { value: "OEM / ODM", label: "custom sampling & trial production" },
       { value: "Qingdao Port", label: "export gateway near Zhucheng" },
     ],
@@ -69,7 +69,7 @@ export const en = {
   },
   catalog: {
     kicker: "Product collections",
-    title: "Four collections. 78 catalog models.",
+    title: "{seriesCount} collections. {modelCount} catalog models.",
     body: "Every catalog model is listed below by collection. Specifications, capacities, finishes and customization options are confirmed per model when you inquire.",
     indexLabel: "Jump to collection",
     rangeLabel: "Model range",
@@ -265,7 +265,7 @@ export const en = {
   pages: {
     products: {
       kicker: "Product directory",
-      title: "Four collections. 78 catalog models.",
+      title: "{seriesCount} collections. {modelCount} catalog models.",
       lead: "Every catalog model is listed by collection. Open a model to prepare an inquiry, or contact us with the codes you need.",
       backHome: "Back to home",
       notice: "Model codes are listed for inquiry reference. Specifications, images and compliance documents are confirmed per model.",
@@ -334,7 +334,7 @@ export const zh: Dictionary = {
     kicker: "玻璃器具制造商 · 山东诸城",
     title: "高硼硅玻璃，精工成形。",
     body: "鑫亿源玻璃生产高硼硅家用玻璃器具与实验室专用玻璃器具，业务覆盖研发、生产与销售，并为海外客户提供 OEM/ODM、来样加工与小批量试产服务。",
-    primaryCta: "查看 78 个型号",
+    primaryCta: "查看 {modelCount} 个型号",
     secondaryCta: "发起询盘",
     visualAria: "玻璃器具示意渲染图，包含单层杯、双层杯、储物罐、水壶与实验室烧瓶。",
     visualCaption: "示意渲染图 — 非工厂或产品实拍。",
@@ -344,8 +344,8 @@ export const zh: Dictionary = {
     carouselGoTo: "切换到图片",
     indexTitle: "产品目录索引",
     facts: [
-      { value: "4", label: "大产品系列" },
-      { value: "78", label: "个目录型号" },
+      { value: "{seriesCount}", label: "大产品系列" },
+      { value: "{modelCount}", label: "个目录型号" },
       { value: "OEM / ODM", label: "来样加工与小批量试产" },
       { value: "青岛港", label: "毗邻诸城的出口门户" },
     ],
@@ -369,7 +369,7 @@ export const zh: Dictionary = {
   },
   catalog: {
     kicker: "产品系列",
-    title: "四大系列，78 个目录型号。",
+    title: "{seriesCount} 大系列，{modelCount} 个目录型号。",
     body: "以下按系列完整列出全部目录型号。具体规格、容量、表面处理及定制选项，请在询盘时按型号确认。",
     indexLabel: "跳转到系列",
     rangeLabel: "型号范围",
@@ -562,7 +562,7 @@ export const zh: Dictionary = {
   pages: {
     products: {
       kicker: "产品目录",
-      title: "四大系列，78 个目录型号。",
+      title: "{seriesCount} 大系列，{modelCount} 个目录型号。",
       lead: "以下按系列列出全部目录型号。打开任一型号可准备询盘，也可直接告知您需要的型号代码。",
       backHome: "返回首页",
       notice: "型号代码供询盘参考。具体规格、图片及合规文件按型号确认。",

@@ -45,6 +45,26 @@ export function collectionCount(collection: ProductCollection): number {
   return collection.end - collection.start + 1;
 }
 
+export interface CatalogStats {
+  seriesCount: number;
+  modelCount: number;
+}
+
+export function catalogStatsForSeries(series: readonly { code: string }[]): CatalogStats {
+  let modelCount = 0;
+  for (const item of series) {
+    const collection = findCatalogCollectionByCode(item.code);
+    if (collection) modelCount += collectionCount(collection);
+  }
+  return { seriesCount: series.length, modelCount };
+}
+
+export function interpolateCatalogStats(template: string, stats: CatalogStats): string {
+  return template
+    .replace(/\{seriesCount\}/g, String(stats.seriesCount))
+    .replace(/\{modelCount\}/g, String(stats.modelCount));
+}
+
 export function modelRangeLabel(collection: ProductCollection): string {
   return `${formatModelCode(collection.prefix, collection.start)} – ${formatModelCode(collection.prefix, collection.end)}`;
 }

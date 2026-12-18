@@ -18,7 +18,7 @@ export const Homepage: GlobalConfig = {
         localizedText("kicker", "顶部小标题"),
         localizedText("title", "主标题"),
         localizedTextarea("body", "主介绍"),
-        localizedText("primaryCta", "主按钮文字"),
+        localizedText("primaryCta", "主按钮文字", "可使用 {modelCount} 自动显示当前型号总数。"),
         localizedText("secondaryCta", "次按钮文字"),
         localizedText("indexTitle", "目录索引标题"),
         localizedText("visualAlt", "主图替代文字（无障碍）", "同时用于默认矢量示意图与上传图片的替代文字。"),
@@ -63,6 +63,10 @@ export const Homepage: GlobalConfig = {
           label: "首屏数据条目",
           localized: true,
           labels: { singular: "数据条目", plural: "数据条目" },
+          admin: {
+            description:
+              "可使用占位符 {seriesCount}（当前显示的首页产品系列数）与 {modelCount}（当前目录型号总数），前台会自动替换为最新统计数。",
+          },
           fields: [
             { name: "value", type: "text", label: "数值 / 关键词", required: true },
             { name: "label", type: "text", label: "说明", required: true },
@@ -94,7 +98,11 @@ export const Homepage: GlobalConfig = {
       },
       fields: [
         localizedText("kicker", "顶部小标题"),
-        localizedText("title", "标题"),
+        localizedText(
+          "title",
+          "标题",
+          "可使用 {seriesCount}（当前系列数）与 {modelCount}（当前型号总数）自动显示最新统计数。",
+        ),
         localizedTextarea("body", "说明"),
         localizedTextarea("note", "底部备注"),
       ],
