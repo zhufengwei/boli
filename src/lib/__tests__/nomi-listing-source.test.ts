@@ -35,7 +35,7 @@ const authorizedListingDoc = {
 const settingsEnRaw = {
   brand: {
     siteDescription: "English site description",
-    logo: { url: "/api/media/file/logo.png", alt: "Logo" },
+    logo: { url: "/api/media/file/logo.png", alt: "Logo", public: true },
   },
   company: {
     companyNameZh: "诸城市鑫亿源玻璃科技有限公司",
@@ -71,7 +71,7 @@ const seriesEnRaw = [
     code: "sc",
     name: "Single-Wall Glass Cups",
     description: "English cups description",
-    image: { url: "/api/media/file/sc.png" },
+    image: { url: "/api/media/file/sc.png", public: true },
     visible: true,
   },
   {
@@ -105,7 +105,7 @@ const productDocs = [
     slug: "cup-a",
     summary: "Cup A summary",
     series: 10,
-    heroImage: { url: "/api/media/file/cup-a.png" },
+    heroImage: { url: "/api/media/file/cup-a.png", public: true },
     published: true,
   },
   {
