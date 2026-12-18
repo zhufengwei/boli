@@ -12,7 +12,9 @@
   2. 勾选「归属方已确认上述收录授权」；
   3. 填写归属方名称、归属方邮箱、授权时间与授权文案版本。
 - 任意条件缺失或不满足时，`/nomi-site.json` 与 `/.well-known/nomi-site.json` 均返回 HTTP 404 与 `{"error":"not_listed"}`，不输出任何企业或产品数据。
+- 当前授权记录仅保存后台录入的归属方名称、邮箱、时间与文案版本；系统不验证填写人是否为法定代表人，也不验证是否持有书面授权。因此该记录是站点管理员登记的授权声明，不应对外表述为已完成身份核验或法律授权文件核验。正式接入生产前，应建立归属方身份/授权材料留存与审核流程，并保留撤回记录。
 - 关闭「允许诺米收录本站点」会立即停止输出（响应头 `Cache-Control: no-store`），用于撤回授权的场景。
+- 公开 feed 的企业站点规范域名只取后台明确填写的 `siteUrl` 或部署环境变量 `NEXT_PUBLIC_SERVER_URL`；不使用请求的 `Host` / `X-Forwarded-Host`，避免伪造请求头污染企业官网链接。两者均缺失时返回 503，先配置规范域名再开放收录。
 
 ## 后台配置
 
@@ -21,7 +23,7 @@
 | 字段 | 说明 | 默认值 |
 | --- | --- | --- |
 | `enabled` | 允许诺米收录本站点 | 否 |
-| `siteUrl` | 站点公开网址，用于生成绝对链接；留空依次使用 `NEXT_PUBLIC_SERVER_URL`、当前请求域名 | 空 |
+| `siteUrl` | 站点公开网址，用于生成绝对链接；留空仅使用 `NEXT_PUBLIC_SERVER_URL`；两者均未配置时返回 503 | 空 |
 | `includeProducts` | 是否收录已启用显示的产品分类与已发布产品 | 是 |
 | `includeContact` | 是否收录「网站信息」已填写的公开销售邮箱、电话、WhatsApp | 否 |
 | `consent.accepted` | 归属方已确认收录授权 | 否 |
@@ -99,8 +101,8 @@
     {
       "id": "100",
       "slug": "cup-a",
-      "name": { "en": "Cup A", "zh": "Cup A" },
-      "summary": { "en": "Product summary", "zh": "Product summary" },
+      "name": { "en": "Cup A" },
+      "summary": { "en": "Product summary" },
       "categoryCode": "SC",
       "url": "https://www.example.com/products/cup-a",
       "imageUrl": "https://www.example.com/api/media/file/cup-a.png"
@@ -115,8 +117,8 @@
 
 说明：
 
-- 本地化文本使用 `{ "en": string, "zh": string }` 结构；某一语言缺失时回退到另一语言，保证字段完整。
-- 可选字段（如 `description`、`summary`、`imageUrl`、`contact`、`logoUrl`）在无内容时省略。
+- 本地化文本使用 `{ "en": string, "zh": string }` 结构；只输出 CMS 中明确录入的语言字段。某一语言缺失时省略该语言键，不将另一语言内容复制为翻译。
+- 可选字段（如 `description`、`summary`、`imageUrl`、`contact`、`logoUrl`）在无内容时省略。\n- `logoUrl`、分类 `imageUrl` 与产品 `imageUrl` 仅在对应媒体文件明确勾选「允许公开访问」时输出；未勾选或无法确认公开状态时一律省略 URL，避免 NOMI 收录到访客无法访问的私有媒体。
 - `site.contact` 仅在后台开启「收录公开销售联系方式」且站点已填写对应信息时出现。
 - `consent` 仅保留版本与授权时间，用于平台记录授权依据；归属方邮箱与名称不对外输出。
 - `includeProducts` 关闭时 `categories` 与 `products` 均为空数组。

@@ -4,9 +4,7 @@ import {
   extractSiteAssets,
   mapCmsProduct,
   mapProductSeries,
-  mapSiteSettings,
 } from "./cms-mappers";
-import { dictionaries } from "./i18n";
 import {
   buildNomiSiteListing,
   mapNomiListingSettings,
@@ -14,10 +12,11 @@ import {
   type NomiListingFeed,
   type NomiListingProfile,
 } from "./nomi-listing";
-import { mergeDictionary, type CmsProduct, type ProductSeriesItem } from "./site-content";
+import type { CmsProduct, ProductSeriesItem } from "./site-content";
 import { resolveSiteUrl } from "./site-url";
 
 type RawDoc = Record<string, unknown>;
+type LocalizedCmsProduct = CmsProduct & { nameZh?: string; summaryZh?: string };
 
 export type NomiListingLoadResult =
   | { status: "ok"; feed: NomiListingFeed }
@@ -25,66 +24,86 @@ export type NomiListingLoadResult =
   | { status: "error" };
 
 export interface LoadNomiListingOptions {
-  requestOrigin?: string;
   envUrl?: string;
   generatedAt?: string;
 }
 
+function nestedString(doc: RawDoc, groupName: string, fieldName: string): string | undefined {
+  const group = doc[groupName];
+  if (typeof group !== "object" || group === null || Array.isArray(group)) return undefined;
+  const value = (group as Record<string, unknown>)[fieldName];
+  if (typeof value !== "string") return undefined;
+  const trimmed = value.trim();
+  return trimmed || undefined;
+}
+
+/**
+ * NOMI receives only facts explicitly entered in the CMS.
+ * Site dictionaries are presentation fallbacks and must never become company facts.
+ */
 function buildProfile(settingsEnRaw: RawDoc, settingsZhRaw: RawDoc): NomiListingProfile {
-  const dictionaryEn = mergeDictionary(
-    dictionaries.en,
-    mapSiteSettings(settingsEnRaw, "en"),
-  );
-  const dictionaryZh = mergeDictionary(
-    dictionaries.zh,
-    mapSiteSettings(settingsZhRaw, "zh"),
-  );
-
-  const factsEn = dictionaryEn.profile.facts;
-  const factsZh = dictionaryZh.profile.facts;
-
-  return {
-    nameZh: factsEn[0]?.value,
-    nameEn: factsEn[1]?.value,
+  const profile: NomiListingProfile = {
+    nameZh: nestedString(settingsZhRaw, "company", "companyNameZh"),
+    nameEn: nestedString(settingsEnRaw, "company", "companyNameEn"),
     summary: {
-      en: dictionaryEn.meta.description,
-      zh: dictionaryZh.meta.description,
+      en: nestedString(settingsEnRaw, "brand", "siteDescription"),
+      zh: nestedString(settingsZhRaw, "brand", "siteDescription"),
     },
     address: {
-      en: dictionaryEn.contact.address,
-      zh: dictionaryZh.contact.address,
+      en: nestedString(settingsEnRaw, "company", "companyAddress"),
+      zh: nestedString(settingsZhRaw, "company", "companyAddress"),
     },
     coreProducts: {
-      en: factsEn[3]?.value,
-      zh: factsZh[3]?.value,
+      en: nestedString(settingsEnRaw, "company", "coreProducts"),
+      zh: nestedString(settingsZhRaw, "company", "coreProducts"),
     },
     businessScope: {
-      en: factsEn[4]?.value,
-      zh: factsZh[4]?.value,
+      en: nestedString(settingsEnRaw, "company", "businessScope"),
+      zh: nestedString(settingsZhRaw, "company", "businessScope"),
     },
     cooperation: {
-      en: factsEn[5]?.value,
-      zh: factsZh[5]?.value,
+      en: nestedString(settingsEnRaw, "company", "cooperation"),
+      zh: nestedString(settingsZhRaw, "company", "cooperation"),
     },
     port: {
-      en: dictionaryEn.contact.portValue,
-      zh: dictionaryZh.contact.portValue,
+      en: nestedString(settingsEnRaw, "company", "portName"),
+      zh: nestedString(settingsZhRaw, "company", "portName"),
     },
     logo: extractSiteAssets(settingsEnRaw, {}).logo,
     contact: {
-      email: dictionaryEn.contact.email,
-      phone: dictionaryEn.contact.phone,
-      whatsapp: dictionaryEn.contact.whatsapp,
+      email: nestedString(settingsEnRaw, "company", "salesEmail"),
+      phone: nestedString(settingsEnRaw, "company", "phone"),
+      whatsapp: nestedString(settingsEnRaw, "company", "whatsapp"),
     },
   };
+  return profile;
+}
+
+function mergeLocalizedProducts(
+  englishDocs: RawDoc[],
+  chineseDocs: RawDoc[],
+): LocalizedCmsProduct[] {
+  const chineseById = new Map<string, CmsProduct>();
+  for (const doc of chineseDocs) {
+    const product = mapCmsProduct(doc);
+    if (product) chineseById.set(product.id, product);
+  }
+
+  return englishDocs.flatMap((doc) => {
+    const english = mapCmsProduct(doc);
+    if (!english) return [];
+    const chinese = chineseById.get(english.id);
+    return [{
+      ...english,
+      ...(chinese?.name ? { nameZh: chinese.name } : {}),
+      ...(chinese?.summary ? { summaryZh: chinese.summary } : {}),
+    }];
+  });
 }
 
 /**
  * Loads the public NOMI site listing feed from Payload.
- *
- * The public endpoint must return no data unless listing is enabled and the
- * owner consent record is complete. Only public site settings, visible
- * product series and published products are read after authorization passes.
+ * No company facts or catalog records are read until listing authorization passes.
  */
 export async function loadNomiSiteListing(
   options: LoadNomiListingOptions = {},
@@ -112,7 +131,6 @@ export async function loadNomiSiteListing(
   const siteUrl = resolveSiteUrl({
     configured: settings.siteUrl,
     envUrl: options.envUrl ?? process.env.NEXT_PUBLIC_SERVER_URL,
-    requestOrigin: options.requestOrigin,
   });
   if (!siteUrl) {
     console.warn("NOMI listing is enabled but no public site URL could be resolved.");
@@ -123,7 +141,14 @@ export async function loadNomiSiteListing(
     const includeCatalog = settings.includeProducts;
     const emptyResult = Promise.resolve({ docs: [] as RawDoc[] });
 
-    const [settingsEnRaw, settingsZhRaw, seriesEn, seriesZh, productsResult] = await Promise.all([
+    const [
+      settingsEnRaw,
+      settingsZhRaw,
+      seriesEnResult,
+      seriesZhResult,
+      productsEnResult,
+      productsZhResult,
+    ] = await Promise.all([
       payload.findGlobal({
         slug: "site-settings",
         locale: "en",
@@ -169,6 +194,17 @@ export async function loadNomiSiteListing(
             where: { published: { equals: true } },
           })
         : emptyResult,
+      includeCatalog
+        ? payload.find({
+            collection: "products",
+            locale: "zh",
+            fallbackLocale: false,
+            depth: 1,
+            pagination: false,
+            sort: "name",
+            where: { published: { equals: true } },
+          })
+        : emptyResult,
     ]);
 
     const settingsEn = settingsEnRaw as unknown as RawDoc;
@@ -176,13 +212,14 @@ export async function loadNomiSiteListing(
     const profile = buildProfile(settingsEn, settingsZh);
 
     const series: { en: ProductSeriesItem[]; zh: ProductSeriesItem[] } = {
-      en: mapProductSeries(seriesEn.docs as unknown as RawDoc[], "en"),
-      zh: mapProductSeries(seriesZh.docs as unknown as RawDoc[], "zh"),
+      en: mapProductSeries(seriesEnResult.docs as unknown as RawDoc[], "en", false),
+      zh: mapProductSeries(seriesZhResult.docs as unknown as RawDoc[], "zh", false),
     };
 
-    const products = (productsResult.docs as unknown as RawDoc[])
-      .map(mapCmsProduct)
-      .filter((product): product is CmsProduct => Boolean(product));
+    const products = mergeLocalizedProducts(
+      productsEnResult.docs as unknown as RawDoc[],
+      productsZhResult.docs as unknown as RawDoc[],
+    );
 
     const feed = buildNomiSiteListing({
       settings,

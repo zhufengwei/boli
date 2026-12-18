@@ -35,7 +35,7 @@ const authorizedListingDoc = {
 const settingsEnRaw = {
   brand: {
     siteDescription: "English site description",
-    logo: { url: "/api/media/file/logo.png", alt: "Logo" },
+    logo: { url: "/api/media/file/logo.png", alt: "Logo", public: true },
   },
   company: {
     companyNameZh: "诸城市鑫亿源玻璃科技有限公司",
@@ -71,7 +71,7 @@ const seriesEnRaw = [
     code: "sc",
     name: "Single-Wall Glass Cups",
     description: "English cups description",
-    image: { url: "/api/media/file/sc.png" },
+    image: { url: "/api/media/file/sc.png", public: true },
     visible: true,
   },
   {
@@ -105,7 +105,7 @@ const productDocs = [
     slug: "cup-a",
     summary: "Cup A summary",
     series: 10,
-    heroImage: { url: "/api/media/file/cup-a.png" },
+    heroImage: { url: "/api/media/file/cup-a.png", public: true },
     published: true,
   },
   {
@@ -114,6 +114,17 @@ const productDocs = [
     slug: "hidden-cup",
     series: 11,
     published: true,
+  },
+];
+const productDocsZh = [
+  {
+    ...productDocs[0],
+    name: "玻璃杯 A",
+    summary: "玻璃杯 A 中文介绍",
+  },
+  {
+    ...productDocs[1],
+    name: "隐藏分类产品",
   },
 ];
 
@@ -130,7 +141,7 @@ function installPayloadMock() {
       return { docs: args.locale === "zh" ? seriesZhRaw : seriesEnRaw };
     }
     if (args.collection === "products") {
-      return { docs: productDocs };
+      return { docs: args.locale === "zh" ? productDocsZh : productDocs };
     }
     return { docs: [] };
   });
@@ -229,7 +240,8 @@ describe("loadNomiSiteListing", () => {
     expect(feed.products[0]).toMatchObject({
       id: "100",
       slug: "cup-a",
-      name: { en: "Cup A", zh: "Cup A" },
+      name: { en: "Cup A", zh: "玻璃杯 A" },
+      summary: { en: "Cup A summary", zh: "玻璃杯 A 中文介绍" },
       categoryCode: "SC",
       url: "https://www.example.com/products/cup-a",
       imageUrl: "https://www.example.com/api/media/file/cup-a.png",
@@ -290,7 +302,7 @@ describe("loadNomiSiteListing", () => {
     await expect(loadNomiSiteListing()).resolves.toEqual({ status: "error" });
   });
 
-  it("falls back to NEXT_PUBLIC_SERVER_URL and request origin for site links", async () => {
+  it("uses the configured URL or NEXT_PUBLIC_SERVER_URL and never trusts request origin", async () => {
     installPayloadMock();
     mocks.findGlobal.mockImplementation(async (args: { slug: string; locale?: string }) => {
       if (args.slug === "nomi-listing") return { ...authorizedListingDoc, siteUrl: "" };
@@ -302,16 +314,71 @@ describe("loadNomiSiteListing", () => {
 
     const fromEnv = await loadNomiSiteListing({
       envUrl: "https://env.example.com/",
-      requestOrigin: "https://request.example.com",
     });
     expect(fromEnv.status).toBe("ok");
     if (fromEnv.status === "ok") expect(fromEnv.feed.site.url).toBe("https://env.example.com");
 
     const fromRequest = await loadNomiSiteListing({
       envUrl: "",
-      requestOrigin: "https://request.example.com/",
     });
-    expect(fromRequest.status).toBe("ok");
-    if (fromRequest.status === "ok") expect(fromRequest.feed.site.url).toBe("https://request.example.com");
+    expect(fromRequest.status).toBe("error");
   });
+});
+
+
+describe("NOMI listing source data boundaries", () => {
+  beforeEach(() => {
+    mocks.getPayload.mockReset();
+    mocks.findGlobal.mockReset();
+    mocks.find.mockReset();
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("does not publish template dictionary facts when the company has not entered them", async () => {
+    mocks.findGlobal.mockImplementation(async (args: { slug: string }) => {
+      if (args.slug === "nomi-listing") return authorizedListingDoc;
+      return { brand: {}, company: {} };
+    });
+    mocks.find.mockResolvedValue({ docs: [] });
+    mocks.getPayload.mockResolvedValue({
+      findGlobal: mocks.findGlobal,
+      find: mocks.find,
+    });
+
+    const result = await loadNomiSiteListing({ generatedAt: "2026-12-19T00:00:00.000Z" });
+    expect(result.status).toBe("ok");
+    if (result.status !== "ok") return;
+    expect(result.feed.site.nameZh).toBeUndefined();
+    expect(result.feed.site.nameEn).toBeUndefined();
+    expect(result.feed.site.summary).toBeUndefined();
+    expect(result.feed.site.address).toBeUndefined();
+    expect(result.feed.site.coreProducts).toBeUndefined();
+    expect(result.feed.categories).toEqual([]);
+    expect(result.feed.products).toEqual([]);
+  });
+  it("does not copy English company facts into missing Chinese fields", async () => {
+    installPayloadMock();
+    mocks.findGlobal.mockImplementation(async (args: { slug: string; locale?: string }) => {
+      if (args.slug === "nomi-listing") return authorizedListingDoc;
+      if (args.slug === "site-settings") {
+        return args.locale === "zh" ? { brand: {}, company: {} } : settingsEnRaw;
+      }
+      return {};
+    });
+
+    const result = await loadNomiSiteListing();
+    expect(result.status).toBe("ok");
+    if (result.status !== "ok") return;
+    expect(result.feed.site.nameZh).toBeUndefined();
+    expect(result.feed.site.nameEn).toBe("ZHUCHENG XINTYIYUAN GLASS PRODUCTS CO., LTD");
+    expect(result.feed.site.summary).toEqual({ en: "English site description" });
+    expect(result.feed.site.address).toEqual({
+      en: "Zhucheng City, Weifang, Shandong, China",
+    });
+  });
+
 });

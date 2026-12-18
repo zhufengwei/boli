@@ -37,7 +37,7 @@ const seriesEn: ProductSeriesItem[] = [
     code: "SC",
     name: "Single-Wall Glass Cups",
     description: "English cups description",
-    image: { url: "/api/media/file/sc.png" },
+    image: { url: "/api/media/file/sc.png", public: true },
   },
   {
     id: "dc",
@@ -68,11 +68,13 @@ const products: CmsProduct[] = [
   {
     id: "100",
     name: "Cup A",
+    nameZh: "玻璃杯 A",
     slug: "cup-a",
     featured: false,
     summary: "Cup A summary",
+    summaryZh: "玻璃杯 A 中文简介",
     seriesId: "10",
-    heroImage: { url: "/api/media/file/cup-a.png" },
+    heroImage: { url: "/api/media/file/cup-a.png", public: true },
     gallery: [],
     styles: [],
   },
@@ -120,7 +122,7 @@ function buildInput(overrides: Partial<NomiListingBuildInput> = {}): NomiListing
       businessScope: { en: "R&D, production, sales", zh: "研发、生产、销售" },
       cooperation: { en: "OEM/ODM", zh: "OEM/ODM" },
       port: { en: "Qingdao Port", zh: "青岛港" },
-      logo: { url: "/api/media/file/logo.png" },
+      logo: { url: "/api/media/file/logo.png", public: true },
       contact: {
         email: "sales@example.com",
         phone: "+86 000 0000",
@@ -274,7 +276,7 @@ describe("NOMI site listing builder", () => {
         id: "20",
         code: "DC",
         name: { en: "Double-Wall Glass Cups", zh: "双层玻璃杯" },
-        description: { en: "English double-wall description", zh: "English double-wall description" },
+        description: { en: "English double-wall description" },
         url: "https://www.example.com/products#collection-dc",
       },
     ]);
@@ -283,8 +285,8 @@ describe("NOMI site listing builder", () => {
       {
         id: "100",
         slug: "cup-a",
-        name: { en: "Cup A", zh: "Cup A" },
-        summary: { en: "Cup A summary", zh: "Cup A summary" },
+        name: { en: "Cup A", zh: "玻璃杯 A" },
+        summary: { en: "Cup A summary", zh: "玻璃杯 A 中文简介" },
         categoryCode: "SC",
         url: "https://www.example.com/products/cup-a",
         imageUrl: "https://www.example.com/api/media/file/cup-a.png",
@@ -292,7 +294,7 @@ describe("NOMI site listing builder", () => {
       {
         id: "101",
         slug: "cup-b",
-        name: { en: "Cup B", zh: "Cup B" },
+        name: { en: "Cup B" },
         categoryCode: "DC",
         url: "https://www.example.com/products/cup-b",
       },
@@ -328,7 +330,7 @@ describe("NOMI site listing builder", () => {
     expect(feed?.site.nameEn).toBe("ZHUCHENG XINTYIYUAN GLASS PRODUCTS CO., LTD");
   });
 
-  it("falls back to one language when a translation is missing", () => {
+  it("omits missing translations instead of copying another language", () => {
     const feed = buildNomiSiteListing(
       buildInput({
         series: {
@@ -343,10 +345,36 @@ describe("NOMI site listing builder", () => {
       en: "Single-Wall Glass Cups",
       zh: "单层玻璃杯",
     });
-    expect(feed?.categories[1].name).toEqual({
-      en: "Double-Wall Glass Cups",
-      zh: "Double-Wall Glass Cups",
+    expect(feed?.categories[1].name).toEqual({ en: "Double-Wall Glass Cups" });
+  });
+
+  it("omits media URLs unless the asset is explicitly public", () => {
+    const input = buildInput({
+      profile: { ...buildInput().profile, logo: { url: "/api/media/file/private-logo.png" } },
+      series: {
+        en: seriesEn.map((item) => ({ ...item, image: { url: "/api/media/file/private-category.png" } })),
+        zh: seriesZh,
+      },
+      products: products.map((item) => ({
+        ...item,
+        heroImage: { url: "/api/media/file/private-product.png" },
+      })),
     });
+    const feed = buildNomiSiteListing(input);
+    expect(feed?.site.logoUrl).toBeUndefined();
+    expect(feed?.categories[0].imageUrl).toBeUndefined();
+    expect(feed?.products[0].imageUrl).toBeUndefined();
+  });
+
+  it("does not publish a category code as its localized name", () => {
+    const feed = buildNomiSiteListing(buildInput({
+      series: {
+        en: [{ id: "sc", docId: "10", code: "SC", name: "" }],
+        zh: [],
+      },
+      products: [],
+    }));
+    expect(feed?.categories).toEqual([]);
   });
 
   it("returns null when the site URL cannot be resolved", () => {

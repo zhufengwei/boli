@@ -23,8 +23,8 @@ export interface NomiListingSettings {
 }
 
 export interface BilingualText {
-  en: string;
-  zh: string;
+  en?: string;
+  zh?: string;
 }
 
 export interface NomiListingProfile {
@@ -153,7 +153,7 @@ function bilingual(en?: string, zh?: string): BilingualText | undefined {
   const cleanEn = en?.trim() || undefined;
   const cleanZh = zh?.trim() || undefined;
   if (!cleanEn && !cleanZh) return undefined;
-  return { en: cleanEn ?? cleanZh!, zh: cleanZh ?? cleanEn! };
+  return { ...(cleanEn ? { en: cleanEn } : {}), ...(cleanZh ? { zh: cleanZh } : {}) };
 }
 
 function cleanContact(
@@ -205,7 +205,9 @@ export function buildNomiSiteListing(input: NomiListingBuildInput): NomiListingF
   const port = bilingual(profile.port?.en, profile.port?.zh);
   if (port) site.port = port;
 
-  const logoUrl = absoluteSiteUrl(siteUrl, profile.logo?.url);
+  const logoUrl = profile.logo?.public === true
+    ? absoluteSiteUrl(siteUrl, profile.logo.url)
+    : undefined;
   if (logoUrl) site.logoUrl = logoUrl;
 
   if (settings.includeContact) {
@@ -229,8 +231,8 @@ export function buildNomiSiteListing(input: NomiListingBuildInput): NomiListingF
       );
       const [enName, zhName] =
         enSeries.length > 0
-          ? [series.name, counterpart?.name ?? series.name]
-          : [counterpart?.name ?? series.name, series.name];
+          ? [series.name, counterpart?.name]
+          : [counterpart?.name, series.name];
       const name = bilingual(enName, zhName);
       if (!name) continue;
 
@@ -245,7 +247,9 @@ export function buildNomiSiteListing(input: NomiListingBuildInput): NomiListingF
         enSeries.length > 0 ? counterpart?.description : series.description,
       );
       if (description) category.description = description;
-      const imageUrl = absoluteSiteUrl(siteUrl, series.image?.url);
+      const imageUrl = series.image?.public === true
+        ? absoluteSiteUrl(siteUrl, series.image.url)
+        : undefined;
       if (imageUrl) category.imageUrl = imageUrl;
 
       categories.push(category);
@@ -263,7 +267,7 @@ export function buildNomiSiteListing(input: NomiListingBuildInput): NomiListingF
       if (seen.has(product.slug)) continue;
       seen.add(product.slug);
 
-      const name = bilingual(product.name, product.name);
+      const name = bilingual(product.name, product.nameZh);
       if (!name) continue;
       const item: NomiListingProduct = {
         id: product.id,
@@ -272,9 +276,11 @@ export function buildNomiSiteListing(input: NomiListingBuildInput): NomiListingF
         categoryCode,
         url: `${siteUrl}/products/${encodeURIComponent(product.slug)}`,
       };
-      const productSummary = bilingual(product.summary, product.summary);
+      const productSummary = bilingual(product.summary, product.summaryZh);
       if (productSummary) item.summary = productSummary;
-      const imageUrl = absoluteSiteUrl(siteUrl, product.heroImage?.url);
+      const imageUrl = product.heroImage?.public === true
+        ? absoluteSiteUrl(siteUrl, product.heroImage.url)
+        : undefined;
       if (imageUrl) item.imageUrl = imageUrl;
       products.push(item);
     }

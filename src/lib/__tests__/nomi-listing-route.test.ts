@@ -42,15 +42,7 @@ describe("GET /nomi-site.json", () => {
 
   it("returns the public listing feed with no-store headers when authorized", async () => {
     mocks.loadNomiSiteListing.mockResolvedValue({ status: "ok", feed: sampleFeed });
-    const request = new Request("http://internal:3000/nomi-site.json", {
-      headers: {
-        host: "internal:3000",
-        "x-forwarded-host": "www.example.com",
-        "x-forwarded-proto": "https",
-      },
-    });
-
-    const response = await GET(request);
+    const response = await GET();
 
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toBe("application/json; charset=utf-8");
@@ -59,7 +51,6 @@ describe("GET /nomi-site.json", () => {
     expect(response.headers.get("x-content-type-options")).toBe("nosniff");
     expect(await response.json()).toEqual(sampleFeed);
     expect(mocks.loadNomiSiteListing).toHaveBeenCalledWith({
-      requestOrigin: "https://www.example.com",
       envUrl: process.env.NEXT_PUBLIC_SERVER_URL,
     });
   });
@@ -70,7 +61,7 @@ describe("GET /nomi-site.json", () => {
       reason: "NOMI listing is disabled.",
     });
 
-    const response = await GET(new Request("http://localhost:3200/nomi-site.json"));
+    const response = await GET();
 
     expect(response.status).toBe(404);
     expect(await response.json()).toEqual({ error: "not_listed" });
@@ -80,7 +71,7 @@ describe("GET /nomi-site.json", () => {
   it("returns 503 when the listing cannot be loaded", async () => {
     mocks.loadNomiSiteListing.mockResolvedValue({ status: "error" });
 
-    const response = await GET(new Request("http://localhost:3200/nomi-site.json"));
+    const response = await GET();
 
     expect(response.status).toBe(503);
     expect(await response.json()).toEqual({ error: "listing_unavailable" });

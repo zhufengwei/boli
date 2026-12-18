@@ -1,5 +1,59 @@
-import type { GlobalConfig } from "payload";
+import type { GlobalBeforeChangeHook, GlobalConfig } from "payload";
 import { NOMI_LISTING_CONSENT_VERSION } from "@/lib/nomi-listing";
+
+export const resetConsentWhenListingScopeChanges: GlobalBeforeChangeHook = ({
+  data,
+  originalDoc,
+}) => {
+  if (!originalDoc) return data;
+
+  const nextData = data as Record<string, unknown>;
+  const previousData = originalDoc as Record<string, unknown>;
+  const previousConsent =
+    typeof previousData.consent === "object" && previousData.consent !== null
+      ? (previousData.consent as Record<string, unknown>)
+      : {};
+  const nextConsent =
+    typeof nextData.consent === "object" && nextData.consent !== null
+      ? (nextData.consent as Record<string, unknown>)
+      : {};
+  const changed = (key: string) =>
+    nextData[key] !== undefined && nextData[key] !== previousData[key];
+
+  const consentIdentityChanged =
+    ["ownerName", "ownerEmail", "acceptedAt", "version"].some(
+      (key) => nextConsent[key] !== undefined && nextConsent[key] !== previousConsent[key],
+    );
+  // Turning listing off is a withdrawal, not merely a temporary display toggle.
+  // Re-enabling must require a fresh explicit owner confirmation.
+  const publicScopeChanged =
+    ["enabled", "siteUrl", "includeProducts", "includeContact"].some(changed);
+
+  if (previousConsent.accepted === true && nextConsent.accepted === false) {
+    return {
+      ...nextData,
+      consent: {
+        ...previousConsent,
+        ...nextConsent,
+        accepted: false,
+        acceptedAt: "",
+      },
+    } as typeof data;
+  }
+
+  if (previousConsent.accepted === true && (consentIdentityChanged || publicScopeChanged)) {
+    return {
+      ...nextData,
+      consent: {
+        ...previousConsent,
+        ...nextConsent,
+        accepted: false,
+      },
+    } as typeof data;
+  }
+
+  return nextData as typeof data;
+};
 
 export const NomiListing: GlobalConfig = {
   slug: "nomi-listing",
@@ -12,6 +66,9 @@ export const NomiListing: GlobalConfig = {
   access: {
     read: ({ req }) => Boolean(req.user),
     update: ({ req }) => Boolean(req.user),
+  },
+  hooks: {
+    beforeChange: [resetConsentWhenListingScopeChanges],
   },
   fields: [
     {
@@ -27,7 +84,7 @@ export const NomiListing: GlobalConfig = {
               defaultValue: false,
               admin: {
                 description:
-                  "开启并完成「归属方授权」后，公开接口才会输出本站公开信息；关闭后两个公开地址立即返回 404。",
+                  "开启并完成「归属方授权」后，公开接口才会输出本站公开信息；关闭后两个公开地址立即返回 404。重新开启前必须重新确认授权。",
               },
             },
             {
@@ -36,7 +93,7 @@ export const NomiListing: GlobalConfig = {
               label: "站点公开网址",
               admin: {
                 description:
-                  "例如 https://www.example.com。用于生成收录数据与结构化数据中的绝对链接；留空时依次使用环境变量 NEXT_PUBLIC_SERVER_URL 与当前请求域名。",
+                  "例如 https://www.example.com。用于生成收录数据与结构化数据中的绝对链接；留空时仅使用环境变量 NEXT_PUBLIC_SERVER_URL。两者均未配置时接口返回 503，不会使用请求 Host 生成企业链接。",
               },
             },
             {

@@ -135,6 +135,7 @@ function toImage(value: unknown): CmsImage | undefined {
   if (alt) image.alt = alt;
   if (typeof doc.width === "number") image.width = doc.width;
   if (typeof doc.height === "number") image.height = doc.height;
+  if (doc.public === true) image.public = true;
   return image;
 }
 
@@ -224,8 +225,12 @@ export function mapSiteSettings(doc: RawDoc, lang: Language): DictionaryOverride
   return result;
 }
 
-export function mapProductSeries(docs: RawDoc[], lang: Language): ProductSeriesItem[] {
-  const defaults = defaultSeriesForLanguage(lang);
+export function mapProductSeries(
+  docs: RawDoc[],
+  lang: Language,
+  allowTemplateFallback = true,
+): ProductSeriesItem[] {
+  const defaults = allowTemplateFallback ? defaultSeriesForLanguage(lang) : [];
   const items: ProductSeriesItem[] = [];
 
   for (const doc of docs) {
@@ -241,7 +246,7 @@ export function mapProductSeries(docs: RawDoc[], lang: Language): ProductSeriesI
       id: seriesIdFromCode(code),
       ...(docId ? { docId } : {}),
       code,
-      name: getString(doc, "name") ?? fallback?.name ?? code,
+      name: getString(doc, "name") ?? fallback?.name ?? (allowTemplateFallback ? code : ""),
     };
     const description = getString(doc, "description") ?? fallback?.description;
     if (description) item.description = description;
