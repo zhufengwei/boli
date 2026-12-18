@@ -12,7 +12,7 @@ Next.js 15 + React 19 + Payload CMS 3.75 + PostgreSQL 16。前台面向海外客
   - Glass Kettles / Pitchers：WK-001 ～ WK-017（17 款）
 - 导航：Home / Products / Factory / Quality / Contact；桌面端锚点定位，移动端折叠菜单（支持 Esc 关闭、点击后关闭）。
 - 中英文切换：覆盖全站前台页面、导航、页脚、型号详情与询盘表单，语言偏好保存在浏览器 `localStorage`；默认英文。
-- 设计：玻璃质感的深墨绿 + 冷白 + 青绿色视觉系统，使用自托管字体（Newsreader / Manrope / IBM Plex Mono），无外部图库依赖。
+- 设计：暖白（#fbfaf7 / #f5f3ed）+ 墨色（#20231f）+ 橄榄绿（#68705a）+ 金色（#b58d58 / #c5a579）的克制编辑式视觉系统，使用自托管字体（Newsreader / Manrope / IBM Plex Mono），无外部图库依赖。
 - 所有产品与工厂视觉均为 SVG 示意渲染图或示意图，并在页面明确标注“非实拍照片”；不使用 Unsplash 库存图。
 - 合规表述：明确说明 FDA / LFGB 合规与检测报告需按具体型号核实，不声称全部产品均已认证。
 - 不使用 “Storage Tank” 作为储物罐英文名称。
