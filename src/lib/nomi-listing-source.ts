@@ -24,7 +24,6 @@ export type NomiListingLoadResult =
   | { status: "error" };
 
 export interface LoadNomiListingOptions {
-  requestOrigin?: string;
   envUrl?: string;
   generatedAt?: string;
 }
