@@ -2,30 +2,30 @@
 
 /* ------------------------------------------------------------------
    Xintyiyuan Glass — design tokens
-   Palette: deep marine ink, cool glass white, optical teal, amber note
+   Palette: warm paper & cream, ink charcoal, olive green, soft gold
    Type: Newsreader (display), Manrope (UI/body), IBM Plex Mono (codes)
 ------------------------------------------------------------------- */
 :root {
-  --ink: #071a20;
-  --ink-2: #0b242b;
-  --ink-3: #12343c;
-  --ink-text: #e8f5f4;
-  --ink-muted: rgba(214, 236, 236, 0.74);
-  --ink-faint: rgba(214, 236, 236, 0.56);
-  --paper: #f5f8f7;
-  --paper-2: #eaf2f1;
-  --surface: #ffffff;
-  --text: #0a2026;
-  --muted: #4c6469;
-  --line: rgba(9, 40, 46, 0.13);
-  --line-strong: rgba(9, 40, 46, 0.24);
-  --line-dark: rgba(196, 238, 240, 0.16);
-  --accent: #0e6f7b;
-  --accent-strong: #095863;
-  --accent-soft: #d9eff1;
-  --accent-bright: #8fe0e6;
-  --amber: #8a4f12;
-  --amber-bg: #fbf2e4;
+  --ink: #20231f;
+  --ink-2: #282d27;
+  --ink-3: #333a32;
+  --ink-text: #f5f3ed;
+  --ink-muted: rgba(245, 243, 237, 0.76);
+  --ink-faint: rgba(233, 232, 223, 0.62);
+  --paper: #fbfaf7;
+  --paper-2: #f5f3ed;
+  --surface: #fbfaf7;
+  --text: #20231f;
+  --muted: #6b6f67;
+  --line: #deded5;
+  --line-strong: #c7c8bd;
+  --line-dark: rgba(233, 232, 223, 0.16);
+  --accent: #68705a;
+  --accent-strong: #4f5644;
+  --accent-soft: #e9e8df;
+  --accent-bright: #c5a579;
+  --amber: #8a6534;
+  --amber-bg: #f6efe2;
   --font-display: "Newsreader Variable", "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
   --font-sans: "Manrope Variable", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -54,7 +54,7 @@ body {
 
 ::selection {
   background: var(--accent);
-  color: #fff;
+  color: #fbfaf7;
 }
 
 a {
@@ -160,7 +160,7 @@ html[lang="zh-CN"] .section-title {
 }
 
 .section-title-light {
-  color: #f2fbfa;
+  color: #f5f3ed;
 }
 
 .section-lead {
@@ -229,36 +229,36 @@ html[lang="zh-CN"] .section-title {
 }
 
 .button-light {
-  background: #e2f4f4;
-  color: #062027;
-  border-color: #e2f4f4;
+  background: #f4f1e8;
+  color: #20231f;
+  border-color: #f4f1e8;
 }
 
 .button-light:hover {
-  background: #ffffff;
-  border-color: #ffffff;
+  background: #fbfaf7;
+  border-color: #fbfaf7;
 }
 
 .button-ghost {
   background: transparent;
   color: var(--ink-text);
-  border-color: rgba(200, 240, 242, 0.36);
+  border-color: rgba(233, 232, 223, 0.36);
 }
 
 .button-ghost:hover {
-  background: rgba(200, 240, 242, 0.1);
-  border-color: rgba(200, 240, 242, 0.72);
+  background: rgba(233, 232, 223, 0.1);
+  border-color: rgba(233, 232, 223, 0.72);
 }
 
 .button-primary {
-  background: var(--accent);
-  color: #ffffff;
-  border-color: var(--accent);
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
 }
 
 .button-primary:hover {
-  background: var(--accent-strong);
-  border-color: var(--accent-strong);
+  background: var(--ink-3);
+  border-color: var(--ink-3);
 }
 
 /* ------------------------------------------------------------------
@@ -268,7 +268,7 @@ html[lang="zh-CN"] .section-title {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(7, 26, 32, 0.9);
+  background: rgba(32, 35, 31, 0.92);
   -webkit-backdrop-filter: blur(18px) saturate(130%);
   backdrop-filter: blur(18px) saturate(130%);
   border-bottom: 1px solid var(--line-dark);
@@ -282,7 +282,7 @@ html[lang="zh-CN"] .section-title {
   z-index: 100;
   padding: 10px 16px;
   border-radius: var(--radius);
-  background: #ffffff;
+  background: #fbfaf7;
   color: var(--ink);
   font-size: 13px;
   font-weight: 600;
@@ -316,7 +316,7 @@ html[lang="zh-CN"] .section-title {
 .brand-mark {
   width: 38px;
   height: 38px;
-  color: #c9f3f5;
+  color: #c5a579;
   flex: none;
 }
 
@@ -330,7 +330,7 @@ html[lang="zh-CN"] .section-title {
   font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.16em;
-  color: #f0fbfa;
+  color: #f5f3ed;
 }
 
 .brand-name:lang(zh-CN) {
@@ -342,7 +342,7 @@ html[lang="zh-CN"] .section-title {
   margin-top: 3px;
   font-size: 10.5px;
   letter-spacing: 0.06em;
-  color: rgba(214, 236, 236, 0.62);
+  color: rgba(233, 232, 223, 0.66);
 }
 
 .desktop-nav {
@@ -357,7 +357,7 @@ html[lang="zh-CN"] .section-title {
   padding: 8px 0;
   font-size: 14px;
   text-decoration: none;
-  color: rgba(232, 245, 244, 0.8);
+  color: rgba(245, 243, 237, 0.82);
   transition: color 0.2s ease;
 }
 
@@ -376,7 +376,7 @@ html[lang="zh-CN"] .section-title {
 
 .nav-link:hover,
 .nav-link:focus-visible {
-  color: #ffffff;
+  color: #fbfaf7;
 }
 
 .nav-link:hover::after,
@@ -396,7 +396,7 @@ html[lang="zh-CN"] .section-title {
   padding: 2px;
   border: 1px solid var(--line-dark);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(245, 243, 237, 0.05);
 }
 
 .lang-option {
@@ -406,7 +406,7 @@ html[lang="zh-CN"] .section-title {
   border: 0;
   border-radius: 999px;
   background: transparent;
-  color: rgba(232, 245, 244, 0.72);
+  color: rgba(245, 243, 237, 0.76);
   font-family: var(--font-sans);
   font-size: 12px;
   font-weight: 500;
@@ -416,13 +416,13 @@ html[lang="zh-CN"] .section-title {
 }
 
 .lang-option:hover {
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.08);
+  color: #fbfaf7;
+  background: rgba(245, 243, 237, 0.1);
 }
 
 .lang-option.is-active {
-  background: #d9f1f2;
-  color: #062027;
+  background: #f4f1e8;
+  color: #20231f;
   font-weight: 700;
 }
 
@@ -438,7 +438,7 @@ html[lang="zh-CN"] .section-title {
   border: 1px solid var(--line-dark);
   border-radius: var(--radius);
   background: transparent;
-  color: #ffffff;
+  color: #fbfaf7;
   cursor: pointer;
 }
 
@@ -487,8 +487,8 @@ html[lang="zh-CN"] .section-title {
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(58% 48% at 76% 36%, rgba(54, 158, 170, 0.24), transparent 70%),
-    radial-gradient(42% 36% at 8% 6%, rgba(143, 224, 230, 0.09), transparent 72%);
+    radial-gradient(58% 48% at 76% 36%, rgba(181, 141, 88, 0.22), transparent 70%),
+    radial-gradient(42% 36% at 8% 6%, rgba(197, 165, 121, 0.1), transparent 72%);
 }
 
 .hero-inner {
@@ -512,7 +512,7 @@ html[lang="zh-CN"] .section-title {
   line-height: 0.99;
   letter-spacing: -0.028em;
   text-wrap: balance;
-  color: #f2fbfa;
+  color: #f5f3ed;
 }
 
 html[lang="zh-CN"] .hero-title {
@@ -547,7 +547,7 @@ html[lang="zh-CN"] .hero-title {
   overflow: hidden;
   border: 1px solid var(--line-dark);
   border-radius: 8px;
-  background: radial-gradient(70% 60% at 50% 40%, rgba(116, 208, 216, 0.1), rgba(7, 26, 32, 0.2) 70%);
+  background: radial-gradient(70% 60% at 50% 40%, rgba(181, 141, 88, 0.14), rgba(32, 35, 31, 0.25) 70%);
 }
 
 .hero-stage::after {
@@ -558,7 +558,7 @@ html[lang="zh-CN"] .hero-title {
   left: -60%;
   width: 38%;
   pointer-events: none;
-  background: linear-gradient(100deg, transparent, rgba(220, 250, 252, 0.16), transparent);
+  background: linear-gradient(100deg, transparent, rgba(245, 243, 237, 0.16), transparent);
   transform: skewX(-12deg);
   animation: glass-sheen 1.6s ease-out 0.35s 1 both;
 }
@@ -626,7 +626,7 @@ html[lang="zh-CN"] .hero-title {
 }
 
 .catalog-index a:hover {
-  color: #ffffff;
+  color: #fbfaf7;
 }
 
 .index-top {
@@ -644,7 +644,7 @@ html[lang="zh-CN"] .hero-title {
 .index-name {
   font-size: 14px;
   font-weight: 500;
-  color: #e8f5f4;
+  color: #f5f3ed;
 }
 
 .facts-ledger {
@@ -682,14 +682,14 @@ html[lang="zh-CN"] .hero-title {
   margin: 0;
   font-size: clamp(22px, 2.4vw, 32px);
   line-height: 1.12;
-  color: #f2fbfa;
+  color: #f5f3ed;
 }
 
 /* ------------------------------------------------------------------
    Company profile
 ------------------------------------------------------------------- */
 .profile-section {
-  background: var(--paper);
+  background: var(--paper-2);
 }
 
 .profile-grid {
@@ -782,14 +782,14 @@ html[lang="zh-CN"] .profile-copy .lead {
   border-top: 1px solid var(--line);
   font-size: 12px;
   line-height: 1.6;
-  color: #7a5a2d;
+  color: #7a5f38;
 }
 
 /* ------------------------------------------------------------------
    Product collections
 ------------------------------------------------------------------- */
 .catalog-section {
-  background: var(--surface);
+  background: var(--paper);
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
@@ -817,7 +817,7 @@ html[lang="zh-CN"] .profile-copy .lead {
   padding: 8px 14px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: var(--paper);
+  background: var(--paper-2);
   font-size: 13px;
   text-decoration: none;
   color: var(--text);
@@ -918,7 +918,7 @@ html[lang="zh-CN"] .profile-copy .lead {
   padding: 6px 8px;
   border: 1px solid var(--line);
   border-radius: 3px;
-  background: var(--paper);
+  background: var(--paper-2);
   font-family: var(--font-mono);
   font-size: 13px;
   letter-spacing: 0.01em;
@@ -959,13 +959,13 @@ html[lang="zh-CN"] .profile-copy .lead {
   padding: clamp(16px, 2vw, 24px);
   border: 1px solid var(--line-dark);
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.025);
+  background: rgba(245, 243, 237, 0.035);
 }
 
 .diagram-frame {
   overflow: hidden;
   border-radius: 4px;
-  background: radial-gradient(70% 80% at 50% 40%, rgba(97, 190, 200, 0.12), rgba(7, 26, 32, 0.1));
+  background: radial-gradient(70% 80% at 50% 40%, rgba(181, 141, 88, 0.14), rgba(32, 35, 31, 0.12));
 }
 
 .line-diagram {
@@ -1014,7 +1014,7 @@ html[lang="zh-CN"] .profile-copy .lead {
   margin: 0 0 12px;
   font-size: clamp(21px, 2vw, 26px);
   line-height: 1.2;
-  color: #f2fbfa;
+  color: #f5f3ed;
 }
 
 .pillar p {
@@ -1033,7 +1033,7 @@ html[lang="zh-CN"] .profile-copy .lead {
 .process-title {
   margin: 0 0 26px;
   font-size: clamp(25px, 2.6vw, 34px);
-  color: #f2fbfa;
+  color: #f5f3ed;
 }
 
 .process-grid {
@@ -1061,7 +1061,7 @@ html[lang="zh-CN"] .profile-copy .lead {
   margin: 0 0 8px;
   font-size: 16px;
   font-weight: 600;
-  color: #f2fbfa;
+  color: #f5f3ed;
 }
 
 .process-step p {
@@ -1078,7 +1078,7 @@ html[lang="zh-CN"] .profile-copy .lead {
   margin: 26px 0 0;
   font-size: 12.5px;
   line-height: 1.6;
-  color: rgba(235, 214, 180, 0.88);
+  color: rgba(226, 208, 178, 0.9);
 }
 
 .capacity-note::before {
@@ -1086,7 +1086,7 @@ html[lang="zh-CN"] .profile-copy .lead {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #d9a45e;
+  background: #c5a579;
   flex: none;
   transform: translateY(-1px);
 }
@@ -1095,7 +1095,7 @@ html[lang="zh-CN"] .profile-copy .lead {
    Quality
 ------------------------------------------------------------------- */
 .quality-section {
-  background: var(--paper);
+  background: var(--paper-2);
 }
 
 .quality-grid {
@@ -1111,8 +1111,8 @@ html[lang="zh-CN"] .profile-copy .lead {
 
 .compliance-notice {
   padding: clamp(20px, 2.4vw, 28px);
-  border: 1px solid rgba(168, 100, 28, 0.26);
-  border-left: 3px solid #b26c22;
+  border: 1px solid rgba(181, 141, 88, 0.32);
+  border-left: 3px solid #b58d58;
   border-radius: 4px;
   background: var(--amber-bg);
 }
@@ -1130,22 +1130,22 @@ html[lang="zh-CN"] .profile-copy .lead {
   margin: 0 0 10px;
   font-size: clamp(22px, 2.1vw, 28px);
   line-height: 1.2;
-  color: #372511;
+  color: #2a2418;
 }
 
 .compliance-notice p {
   margin: 0 0 12px;
   font-size: 14px;
   line-height: 1.75;
-  color: #5b4529;
+  color: #5e4f38;
 }
 
 .compliance-notice .notice-footnote {
   margin: 0;
   padding-top: 10px;
-  border-top: 1px solid rgba(168, 100, 28, 0.2);
+  border-top: 1px solid rgba(181, 141, 88, 0.24);
   font-size: 12.5px;
-  color: #745a37;
+  color: #7a6749;
 }
 
 .quality-checkpoints {
@@ -1254,7 +1254,7 @@ html[lang="zh-CN"] .profile-copy .lead {
   overflow: hidden;
   padding: clamp(24px, 3vw, 36px);
   border-radius: 8px;
-  background: linear-gradient(160deg, #0b2730 0%, #071a20 100%);
+  background: linear-gradient(160deg, #282d27 0%, #20231f 100%);
   color: var(--ink-text);
 }
 
@@ -1269,7 +1269,7 @@ html[lang="zh-CN"] .profile-copy .lead {
   margin: 0 0 12px;
   font-size: clamp(32px, 3.4vw, 46px);
   line-height: 1.05;
-  color: #f2fbfa;
+  color: #f5f3ed;
 }
 
 .route-diagram {
@@ -1296,7 +1296,7 @@ html[lang="zh-CN"] .profile-copy .lead {
    Contact & inquiry form
 ------------------------------------------------------------------- */
 .contact-section {
-  background: linear-gradient(180deg, #edf5f5 0%, #e1eff0 100%);
+  background: linear-gradient(180deg, #f5f3ed 0%, #eeece5 100%);
   border-top: 1px solid var(--line);
 }
 
@@ -1337,7 +1337,7 @@ html[lang="zh-CN"] .profile-copy .lead {
 }
 
 .contact-list dd.pending {
-  color: #7a5a2d;
+  color: #7a5f38;
 }
 
 .contact-name-note {
@@ -1353,7 +1353,7 @@ html[lang="zh-CN"] .profile-copy .lead {
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface);
-  box-shadow: 0 24px 60px -42px rgba(7, 26, 32, 0.35);
+  box-shadow: 0 24px 60px -42px rgba(32, 35, 31, 0.28);
 }
 
 .form-title {
@@ -1413,7 +1413,7 @@ html[lang="zh-CN"] .profile-copy .lead {
   padding: 10px 12px;
   border: 1px solid var(--line-strong);
   border-radius: 3px;
-  background: var(--paper);
+  background: var(--paper-2);
   color: var(--text);
   font: inherit;
   font-size: 14px;
@@ -1429,15 +1429,15 @@ html[lang="zh-CN"] .profile-copy .lead {
 
 .form-field input::placeholder,
 .form-field textarea::placeholder {
-  color: #86989b;
+  color: #8c877c;
 }
 
 .form-field input:focus,
 .form-field select:focus,
 .form-field textarea:focus {
   border-color: var(--accent);
-  background: #ffffff;
-  box-shadow: 0 0 0 3px rgba(14, 111, 123, 0.14);
+  background: #fbfaf7;
+  box-shadow: 0 0 0 3px rgba(104, 112, 90, 0.2);
 }
 
 .form-field input[aria-invalid="true"],
@@ -1483,9 +1483,9 @@ html[lang="zh-CN"] .profile-copy .lead {
 }
 
 .form-status-success {
-  border: 1px solid #a8d3b8;
-  background: #e6f4ec;
-  color: #1c4a30;
+  border: 1px solid #b6c0a2;
+  background: #eef1e6;
+  color: #3c4a2d;
 }
 
 .form-status-error {
@@ -1500,7 +1500,7 @@ html[lang="zh-CN"] .profile-copy .lead {
 .model-page {
   min-height: 62vh;
   padding: clamp(36px, 5vw, 72px) 0 clamp(64px, 8vw, 110px);
-  background: var(--paper);
+  background: var(--paper-2);
 }
 
 .model-back {
@@ -1533,7 +1533,7 @@ html[lang="zh-CN"] .profile-copy .lead {
   min-height: 360px;
   padding: clamp(26px, 4vw, 48px);
   border-radius: 8px;
-  background: linear-gradient(160deg, #0b2730, #071a20);
+  background: linear-gradient(160deg, #282d27, #20231f);
   color: var(--ink-text);
 }
 
@@ -1549,14 +1549,14 @@ html[lang="zh-CN"] .profile-copy .lead {
   font-family: var(--font-mono);
   font-size: clamp(30px, 4vw, 48px);
   letter-spacing: 0.02em;
-  color: #f2fbfa;
+  color: #f5f3ed;
 }
 
 .model-series-name {
   margin: auto 0 0;
   font-family: var(--font-display);
   font-size: 24px;
-  color: rgba(232, 245, 244, 0.86);
+  color: rgba(245, 243, 237, 0.86);
 }
 
 .model-visual-caption {
@@ -1647,7 +1647,7 @@ html[lang="zh-CN"] .profile-copy .lead {
   align-items: center;
   min-height: 62vh;
   padding: clamp(64px, 9vw, 120px) 0;
-  background: var(--paper);
+  background: var(--paper-2);
 }
 
 .not-found-section .section-lead {
@@ -1679,13 +1679,13 @@ html[lang="zh-CN"] .profile-copy .lead {
   font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.14em;
-  color: #f0fbfa;
+  color: #f5f3ed;
 }
 
 .footer-brand .brand-mark {
   width: 32px;
   height: 32px;
-  color: #c9f3f5;
+  color: #c5a579;
 }
 
 .footer-tagline {
@@ -1722,13 +1722,13 @@ html[lang="zh-CN"] .profile-copy .lead {
 
 .footer-col a {
   font-size: 13.5px;
-  color: rgba(232, 245, 244, 0.8);
+  color: rgba(245, 243, 237, 0.82);
   text-decoration: none;
   transition: color 0.2s ease;
 }
 
 .footer-col a:hover {
-  color: #ffffff;
+  color: #fbfaf7;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -1771,7 +1771,7 @@ html[lang="zh-CN"] .profile-copy .lead {
 }
 
 .footer-bottom a:hover {
-  color: #ffffff;
+  color: #fbfaf7;
   text-decoration: underline;
 }
 
@@ -1826,7 +1826,7 @@ html[lang="zh-CN"] .profile-copy .lead {
     display: block;
     padding: 8px var(--gutter) 24px;
     border-top: 1px solid var(--line-dark);
-    background: rgba(7, 26, 32, 0.98);
+    background: rgba(32, 35, 31, 0.98);
   }
 
   .mobile-nav {
@@ -1846,7 +1846,7 @@ html[lang="zh-CN"] .profile-copy .lead {
   }
 
   .mobile-link:hover {
-    color: #ffffff;
+    color: #fbfaf7;
   }
 
   .mobile-cta {
