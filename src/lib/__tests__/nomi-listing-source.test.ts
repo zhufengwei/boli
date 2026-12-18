@@ -314,7 +314,6 @@ describe("loadNomiSiteListing", () => {
 
     const fromEnv = await loadNomiSiteListing({
       envUrl: "https://env.example.com/",
-      requestOrigin: "https://request.example.com",
     });
     expect(fromEnv.status).toBe("ok");
     if (fromEnv.status === "ok") expect(fromEnv.feed.site.url).toBe("https://env.example.com");
