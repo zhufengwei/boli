@@ -15,6 +15,7 @@ Next.js 15 + React 19 + Payload CMS 3.75 + PostgreSQL 16。前台面向海外客
 - 独立质量页面 `/quality-control`：包含质量原则、质量控制流程、检验项目与标准、检测能力与实验室、认证体系、产品检测报告、出口市场与合规、验厂与第三方审核、质量异常与追溯、采购前确认 / FAQ 共 10 个模块。后台「网站管理 → 质量页面」可维护首屏与各模块中英文文案、流程步骤、检验项目与标准、实验室照片、检测设备、质量异常与追溯条目和 FAQ；认证体系、检测报告、验厂报告与出口标准与工厂页共用「合规资料」数据源，后台维护一次两个页面同步展示。未提供的实验室照片、检测设备、检验标准、追溯流程等以「待补充 / Pending」或空状态显示，不编造；FDA / LFGB 合规与检测报告按具体型号、材质和目的地核实。
 - 独立企业简介页面 `/about`：包含企业概况、核心业务、企业优势、发展历程、企业文化、资质与合规、全球市场、了解更多、联系我们共 9 个模块。后台「网站管理 → 企业简介」可维护首屏与各模块中英文文案、企业简介段落与企业信息条目、核心业务卡片（可选站内/外部链接）、企业优势、发展历程节点、企业文化条目、全球市场与青岛港说明、了解更多入口卡片（选择跳转工厂 / OEM-ODM / 质量 / 产品页面）及联系 CTA 文案；资质与合规直接读取「合规资料」中的认证体系证书并提供下载与跳转 `/quality-control` 的入口，不重复录入。发展历程与企业文化默认不预置任何内容，未提供时显示空状态与说明，不编造成立年份、历史事件、使命愿景或规模数字；联系信息读取「网站信息」，未填写邮箱/电话时如实显示「待企业确认」。页面数据仅在 `/about` 路由单独加载，不影响首页与产品页性能。
 - 页脚固定技术支持署名：全站页脚底部固定展示「技术支持：诺米文化」（英文页面为 “Technical support: Nomi Culture”）并链接到 `https://www.nomi.beer`。该署名硬编码在 `src/lib/credit.ts` 与 `src/components/Footer.tsx`，不存入 Payload 全局、不参与 CMS 文案合并，后台无法修改或删除；由 `src/components/__tests__/Footer.test.tsx` 单元测试与 `scripts/check-footer-credit.mjs`（`npm run check:footer-credit -- <站点地址>`）校验，`CODEOWNERS` 与 `main` 分支保护要求相关文件改动经仓库管理员审核并通过 CI。
+- 诺米数据对接（第一阶段）：后台「网站管理 → 诺米数据对接」（Payload 全局 `nomi-settings`，仅后台登录用户可读）用于配置接入开关、站点标识、归属方披露授权和按模块的披露范围（公开 / 提交诺米平台含付费用户查看 / 不提交，联系方式默认不提交）。`src/lib/nomi-source.ts` 从当前 Payload 数据构建中英文标准快照（企业信息、产品系列与已发布产品、工厂能力、质量控制、合规资料、企业简介），只包含已授权且非「不提交」的模块；`npm run nomi:export`（`payload run src/scripts/export-nomi-snapshot.ts`）可输出当前快照。诺米 VIP 收费仅在诺米平台与其付费用户之间，独立站不包含收费或结算逻辑。协议与后续推送、签名、审核回传计划见 `docs/NOMI_SITE_PROTOCOL_V1.md`。
 - 中英文切换：覆盖全站前台页面、导航、页脚、型号详情与询盘表单，语言偏好保存在浏览器 `localStorage`；默认英文。
 - 设计：暖白（#fbfaf7 / #f5f3ed）+ 墨色（#20231f）+ 橄榄绿（#68705a）+ 金色（#b58d58 / #c5a579）的克制编辑式视觉系统，使用自托管字体（Newsreader / Manrope / IBM Plex Mono），无外部图库依赖。
 - 默认产品与工厂视觉为 SVG 示意渲染图或示意图，并在页面明确标注“非实拍照片”；首页首屏支持在后台上传一张或多张轮播图（多张自动轮播，可手动切换，支持每张独立中英文替代文字与说明，并适配减少动态效果偏好）、产品系列图（「产品系列」集合中每个系列单独上传）、工厂图、路线图与网站 Logo 均可在后台「网站管理」中上传图片替换，未上传时回退默认 SVG；不使用 Unsplash 库存图。
@@ -55,7 +56,7 @@ Next.js 15 + React 19 + Payload CMS 3.75 + PostgreSQL 16。前台面向海外客
 ```bash
 npm run lint       # ESLint（Next.js core-web-vitals + TypeScript）
 npm run typecheck  # tsc --noEmit
-npm test           # Vitest + Testing Library（79 个测试）
+npm test           # Vitest + Testing Library（84 个测试）
 npm run build      # Next.js 生产构建（含 78 个型号详情路由，按需动态渲染）
 npm run check:footer-credit -- http://localhost:3200  # 可选：校验运行中站点页脚的固定技术支持署名与链接
 ```
