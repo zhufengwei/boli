@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   extractSiteAssets,
   mapCmsProduct,
+  mapFactoryPage,
   mapHomepage,
   mapProductSeries,
   mapSiteSettings,
@@ -329,6 +330,193 @@ describe("CMS content mappers", () => {
     ]);
     expect(assets.factory?.url).toBe("/api/media/file/factory.jpg");
     expect(assets.route?.url).toBe("/api/media/file/route%20map.jpg");
+  });
+
+  it("maps factory page uploads, external links, reports with thumbnails and audit PDFs", () => {
+    const override = mapFactoryPage({
+      hero: {
+        kicker: "Factory",
+        title: "Factory title",
+        heroFacts: [
+          { label: "Location", value: "Zhucheng" },
+          { label: "", value: "ignored" },
+        ],
+      },
+      modules: {
+        videos: { title: "Video module title", note: "Video module note" },
+        overview: {
+          body: "Overview body",
+          facts: [{ label: "Business scope", value: "R&D, production, sales" }],
+        },
+        capacity: {
+          items: [{ title: "Actual capacity", body: "Verified output", status: "pending" }],
+        },
+        cooperation: {
+          items: [{ title: "OEM/ODM", body: "Custom manufacturing" }],
+          oemCta: "OEM CTA",
+        },
+      },
+      videos: [
+        {
+          id: 1,
+          visible: true,
+          title: "Workshop tour",
+          description: "Line walkthrough",
+          location: "Zhucheng",
+          recordedAt: "2026-12",
+          fileSource: "external",
+          fileExternalUrl: "https://www.youtube.com/watch?v=abc123",
+          posterSource: "upload",
+          posterUpload: { id: 9, url: "/api/media/file/poster.jpg", width: 1280, height: 720 },
+        },
+        {
+          id: 2,
+          visible: true,
+          title: "Uploaded clip",
+          fileSource: "upload",
+          fileUpload: {
+            id: 3,
+            url: "/api/factory-files/file/tour.mp4",
+            filename: "tour.mp4",
+            mimeType: "video/mp4",
+          },
+        },
+        { id: 3, visible: false, title: "Hidden video", fileSource: "external", fileExternalUrl: "https://example.com/h.mp4" },
+      ],
+      gallery: [
+        {
+          id: 4,
+          visible: true,
+          title: "Workshop photo",
+          imageSource: "external",
+          imageExternalUrl: "https://cdn.example.com/workshop.jpg",
+          description: "Real photo",
+          location: "Workshop",
+          takenAt: "2026-11",
+        },
+        { id: 5, visible: true, title: "Missing image", imageSource: "upload" },
+      ],
+      certifications: [
+        {
+          id: 6,
+          visible: true,
+          title: "ISO 9001:2015",
+          issuer: "SGS",
+          certificateNumber: "ISO-001",
+          thumbnailSource: "upload",
+          thumbnailUpload: { id: 10, url: "/api/media/file/cert.jpg", alt: "ISO certificate" },
+          fileSource: "upload",
+          fileUpload: {
+            id: 11,
+            url: "/api/factory-files/file/iso9001.pdf",
+            filename: "iso9001.pdf",
+            mimeType: "application/pdf",
+          },
+        },
+      ],
+      reports: [
+        {
+          id: 7,
+          visible: true,
+          title: "LFGB report",
+          reportType: "LFGB",
+          reportNumber: "R-001",
+          lab: "TUV",
+          productModel: "KBS-1",
+          thumbnailSource: "external",
+          thumbnailExternalUrl: "https://cdn.example.com/lfgb-thumb.jpg",
+          fileSource: "external",
+          fileExternalUrl: "https://reports.example.com/lfgb.pdf",
+        },
+      ],
+      audits: [
+        {
+          id: 8,
+          visible: true,
+          title: "Factory audit",
+          auditType: "BSCI",
+          auditor: "TUV Rheinland",
+          auditedAt: "2026-10",
+          result: "B",
+          fileSource: "upload",
+          fileUpload: { id: 12, filename: "audit report.pdf", mimeType: "application/pdf" },
+        },
+      ],
+      exportStandards: [
+        {
+          id: 13,
+          visible: true,
+          market: "EU",
+          standard: "LFGB",
+          requirement: "Food-contact compliance",
+          documents: "Test report",
+          fileSource: "external",
+          fileExternalUrl: "https://docs.example.com/lfgb.pdf",
+        },
+        { id: 14, visible: true, standard: "US FDA", market: "US" },
+      ],
+      equipmentList: [
+        {
+          id: 15,
+          visible: true,
+          name: "Glass forming line",
+          brand: "Brand X",
+          model: "Model 1",
+          imageSource: "upload",
+          imageUpload: { id: 16, url: "/api/media/file/line.jpg" },
+        },
+      ],
+    });
+
+    const page = override.factoryPage;
+    expect(page?.title).toBe("Factory title");
+    expect(page?.kicker).toBe("Factory");
+    expect(page?.heroFacts).toEqual([{ label: "Location", value: "Zhucheng" }]);
+    expect(page?.modules?.videos?.title).toBe("Video module title");
+    expect(page?.modules?.overview?.facts).toEqual([
+      { label: "Business scope", value: "R&D, production, sales" },
+    ]);
+    expect(page?.modules?.capacity?.items?.[0].status).toBe("pending");
+    expect(page?.modules?.cooperation?.oemCta).toBe("OEM CTA");
+
+    expect(page?.videos).toHaveLength(2);
+    expect(page?.videos?.[0]).toMatchObject({
+      title: "Workshop tour",
+      url: "https://www.youtube.com/watch?v=abc123",
+      embedUrl: "https://www.youtube.com/embed/abc123",
+      poster: { url: "/api/media/file/poster.jpg" },
+    });
+    expect(page?.videos?.[1]).toMatchObject({
+      title: "Uploaded clip",
+      url: "/api/factory-files/file/tour.mp4",
+    });
+    expect(page?.videos?.[1].embedUrl).toBeUndefined();
+
+    expect(page?.gallery).toHaveLength(1);
+    expect(page?.gallery?.[0].image.url).toBe("https://cdn.example.com/workshop.jpg");
+
+    expect(page?.certifications?.[0].thumbnail?.url).toBe("/api/media/file/cert.jpg");
+    expect(page?.certifications?.[0].file).toEqual({
+      url: "/api/factory-files/file/iso9001.pdf",
+      filename: "iso9001.pdf",
+      mimeType: "application/pdf",
+    });
+
+    expect(page?.reports?.[0].thumbnail?.url).toBe("https://cdn.example.com/lfgb-thumb.jpg");
+    expect(page?.reports?.[0].file?.url).toBe("https://reports.example.com/lfgb.pdf");
+    expect(page?.reports?.[0].productModel).toBe("KBS-1");
+
+    expect(page?.audits?.[0].file).toEqual({
+      url: "/api/factory-files/file/audit%20report.pdf",
+      filename: "audit report.pdf",
+      mimeType: "application/pdf",
+    });
+
+    expect(page?.exportStandards).toHaveLength(2);
+    expect(page?.exportStandards?.[0].file?.url).toBe("https://docs.example.com/lfgb.pdf");
+    expect(page?.exportStandards?.[1].file).toBeUndefined();
+
+    expect(page?.equipmentList?.[0].image?.url).toBe("/api/media/file/line.jpg");
   });
 
   it("merges overrides over defaults and keeps fallbacks for empty values", () => {

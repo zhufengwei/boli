@@ -15,8 +15,10 @@ import { Media } from "./src/collections/Media";
 import { MediaCategories } from "./src/collections/MediaCategories";
 import { ModelImages } from "./src/collections/ModelImages";
 import { SitePages } from "./src/collections/SitePages";
+import { FactoryFiles } from "./src/collections/FactoryFiles";
 import { SiteSettings } from "./src/globals/SiteSettings";
 import { Homepage } from "./src/globals/Homepage";
+import { FactoryPage } from "./src/globals/FactoryPage";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -48,6 +50,7 @@ export default buildConfig({
     ProductSeries,
     Products,
     SitePages,
+    FactoryFiles,
     Media,
     Inquiries,
     Users,
@@ -55,7 +58,7 @@ export default buildConfig({
     MediaCategories,
     ModelImages,
   ],
-  globals: [Homepage, SiteSettings],
+  globals: [Homepage, SiteSettings, FactoryPage],
   folders: {
     browseByFolder: true,
     collectionOverrides: [

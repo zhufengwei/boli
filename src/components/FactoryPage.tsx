@@ -2,11 +2,18 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { CmsImage } from "@/components/CmsImage";
 import { useLanguage } from "@/components/LanguageProvider";
+import type { FactoryFileAsset, FactoryImageAsset } from "@/lib/factory-types";
 
 const MODULE_ORDER = [
   "overview",
+  "videos",
   "environment",
+  "certifications",
+  "reports",
+  "exportStandards",
+  "audits",
   "equipment",
   "process",
   "capacity",
@@ -17,7 +24,12 @@ const MODULE_ORDER = [
 
 const MODULE_IDS: Record<(typeof MODULE_ORDER)[number], string> = {
   overview: "factory-overview",
+  videos: "factory-videos",
   environment: "factory-environment",
+  certifications: "factory-certifications",
+  reports: "factory-reports",
+  exportStandards: "factory-export-standards",
+  audits: "factory-audits",
   equipment: "factory-equipment",
   process: "factory-process",
   capacity: "factory-capacity",
@@ -49,6 +61,97 @@ function PhotoMark() {
       <circle cx="17" cy="19" r="3.2" fill="none" stroke="currentColor" strokeWidth="1.5" />
       <path d="M10 34l10-9 7 6 5-4 7 7" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
     </svg>
+  );
+}
+
+function DocumentMark() {
+  return (
+    <svg
+      className="factory-doc-icon"
+      viewBox="0 0 48 48"
+      width="44"
+      height="44"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M12 7h16l8 8v26H12z" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M28 7v8h8" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+      <path d="M17 24h14M17 29h14M17 34h9" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function DownloadLink({ file, label }: { file: FactoryFileAsset; label: string }) {
+  const external = /^https?:\/\//i.test(file.url);
+  return (
+    <a
+      className="factory-download"
+      href={file.url}
+      {...(external
+        ? { target: "_blank", rel: "noopener noreferrer" }
+        : { download: file.filename ?? "" })}
+    >
+      <span>{label}</span>
+      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+        <path
+          d="M8 2v8m0 0L4.8 6.8M8 10l3.2-3.2M3 13h10"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </a>
+  );
+}
+
+interface DocMeta {
+  label: string;
+  value?: string;
+}
+
+function DocCard({
+  title,
+  thumbnail,
+  meta,
+  summary,
+  file,
+  downloadLabel,
+}: {
+  title: string;
+  thumbnail?: FactoryImageAsset;
+  meta: DocMeta[];
+  summary?: string;
+  file?: FactoryFileAsset;
+  downloadLabel: string;
+}) {
+  const rows = meta.filter((row) => Boolean(row.value));
+  return (
+    <article className="factory-doc-card">
+      <div className="factory-doc-thumb">
+        {thumbnail ? (
+          <CmsImage className="factory-doc-photo" image={thumbnail} alt={thumbnail.alt || title} />
+        ) : (
+          <DocumentMark />
+        )}
+      </div>
+      <div className="factory-doc-body">
+        <h3>{title}</h3>
+        {rows.length > 0 && (
+          <div className="factory-doc-meta">
+            {rows.map((row) => (
+              <p key={row.label} className="factory-doc-meta-line">
+                <span>{row.label}</span>
+                <strong>{row.value}</strong>
+              </p>
+            ))}
+          </div>
+        )}
+        {summary && <p className="factory-doc-summary">{summary}</p>}
+        {file && <DownloadLink file={file} label={downloadLabel} />}
+      </div>
+    </article>
   );
 }
 
@@ -141,32 +244,213 @@ export function FactoryPage() {
             </dl>
           </FactoryModule>
 
+          <FactoryModule id={MODULE_IDS.videos} number="02" title={m.videos.title} lead={m.videos.lead}>
+            {p.videos.length > 0 ? (
+              <div className="factory-video-grid">
+                {p.videos.map((video) => {
+                  const videoMeta = [video.location, video.recordedAt].filter(Boolean).join(" · ");
+                  return (
+                    <figure key={video.id ?? video.title} className="factory-video-card">
+                      <div className="factory-video-frame">
+                        {video.embedUrl ? (
+                          <iframe
+                            src={video.embedUrl}
+                            title={video.title}
+                            loading="lazy"
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            allowFullScreen
+                          />
+                        ) : (
+                          <video
+                            controls
+                            preload="metadata"
+                            poster={video.poster?.url}
+                            aria-label={video.title}
+                          >
+                            <source src={video.url} />
+                          </video>
+                        )}
+                      </div>
+                      <figcaption>
+                        <h3>{video.title}</h3>
+                        {video.description && <p>{video.description}</p>}
+                        {videoMeta && <p className="factory-media-meta">{videoMeta}</p>}
+                      </figcaption>
+                    </figure>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="factory-empty-state">{m.videos.empty}</p>
+            )}
+            <p className="factory-note">{m.videos.note}</p>
+          </FactoryModule>
+
           <FactoryModule
             id={MODULE_IDS.environment}
-            number="02"
+            number="03"
             title={m.environment.title}
             lead={m.environment.lead}
           >
-            <div className="factory-media-grid">
-              {m.environment.photos.map((photo) => (
-                <figure key={photo.title} className="factory-media-placeholder">
-                  <div className="factory-placeholder-frame">
-                    <PhotoMark />
-                    <span className="factory-placeholder-state">{p.pending}</span>
-                  </div>
-                  <figcaption>
-                    <strong>{photo.title}</strong>
-                    <span>{photo.note}</span>
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
+            {p.gallery.length > 0 ? (
+              <div className="factory-media-grid">
+                {p.gallery.map((photo) => {
+                  const photoMeta = [photo.location, photo.takenAt].filter(Boolean).join(" · ");
+                  return (
+                    <figure key={photo.id ?? photo.title} className="factory-photo-figure">
+                      <div className="factory-photo-frame">
+                        <CmsImage
+                          className="factory-photo-img"
+                          image={photo.image}
+                          alt={photo.image.alt || photo.title}
+                        />
+                      </div>
+                      <figcaption>
+                        <strong>{photo.title}</strong>
+                        {photo.description && <span>{photo.description}</span>}
+                        {photoMeta && <span className="factory-media-meta">{photoMeta}</span>}
+                      </figcaption>
+                    </figure>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="factory-media-grid">
+                {m.environment.photos.map((photo) => (
+                  <figure key={photo.title} className="factory-media-placeholder">
+                    <div className="factory-placeholder-frame">
+                      <PhotoMark />
+                      <span className="factory-placeholder-state">{p.pending}</span>
+                    </div>
+                    <figcaption>
+                      <strong>{photo.title}</strong>
+                      <span>{photo.note}</span>
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            )}
             <p className="factory-note">{m.environment.note}</p>
           </FactoryModule>
 
           <FactoryModule
+            id={MODULE_IDS.certifications}
+            number="04"
+            title={m.certifications.title}
+            lead={m.certifications.lead}
+          >
+            {p.certifications.length > 0 ? (
+              <div className="factory-doc-grid">
+                {p.certifications.map((cert) => (
+                  <DocCard
+                    key={cert.id ?? cert.title}
+                    title={cert.title}
+                    thumbnail={cert.thumbnail}
+                    summary={cert.summary}
+                    meta={[
+                      { label: m.certifications.issuerLabel, value: cert.issuer },
+                      { label: m.certifications.numberLabel, value: cert.certificateNumber },
+                      { label: m.certifications.scopeLabel, value: cert.scope },
+                      { label: m.certifications.validUntilLabel, value: cert.validUntil },
+                    ]}
+                    file={cert.file}
+                    downloadLabel={m.certifications.download}
+                  />
+                ))}
+              </div>
+            ) : (
+              <p className="factory-empty-state">{m.certifications.empty}</p>
+            )}
+            <p className="factory-note">{m.certifications.note}</p>
+          </FactoryModule>
+
+          <FactoryModule id={MODULE_IDS.reports} number="05" title={m.reports.title} lead={m.reports.lead}>
+            {p.reports.length > 0 ? (
+              <div className="factory-doc-grid">
+                {p.reports.map((report) => (
+                  <DocCard
+                    key={report.id ?? report.title}
+                    title={report.title}
+                    thumbnail={report.thumbnail}
+                    summary={report.summary}
+                    meta={[
+                      { label: m.reports.typeLabel, value: report.reportType },
+                      { label: m.reports.numberLabel, value: report.reportNumber },
+                      { label: m.reports.labLabel, value: report.lab },
+                      { label: m.reports.modelLabel, value: report.productModel },
+                      { label: m.reports.materialLabel, value: report.material },
+                      { label: m.reports.issuedLabel, value: report.issuedAt },
+                      { label: m.reports.validUntilLabel, value: report.validUntil },
+                    ]}
+                    file={report.file}
+                    downloadLabel={m.reports.download}
+                  />
+                ))}
+              </div>
+            ) : (
+              <p className="factory-empty-state">{m.reports.empty}</p>
+            )}
+            <p className="factory-note">{m.reports.note}</p>
+          </FactoryModule>
+
+          <FactoryModule
+            id={MODULE_IDS.exportStandards}
+            number="06"
+            title={m.exportStandards.title}
+            lead={m.exportStandards.lead}
+          >
+            {p.exportStandards.length > 0 ? (
+              <div className="factory-card-grid">
+                {p.exportStandards.map((item) => (
+                  <article key={item.id ?? item.standard} className="factory-info-card">
+                    <div className="factory-info-card-head">
+                      <h3>{item.standard}</h3>
+                      {item.market && <span className="factory-tag">{item.market}</span>}
+                    </div>
+                    {item.requirement && <p>{item.requirement}</p>}
+                    {item.documents && (
+                      <p className="factory-info-docs">
+                        <strong>{m.exportStandards.documentsLabel}:</strong> {item.documents}
+                      </p>
+                    )}
+                    {item.file && <DownloadLink file={item.file} label={m.exportStandards.download} />}
+                  </article>
+                ))}
+              </div>
+            ) : (
+              <p className="factory-empty-state">{m.exportStandards.empty}</p>
+            )}
+            <p className="factory-note">{m.exportStandards.note}</p>
+          </FactoryModule>
+
+          <FactoryModule id={MODULE_IDS.audits} number="07" title={m.audits.title} lead={m.audits.lead}>
+            {p.audits.length > 0 ? (
+              <div className="factory-doc-grid">
+                {p.audits.map((audit) => (
+                  <DocCard
+                    key={audit.id ?? audit.title}
+                    title={audit.title}
+                    summary={audit.summary}
+                    meta={[
+                      { label: m.audits.typeLabel, value: audit.auditType },
+                      { label: m.audits.auditorLabel, value: audit.auditor },
+                      { label: m.audits.dateLabel, value: audit.auditedAt },
+                      { label: m.audits.resultLabel, value: audit.result },
+                    ]}
+                    file={audit.file}
+                    downloadLabel={m.audits.download}
+                  />
+                ))}
+              </div>
+            ) : (
+              <p className="factory-empty-state">{m.audits.empty}</p>
+            )}
+            <p className="factory-note">{m.audits.note}</p>
+          </FactoryModule>
+
+          <FactoryModule
             id={MODULE_IDS.equipment}
-            number="03"
+            number="08"
             title={m.equipment.title}
             lead={m.equipment.lead}
           >
@@ -183,20 +467,45 @@ export function FactoryPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  <tr>
-                    {m.equipment.columns.map((column) => (
-                      <td key={column}>
-                        <span className="factory-tag is-pending">{p.pending}</span>
-                      </td>
-                    ))}
-                  </tr>
+                  {p.equipmentList.length > 0 ? (
+                    p.equipmentList.map((item) => (
+                      <tr key={item.id ?? item.name}>
+                        <td>{item.name}</td>
+                        <td>
+                          {item.brand ?? <span className="factory-tag is-pending">{p.pending}</span>}
+                        </td>
+                        <td>
+                          {item.model ?? <span className="factory-tag is-pending">{p.pending}</span>}
+                        </td>
+                        <td>
+                          {item.image ? (
+                            <CmsImage
+                              className="factory-equipment-photo"
+                              image={item.image}
+                              alt={item.image.alt || item.name}
+                            />
+                          ) : (
+                            <span className="factory-tag is-pending">{p.pending}</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      {m.equipment.columns.map((column) => (
+                        <td key={column}>
+                          <span className="factory-tag is-pending">{p.pending}</span>
+                        </td>
+                      ))}
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>
             <p className="factory-note">{m.equipment.note}</p>
           </FactoryModule>
 
-          <FactoryModule id={MODULE_IDS.process} number="04" title={m.process.title} lead={m.process.lead}>
+          <FactoryModule id={MODULE_IDS.process} number="09" title={m.process.title} lead={m.process.lead}>
             <ol className="factory-process">
               {m.process.steps.map((step) => (
                 <li key={step.step} className="factory-process-step">
@@ -213,7 +522,7 @@ export function FactoryPage() {
 
           <FactoryModule
             id={MODULE_IDS.capacity}
-            number="05"
+            number="10"
             title={m.capacity.title}
             lead={m.capacity.lead}
           >
@@ -231,7 +540,7 @@ export function FactoryPage() {
             <p className="factory-note">{m.capacity.note}</p>
           </FactoryModule>
 
-          <FactoryModule id={MODULE_IDS.rnd} number="06" title={m.rnd.title} lead={m.rnd.lead}>
+          <FactoryModule id={MODULE_IDS.rnd} number="11" title={m.rnd.title} lead={m.rnd.lead}>
             <div className="factory-card-grid">
               {m.rnd.items.map((item) => (
                 <article key={item.title} className="factory-info-card">
@@ -248,7 +557,7 @@ export function FactoryPage() {
 
           <FactoryModule
             id={MODULE_IDS.warehouse}
-            number="07"
+            number="12"
             title={m.warehouse.title}
             lead={m.warehouse.lead}
           >
@@ -268,7 +577,7 @@ export function FactoryPage() {
 
           <FactoryModule
             id={MODULE_IDS.cooperation}
-            number="08"
+            number="13"
             title={m.cooperation.title}
             lead={m.cooperation.lead}
           >

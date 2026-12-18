@@ -1,5 +1,16 @@
 import {
   dictionaries, type Language } from "./i18n";
+import type {
+  FactoryAuditItem,
+  FactoryCertificateItem,
+  FactoryEquipmentItem,
+  FactoryExportStandardItem,
+  FactoryFileAsset,
+  FactoryImageAsset,
+  FactoryPhotoItem,
+  FactoryReportItem,
+  FactoryVideoItem,
+} from "./factory-types";
 import {
   defaultSeriesForLanguage,
   mergeOverrides,
@@ -463,6 +474,385 @@ export function mapHomepage(doc: RawDoc): DictionaryOverride {
   }
 
   return result;
+}
+
+function toExternalUrl(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const trimmed = value.trim();
+  if (!trimmed) return undefined;
+  if (trimmed.startsWith("/")) return trimmed;
+  try {
+    const url = new URL(trimmed);
+    return url.protocol === "http:" || url.protocol === "https:" ? trimmed : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function toExternalImage(value: unknown): FactoryImageAsset | undefined {
+  const url = toExternalUrl(value);
+  return url ? { url } : undefined;
+}
+
+function toFileAsset(
+  value: unknown,
+  collection: "media" | "factory-files" = "factory-files",
+): FactoryFileAsset | undefined {
+  const doc = asObject(value);
+  if (!doc) return undefined;
+  const filename = getString(doc, "filename");
+  const rawUrl = getString(doc, "url");
+  let url: string | undefined;
+  if (rawUrl) {
+    if (rawUrl.startsWith("/")) {
+      url = rawUrl;
+    } else {
+      try {
+        const parsed = new URL(rawUrl);
+        if (parsed.protocol === "http:" || parsed.protocol === "https:") url = rawUrl;
+      } catch {
+        // Ignore malformed URLs from stored docs.
+      }
+    }
+  }
+  if (!url && filename) url = `/api/${collection}/file/${encodeURIComponent(filename)}`;
+  if (!url) return undefined;
+  const asset: FactoryFileAsset = { url };
+  if (filename) asset.filename = filename;
+  const mimeType = getString(doc, "mimeType");
+  if (mimeType) asset.mimeType = mimeType;
+  return asset;
+}
+
+function resolveFile(row: RawDoc, prefix: string): FactoryFileAsset | undefined {
+  const source = getString(row, `${prefix}Source`);
+  if (source === "external") {
+    const external = toExternalUrl(row[`${prefix}ExternalUrl`]);
+    if (external) return { url: external };
+  }
+  const upload = toFileAsset(row[`${prefix}Upload`], "factory-files");
+  if (upload) return upload;
+  const external = toExternalUrl(row[`${prefix}ExternalUrl`]);
+  if (external) return { url: external };
+  return undefined;
+}
+
+function resolveImage(row: RawDoc, prefix: string): FactoryImageAsset | undefined {
+  const source = getString(row, `${prefix}Source`);
+  if (source === "external") {
+    const external = toExternalImage(row[`${prefix}ExternalUrl`]);
+    if (external) return external;
+  }
+  const upload = toImage(row[`${prefix}Upload`]);
+  if (upload) return upload;
+  return toExternalImage(row[`${prefix}ExternalUrl`]);
+}
+
+function toVideoEmbedUrl(raw: string): string | undefined {
+  try {
+    const url = new URL(raw);
+    const host = url.hostname.replace(/^www\./, "").toLowerCase();
+    if (host === "youtu.be") {
+      const id = url.pathname.split("/").filter(Boolean)[0];
+      return id ? `https://www.youtube.com/embed/${id}` : undefined;
+    }
+    if (host === "youtube.com" || host === "m.youtube.com" || host === "youtube-nocookie.com") {
+      if (url.pathname === "/watch") {
+        const id = url.searchParams.get("v");
+        return id ? `https://www.youtube.com/embed/${id}` : undefined;
+      }
+      const shorts = url.pathname.match(/^\/shorts\/([^/]+)/);
+      if (shorts) return `https://www.youtube.com/embed/${shorts[1]}`;
+      if (/^\/embed\/[^/]+/.test(url.pathname)) return raw;
+      return undefined;
+    }
+    if (host === "vimeo.com" || host === "player.vimeo.com") {
+      const id = url.pathname.match(/(\d+)/)?.[1];
+      return id ? `https://player.vimeo.com/video/${id}` : undefined;
+    }
+    if (host === "bilibili.com" || host === "m.bilibili.com") {
+      const bvid = url.pathname.match(/\/video\/(BV[0-9A-Za-z]+)/)?.[1];
+      return bvid ? `https://player.bilibili.com/player.html?bvid=${bvid}&page=1` : undefined;
+    }
+  } catch {
+    return undefined;
+  }
+  return undefined;
+}
+
+function idOf(row: RawDoc, index: number): string {
+  const raw = row.id;
+  if (typeof raw === "string" || typeof raw === "number") return String(raw);
+  return String(index + 1);
+}
+
+function setTextField(target: Record<string, unknown>, key: string, value: unknown): void {
+  if (typeof value !== "string") return;
+  const trimmed = value.trim();
+  if (trimmed) target[key] = trimmed;
+}
+
+function mapStatusItems(value: unknown): { title: string; body: string; status?: string }[] {
+  return getRows({ items: value }, "items").flatMap((row) => {
+    const title = getString(row, "title");
+    const body = getString(row, "body");
+    if (!title || !body) return [];
+    const status = getString(row, "status");
+    return [status ? { title, body, status } : { title, body }];
+  });
+}
+
+export function mapFactoryPage(doc: RawDoc): DictionaryOverride {
+  const frag: Record<string, unknown> = {};
+
+  const hero = asObject(doc.hero);
+  if (hero) {
+    for (const key of ["kicker", "title", "lead", "statusLabel", "statusValue", "heroTitle"]) {
+      setTextField(frag, key, getString(hero, key));
+    }
+    const heroFacts = getRows(hero, "heroFacts").flatMap((row) => {
+      const label = getString(row, "label");
+      const value = getString(row, "value");
+      return label && value ? [{ label, value }] : [];
+    });
+    if (heroFacts.length) frag.heroFacts = heroFacts;
+  }
+
+  const modules = asObject(doc.modules);
+  if (modules) {
+    const modulesFrag: Record<string, unknown> = {};
+
+    const overview = asObject(modules.overview);
+    if (overview) {
+      const item: Record<string, unknown> = {};
+      for (const key of ["title", "lead", "body", "note"]) {
+        setTextField(item, key, getString(overview, key));
+      }
+      const facts = getRows(overview, "facts").flatMap((row) => {
+        const label = getString(row, "label");
+        const value = getString(row, "value");
+        return label && value ? [{ label, value }] : [];
+      });
+      if (facts.length) item.facts = facts;
+      if (hasKeys(item)) modulesFrag.overview = item;
+    }
+
+    for (const key of [
+      "videos",
+      "environment",
+      "certifications",
+      "reports",
+      "exportStandards",
+      "audits",
+      "equipment",
+    ]) {
+      const group = asObject(modules[key]);
+      if (!group) continue;
+      const item: Record<string, unknown> = {};
+      for (const field of ["title", "lead", "empty", "note"]) {
+        setTextField(item, field, getString(group, field));
+      }
+      if (hasKeys(item)) modulesFrag[key] = item;
+    }
+
+    const processDoc = asObject(modules.process);
+    if (processDoc) {
+      const item: Record<string, unknown> = {};
+      for (const field of ["title", "lead", "note"]) {
+        setTextField(item, field, getString(processDoc, field));
+      }
+      const steps = getRows(processDoc, "steps").flatMap((row, index) => {
+        const title = getString(row, "title");
+        const body = getString(row, "body");
+        if (!title || !body) return [];
+        return [
+          {
+            step: getString(row, "step") ?? String(index + 1).padStart(2, "0"),
+            title,
+            body,
+          },
+        ];
+      });
+      if (steps.length) item.steps = steps;
+      if (hasKeys(item)) modulesFrag.process = item;
+    }
+
+    for (const key of ["capacity", "rnd", "warehouse"]) {
+      const group = asObject(modules[key]);
+      if (!group) continue;
+      const item: Record<string, unknown> = {};
+      for (const field of ["title", "lead", "note"]) {
+        setTextField(item, field, getString(group, field));
+      }
+      const items = mapStatusItems(group.items);
+      if (items.length) item.items = items;
+      if (hasKeys(item)) modulesFrag[key] = item;
+    }
+
+    const cooperation = asObject(modules.cooperation);
+    if (cooperation) {
+      const item: Record<string, unknown> = {};
+      for (const field of ["title", "lead", "note", "oemCta", "contactCta"]) {
+        setTextField(item, field, getString(cooperation, field));
+      }
+      const items = getRows(cooperation, "items").flatMap((row) => {
+        const title = getString(row, "title");
+        const body = getString(row, "body");
+        return title && body ? [{ title, body }] : [];
+      });
+      if (items.length) item.items = items;
+      if (hasKeys(item)) modulesFrag.cooperation = item;
+    }
+
+    if (hasKeys(modulesFrag)) frag.modules = modulesFrag;
+  }
+
+  const videos: FactoryVideoItem[] = [];
+  for (const [index, row] of getRows(doc, "videos").entries()) {
+    if (row.visible === false) continue;
+    const title = getString(row, "title");
+    const file = resolveFile(row, "file");
+    if (!title || !file) continue;
+    const video: FactoryVideoItem = { id: idOf(row, index), title, url: file.url };
+    const description = getString(row, "description");
+    const location = getString(row, "location");
+    const recordedAt = getString(row, "recordedAt");
+    if (description) video.description = description;
+    if (location) video.location = location;
+    if (recordedAt) video.recordedAt = recordedAt;
+    const embedUrl = toVideoEmbedUrl(file.url);
+    if (embedUrl) video.embedUrl = embedUrl;
+    const poster = resolveImage(row, "poster");
+    if (poster) video.poster = poster;
+    videos.push(video);
+  }
+  if (videos.length) frag.videos = videos;
+
+  const gallery: FactoryPhotoItem[] = [];
+  for (const [index, row] of getRows(doc, "gallery").entries()) {
+    if (row.visible === false) continue;
+    const title = getString(row, "title");
+    const image = resolveImage(row, "image");
+    if (!title || !image) continue;
+    const photo: FactoryPhotoItem = { id: idOf(row, index), title, image };
+    const description = getString(row, "description");
+    const location = getString(row, "location");
+    const takenAt = getString(row, "takenAt");
+    if (description) photo.description = description;
+    if (location) photo.location = location;
+    if (takenAt) photo.takenAt = takenAt;
+    gallery.push(photo);
+  }
+  if (gallery.length) frag.gallery = gallery;
+
+  const certifications: FactoryCertificateItem[] = [];
+  for (const [index, row] of getRows(doc, "certifications").entries()) {
+    if (row.visible === false) continue;
+    const title = getString(row, "title");
+    const file = resolveFile(row, "file");
+    if (!title || !file) continue;
+    const item: FactoryCertificateItem = { id: idOf(row, index), title, file };
+    const issuer = getString(row, "issuer");
+    const certificateNumber = getString(row, "certificateNumber");
+    const scope = getString(row, "scope");
+    const validUntil = getString(row, "validUntil");
+    const summary = getString(row, "summary");
+    if (issuer) item.issuer = issuer;
+    if (certificateNumber) item.certificateNumber = certificateNumber;
+    if (scope) item.scope = scope;
+    if (validUntil) item.validUntil = validUntil;
+    if (summary) item.summary = summary;
+    const thumbnail = resolveImage(row, "thumbnail");
+    if (thumbnail) item.thumbnail = thumbnail;
+    certifications.push(item);
+  }
+  if (certifications.length) frag.certifications = certifications;
+
+  const reports: FactoryReportItem[] = [];
+  for (const [index, row] of getRows(doc, "reports").entries()) {
+    if (row.visible === false) continue;
+    const title = getString(row, "title");
+    const file = resolveFile(row, "file");
+    if (!title || !file) continue;
+    const item: FactoryReportItem = { id: idOf(row, index), title, file };
+    const reportType = getString(row, "reportType");
+    const reportNumber = getString(row, "reportNumber");
+    const lab = getString(row, "lab");
+    const productModel = getString(row, "productModel");
+    const material = getString(row, "material");
+    const issuedAt = getString(row, "issuedAt");
+    const validUntil = getString(row, "validUntil");
+    const summary = getString(row, "summary");
+    if (reportType) item.reportType = reportType;
+    if (reportNumber) item.reportNumber = reportNumber;
+    if (lab) item.lab = lab;
+    if (productModel) item.productModel = productModel;
+    if (material) item.material = material;
+    if (issuedAt) item.issuedAt = issuedAt;
+    if (validUntil) item.validUntil = validUntil;
+    if (summary) item.summary = summary;
+    const thumbnail = resolveImage(row, "thumbnail");
+    if (thumbnail) item.thumbnail = thumbnail;
+    reports.push(item);
+  }
+  if (reports.length) frag.reports = reports;
+
+  const audits: FactoryAuditItem[] = [];
+  for (const [index, row] of getRows(doc, "audits").entries()) {
+    if (row.visible === false) continue;
+    const title = getString(row, "title");
+    const file = resolveFile(row, "file");
+    if (!title || !file) continue;
+    const item: FactoryAuditItem = { id: idOf(row, index), title, file };
+    const auditType = getString(row, "auditType");
+    const auditor = getString(row, "auditor");
+    const auditedAt = getString(row, "auditedAt");
+    const result = getString(row, "result");
+    const summary = getString(row, "summary");
+    if (auditType) item.auditType = auditType;
+    if (auditor) item.auditor = auditor;
+    if (auditedAt) item.auditedAt = auditedAt;
+    if (result) item.result = result;
+    if (summary) item.summary = summary;
+    audits.push(item);
+  }
+  if (audits.length) frag.audits = audits;
+
+  const exportStandards: FactoryExportStandardItem[] = [];
+  for (const [index, row] of getRows(doc, "exportStandards").entries()) {
+    if (row.visible === false) continue;
+    const standard = getString(row, "standard");
+    if (!standard) continue;
+    const item: FactoryExportStandardItem = { id: idOf(row, index), standard };
+    const market = getString(row, "market");
+    const requirement = getString(row, "requirement");
+    const documents = getString(row, "documents");
+    if (market) item.market = market;
+    if (requirement) item.requirement = requirement;
+    if (documents) item.documents = documents;
+    const file = resolveFile(row, "file");
+    if (file) item.file = file;
+    exportStandards.push(item);
+  }
+  if (exportStandards.length) frag.exportStandards = exportStandards;
+
+  const equipmentList: FactoryEquipmentItem[] = [];
+  for (const [index, row] of getRows(doc, "equipmentList").entries()) {
+    if (row.visible === false) continue;
+    const name = getString(row, "name");
+    if (!name) continue;
+    const item: FactoryEquipmentItem = { id: idOf(row, index), name };
+    const brand = getString(row, "brand");
+    const model = getString(row, "model");
+    if (brand) item.brand = brand;
+    if (model) item.model = model;
+    const image = resolveImage(row, "image");
+    if (image) item.image = image;
+    equipmentList.push(item);
+  }
+  if (equipmentList.length) frag.equipmentList = equipmentList;
+
+  return hasKeys(frag) ? ({ factoryPage: frag } as DictionaryOverride) : {};
 }
 
 export function extractSiteAssets(settingsDoc: RawDoc, homepageDoc: RawDoc): SiteAssets {
