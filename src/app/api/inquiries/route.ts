@@ -91,6 +91,7 @@ export async function POST(request: Request) {
         status: "new",
         sourcePage: inquiry.sourcePage,
       },
+      overrideAccess: true,
     });
     return NextResponse.json({ ok: true }, { status: 201 });
   } catch (error) {
