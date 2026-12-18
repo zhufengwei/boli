@@ -44,10 +44,8 @@ function nestedString(doc: RawDoc, groupName: string, fieldName: string): string
  */
 function buildProfile(settingsEnRaw: RawDoc, settingsZhRaw: RawDoc): NomiListingProfile {
   const profile: NomiListingProfile = {
-    nameZh: nestedString(settingsZhRaw, "company", "companyNameZh") ??
-      nestedString(settingsEnRaw, "company", "companyNameZh"),
-    nameEn: nestedString(settingsEnRaw, "company", "companyNameEn") ??
-      nestedString(settingsZhRaw, "company", "companyNameEn"),
+    nameZh: nestedString(settingsZhRaw, "company", "companyNameZh"),
+    nameEn: nestedString(settingsEnRaw, "company", "companyNameEn"),
     summary: {
       en: nestedString(settingsEnRaw, "brand", "siteDescription"),
       zh: nestedString(settingsZhRaw, "brand", "siteDescription"),
