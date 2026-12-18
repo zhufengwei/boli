@@ -24,8 +24,10 @@ const resetConsentWhenListingScopeChanges: GlobalBeforeChangeHook = ({
     ["ownerName", "ownerEmail", "version"].some(
       (key) => nextConsent[key] !== undefined && nextConsent[key] !== previousConsent[key],
     );
+  // Turning listing off is a withdrawal, not merely a temporary display toggle.
+  // Re-enabling must require a fresh explicit owner confirmation.
   const publicScopeChanged =
-    ["siteUrl", "includeProducts", "includeContact"].some(changed);
+    ["enabled", "siteUrl", "includeProducts", "includeContact"].some(changed);
 
   if (previousConsent.accepted === true && (consentIdentityChanged || publicScopeChanged)) {
     return {
@@ -70,7 +72,7 @@ export const NomiListing: GlobalConfig = {
               defaultValue: false,
               admin: {
                 description:
-                  "开启并完成「归属方授权」后，公开接口才会输出本站公开信息；关闭后两个公开地址立即返回 404。",
+                  "开启并完成「归属方授权」后，公开接口才会输出本站公开信息；关闭后两个公开地址立即返回 404。重新开启前必须重新确认授权。",
               },
             },
             {
