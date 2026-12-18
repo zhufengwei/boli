@@ -5,21 +5,23 @@ const resetConsentWhenListingScopeChanges = ({
   data,
   originalDoc,
 }: {
-  data: Record<string, unknown>;
-  originalDoc?: Record<string, unknown>;
+  data: object;
+  originalDoc?: object;
 }) => {
   if (!originalDoc) return data;
 
+  const nextData = data as Record<string, unknown>;
+  const previousData = originalDoc as Record<string, unknown>;
   const previousConsent =
-    typeof originalDoc.consent === "object" && originalDoc.consent !== null
-      ? (originalDoc.consent as Record<string, unknown>)
+    typeof previousData.consent === "object" && previousData.consent !== null
+      ? (previousData.consent as Record<string, unknown>)
       : {};
   const nextConsent =
-    typeof data.consent === "object" && data.consent !== null
-      ? (data.consent as Record<string, unknown>)
+    typeof nextData.consent === "object" && nextData.consent !== null
+      ? (nextData.consent as Record<string, unknown>)
       : {};
   const changed = (key: string) =>
-    data[key] !== undefined && data[key] !== originalDoc[key];
+    nextData[key] !== undefined && nextData[key] !== previousData[key];
 
   const consentIdentityChanged =
     ["ownerName", "ownerEmail", "version"].some(
@@ -30,7 +32,7 @@ const resetConsentWhenListingScopeChanges = ({
 
   if (previousConsent.accepted === true && (consentIdentityChanged || publicScopeChanged)) {
     return {
-      ...data,
+      ...nextData,
       consent: {
         ...previousConsent,
         ...nextConsent,
@@ -39,7 +41,7 @@ const resetConsentWhenListingScopeChanges = ({
     };
   }
 
-  return data;
+  return nextData;
 };
 
 export const NomiListing: GlobalConfig = {
