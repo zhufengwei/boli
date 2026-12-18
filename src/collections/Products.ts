@@ -12,7 +12,7 @@ export const Products: CollectionConfig = {
       beforeList: ["@/components/admin/ProductCategoryFilter#ProductCategoryFilter"],
     },
     description:
-      "产品管理：查看全部产品，可按产品分类筛选；每个产品必须关联一个产品分类。新建/编辑产品时直接选择「所属产品分类」；需勾选「已发布」才会在前台首页对应分类板块显示，勾选「首页推荐」还会显示在首页推荐产品区。",
+      "产品管理：查看全部产品，可按产品分类筛选；每个产品必须关联一个产品分类。新建/编辑产品时直接选择「所属产品分类」；需勾选「已发布」才会在前台首页对应分类板块显示，勾选「设为精选产品」还会显示在首页精选产品区。",
   },
   access: { read: () => true },
   versions: { drafts: true },
@@ -96,7 +96,13 @@ export const Products: CollectionConfig = {
       label: "起订量（MOQ）",
       admin: { description: "仅填写企业确认的 MOQ，请勿填写估算值。" },
     },
-    { name: "featured", type: "checkbox", label: "首页推荐", defaultValue: false },
+    {
+      name: "featured",
+      type: "checkbox",
+      label: "设为精选产品",
+      defaultValue: false,
+      admin: { description: "勾选并发布后，该产品会显示在首页精选产品区。" },
+    },
     { name: "published", type: "checkbox", label: "已发布", defaultValue: false },
   ],
 };

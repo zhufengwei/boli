@@ -427,7 +427,7 @@ export const zh: Dictionary = {
   featured: {
     kicker: "推荐产品",
     title: "精选产品。",
-    body: "后台已发布并设为首页推荐的产品会显示在这里。",
+    body: "后台已发布并设为精选产品的产品会显示在这里。",
     viewProduct: "查看产品",
     productEyebrow: "产品",
     specsTitle: "产品信息",
