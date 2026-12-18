@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useLanguage } from "@/components/LanguageProvider";
 import { CmsImage } from "@/components/CmsImage";
+import { ProductCard } from "@/components/home/ProductCard";
 import { CollectionMark } from "@/components/visuals/CollectionMark";
 import {
   catalogStatsForSeries,
@@ -122,43 +123,14 @@ export function ProductCollections({
                             {name} — {t.catalog.productsLabel}
                           </h4>
                           <ul
-                            className="series-product-grid"
+                            className="featured-product-grid"
                             aria-label={`${name} ${t.catalog.productsLabel}`}
                           >
-                            {seriesProducts.map((product) => {
-                              const href = `/products/${encodeURIComponent(product.slug)}`;
-                              return (
-                                <li key={product.id}>
-                                  <article className="series-product-card">
-                                    <Link
-                                      className="series-product-media"
-                                      href={href}
-                                      aria-label={product.name}
-                                    >
-                                      {product.heroImage ? (
-                                        <CmsImage
-                                          className="series-product-photo"
-                                          image={product.heroImage}
-                                          alt={product.heroImage.alt || product.name}
-                                        />
-                                      ) : (
-                                        <span className="series-product-placeholder">
-                                          {product.name}
-                                        </span>
-                                      )}
-                                    </Link>
-                                    <div className="series-product-body">
-                                      <h4 className="display series-product-name">
-                                        <Link href={href}>{product.name}</Link>
-                                      </h4>
-                                      {product.summary && (
-                                        <p className="series-product-summary">{product.summary}</p>
-                                      )}
-                                    </div>
-                                  </article>
-                                </li>
-                              );
-                            })}
+                            {seriesProducts.map((product) => (
+                              <li key={product.id}>
+                                <ProductCard product={product} headingLevel="h4" />
+                              </li>
+                            ))}
                           </ul>
                         </>
                       )}
