@@ -23,7 +23,40 @@ export const Homepage: GlobalConfig = {
         localizedText("indexTitle", "目录索引标题"),
         localizedText("visualAlt", "主图替代文字（无障碍）", "同时用于默认矢量示意图与上传图片的替代文字。"),
         localizedText("visualCaption", "主图说明", "例如“示意渲染图 — 非工厂或产品实拍。”"),
-        imageUpload("image", "首屏主图", "上传后替换默认 SVG 示意图。建议上传横向产品图或品牌图。"),
+        {
+          name: "slides",
+          type: "array",
+          label: "首屏轮播图",
+          labels: { singular: "轮播图片", plural: "轮播图片" },
+          admin: {
+            description:
+              "上传一张或多张图片。上传多张时首屏自动轮播并支持手动切换；不上传时回退旧版单图或默认 SVG 示意图。每张图片可单独填写替代文字与说明。",
+          },
+          fields: [
+            {
+              name: "image",
+              type: "upload",
+              relationTo: "media",
+              label: "图片",
+              required: true,
+            },
+            localizedText("alt", "图片替代文字（无障碍）", "留空时使用上方「主图替代文字」。"),
+            localizedText(
+              "caption",
+              "图片说明",
+              "留空时使用上方「主图说明」。如为示意图请注明非实拍。",
+            ),
+          ],
+        },
+        {
+          // 旧版单张首屏主图：已由「首屏轮播图」替代，前台在轮播图为空时仍兼容显示。
+          // 保留隐藏字段以避免开发环境 schema 推送时删除已有数据库列。
+          name: "image",
+          type: "upload",
+          relationTo: "media",
+          label: "旧版首屏单图（已停用）",
+          admin: { hidden: true },
+        },
         {
           name: "facts",
           type: "array",

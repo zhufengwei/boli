@@ -1,17 +1,22 @@
 "use client";
 
 import { useLanguage } from "@/components/LanguageProvider";
-import { CmsImage } from "@/components/CmsImage";
-import { GlasswareScene } from "@/components/visuals/GlasswareScene";
+import { HeroCarousel } from "@/components/home/HeroCarousel";
 import {
   collectionAnchorId,
   collectionCount,
   findCatalogCollectionByCode,
   modelRangeLabel,
 } from "@/lib/catalog";
+import type { HeroSlide } from "@/lib/site-content";
 
 export function Hero() {
   const { t, assets, series } = useLanguage();
+  const slides: HeroSlide[] = assets.heroSlides?.length
+    ? assets.heroSlides
+    : assets.hero
+      ? [{ id: "legacy", image: assets.hero }]
+      : [];
 
   return (
     <section id="home" className="hero" aria-labelledby="hero-title">
@@ -33,14 +38,17 @@ export function Hero() {
         </div>
 
         <div className="hero-visual">
-          <div className="hero-stage">
-            {assets.hero ? (
-              <CmsImage className="hero-photo" image={assets.hero} alt={t.hero.visualAria} priority />
-            ) : (
-              <GlasswareScene label={t.hero.visualAria} />
-            )}
-          </div>
-          <p className="visual-caption visual-caption-dark">{t.hero.visualCaption}</p>
+          <HeroCarousel
+            slides={slides}
+            fallbackAlt={t.hero.visualAria}
+            fallbackCaption={t.hero.visualCaption}
+            labels={{
+              label: t.hero.carouselLabel,
+              prev: t.hero.carouselPrev,
+              next: t.hero.carouselNext,
+              goTo: t.hero.carouselGoTo,
+            }}
+          />
 
           <nav className="catalog-index" aria-label={t.hero.indexTitle}>
             <p className="catalog-index-title">{t.hero.indexTitle}</p>

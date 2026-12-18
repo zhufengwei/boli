@@ -38,6 +38,10 @@ export const en = {
     visualAria:
       "Illustrative glassware rendering showing a single-wall tumbler, a double-wall cup, a storage jar, a kettle and a laboratory flask.",
     visualCaption: "Illustrative rendering — not a factory or product photograph.",
+    carouselLabel: "Hero image carousel",
+    carouselPrev: "Previous image",
+    carouselNext: "Next image",
+    carouselGoTo: "Go to image",
     indexTitle: "Catalog index",
     facts: [
       { value: "4", label: "product collections" },
@@ -334,6 +338,10 @@ export const zh: Dictionary = {
     secondaryCta: "发起询盘",
     visualAria: "玻璃器具示意渲染图，包含单层杯、双层杯、储物罐、水壶与实验室烧瓶。",
     visualCaption: "示意渲染图 — 非工厂或产品实拍。",
+    carouselLabel: "首屏图片轮播",
+    carouselPrev: "上一张",
+    carouselNext: "下一张",
+    carouselGoTo: "切换到图片",
     indexTitle: "产品目录索引",
     facts: [
       { value: "4", label: "大产品系列" },

@@ -5,6 +5,7 @@ import {
   seriesIdFromCode,
   type CmsImage,
   type DictionaryOverride,
+  type HeroSlide,
   type ProductSeriesItem,
   type SiteAssets,
 } from "./site-content";
@@ -360,8 +361,29 @@ export function extractSiteAssets(settingsDoc: RawDoc, homepageDoc: RawDoc): Sit
   const logo = toImage(asObject(settingsDoc.brand)?.logo);
   if (logo) assets.logo = logo;
 
-  const hero = toImage(asObject(homepageDoc.hero)?.image);
-  if (hero) assets.hero = hero;
+  const hero = asObject(homepageDoc.hero);
+  const heroImage = toImage(hero?.image);
+  if (heroImage) assets.hero = heroImage;
+
+  const heroSlides: HeroSlide[] = [];
+  for (const [index, row] of getRows(hero, "slides").entries()) {
+    const image = toImage(row.image);
+    if (!image) continue;
+    const rawId = row.id;
+    const id =
+      typeof rawId === "string" && rawId.trim()
+        ? rawId.trim()
+        : typeof rawId === "number"
+          ? String(rawId)
+          : String(index + 1);
+    const slide: HeroSlide = { id, image };
+    const alt = getString(row, "alt");
+    if (alt) slide.alt = alt;
+    const caption = getString(row, "caption");
+    if (caption) slide.caption = caption;
+    heroSlides.push(slide);
+  }
+  if (heroSlides.length) assets.heroSlides = heroSlides;
 
   const factory = toImage(asObject(homepageDoc.factory)?.image);
   if (factory) assets.factory = factory;

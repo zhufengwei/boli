@@ -16,6 +16,13 @@ export interface CmsImage {
   height?: number;
 }
 
+export interface HeroSlide {
+  id: string;
+  image: CmsImage;
+  alt?: string;
+  caption?: string;
+}
+
 export interface ProductSeriesItem {
   id: string;
   code: string;
@@ -57,6 +64,7 @@ export const DEFAULT_SITE_SERIES: SiteSeries = {
 export interface SiteAssets {
   logo?: CmsImage;
   hero?: CmsImage;
+  heroSlides?: HeroSlide[];
   factory?: CmsImage;
   route?: CmsImage;
 }

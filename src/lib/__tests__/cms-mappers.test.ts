@@ -184,7 +184,18 @@ describe("CMS content mappers", () => {
         brand: { logo: { id: 1, filename: "logo.png", url: "http://localhost:3000/api/media/file/logo.png" } },
       },
       {
-        hero: { image: { id: 2, filename: "hero.webp", url: "/api/media/file/hero.webp", width: 1152, height: 864 } },
+        hero: {
+          image: { id: 2, filename: "hero.webp", url: "/api/media/file/hero.webp", width: 1152, height: 864 },
+          slides: [
+            {
+              id: 11,
+              image: { id: 6, filename: "slide 1.webp" },
+              alt: "Slide alt",
+              caption: "Slide caption",
+            },
+            { id: 12, image: null },
+          ],
+        },
         factory: { image: { id: 4, filename: "factory.jpg" } },
         markets: { routeImage: { id: 5, filename: "route map.jpg" } },
       },
@@ -196,6 +207,14 @@ describe("CMS content mappers", () => {
       width: 1152,
       height: 864,
     });
+    expect(assets.heroSlides).toEqual([
+      {
+        id: "11",
+        image: { url: "/api/media/file/slide%201.webp" },
+        alt: "Slide alt",
+        caption: "Slide caption",
+      },
+    ]);
     expect(assets.factory?.url).toBe("/api/media/file/factory.jpg");
     expect(assets.route?.url).toBe("/api/media/file/route%20map.jpg");
   });

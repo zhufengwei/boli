@@ -1,6 +1,6 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { HomePage } from "@/components/home/HomePage";
@@ -135,6 +135,89 @@ describe("CMS-driven homepage and site chrome", () => {
     );
     expect(screen.getByText("+1 555 0199")).toBeInTheDocument();
     expect(screen.getAllByText("CMS Address Street").length).toBeGreaterThan(0);
+  });
+
+  it("renders multiple hero slides as a carousel with manual controls and captions", async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <LanguageProvider
+        content={cmsContent}
+        assets={{
+          ...cmsAssets,
+          hero: undefined,
+          heroSlides: [
+            {
+              id: "1",
+              image: { url: "/api/media/file/hero-1.webp" },
+              alt: "First slide alt",
+              caption: "First slide caption",
+            },
+            {
+              id: "2",
+              image: { url: "/api/media/file/hero-2.webp" },
+              alt: "Second slide alt",
+              caption: "Second slide caption",
+            },
+          ],
+        }}
+        series={cmsSeries}
+      >
+        <HomePage />
+      </LanguageProvider>,
+    );
+
+    const slides = container.querySelectorAll(".hero-slide");
+    expect(slides).toHaveLength(2);
+    expect(slides[0]).toHaveClass("is-active");
+    expect(slides[1]).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getByText("First slide caption")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Next image" }));
+    expect(slides[1]).toHaveClass("is-active");
+    expect(screen.getByText("Second slide caption")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Previous image" }));
+    expect(slides[0]).toHaveClass("is-active");
+
+    await user.click(screen.getByRole("button", { name: "Go to image 2" }));
+    expect(slides[1]).toHaveClass("is-active");
+    expect(screen.getByRole("button", { name: "Go to image 2" })).toHaveAttribute(
+      "aria-current",
+      "true",
+    );
+  });
+
+  it("auto-advances hero carousel slides after the interval", () => {
+    vi.useFakeTimers();
+    try {
+      const { container } = render(
+        <LanguageProvider
+          content={cmsContent}
+          assets={{
+            ...cmsAssets,
+            hero: undefined,
+            heroSlides: [
+              { id: "1", image: { url: "/api/media/file/hero-1.webp" } },
+              { id: "2", image: { url: "/api/media/file/hero-2.webp" } },
+            ],
+          }}
+          series={cmsSeries}
+        >
+          <HomePage />
+        </LanguageProvider>,
+      );
+
+      const slides = container.querySelectorAll(".hero-slide");
+      expect(slides[0]).toHaveClass("is-active");
+
+      act(() => {
+        vi.advanceTimersByTime(5000);
+      });
+
+      expect(slides[1]).toHaveClass("is-active");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("switches CMS text to the Chinese locale content", async () => {
