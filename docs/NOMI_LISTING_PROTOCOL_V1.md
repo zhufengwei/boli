@@ -101,8 +101,8 @@
     {
       "id": "100",
       "slug": "cup-a",
-      "name": { "en": "Cup A", "zh": "Cup A" },
-      "summary": { "en": "Product summary", "zh": "Product summary" },
+      "name": { "en": "Cup A" },
+      "summary": { "en": "Product summary" },
       "categoryCode": "SC",
       "url": "https://www.example.com/products/cup-a",
       "imageUrl": "https://www.example.com/api/media/file/cup-a.png"
@@ -118,7 +118,7 @@
 说明：
 
 - 本地化文本使用 `{ "en": string, "zh": string }` 结构；只输出 CMS 中明确录入的语言字段。某一语言缺失时省略该语言键，不将另一语言内容复制为翻译。
-- 可选字段（如 `description`、`summary`、`imageUrl`、`contact`、`logoUrl`）在无内容时省略。
+- 可选字段（如 `description`、`summary`、`imageUrl`、`contact`、`logoUrl`）在无内容时省略。\n- `logoUrl`、分类 `imageUrl` 与产品 `imageUrl` 仅在对应媒体文件明确勾选「允许公开访问」时输出；未勾选或无法确认公开状态时一律省略 URL，避免 NOMI 收录到访客无法访问的私有媒体。
 - `site.contact` 仅在后台开启「收录公开销售联系方式」且站点已填写对应信息时出现。
 - `consent` 仅保留版本与授权时间，用于平台记录授权依据；归属方邮箱与名称不对外输出。
 - `includeProducts` 关闭时 `categories` 与 `products` 均为空数组。
