@@ -10,7 +10,7 @@ export const Inquiries: CollectionConfig = {
   },
   access: {
     // Anonymous submissions must use the validated/rate-limited Next.js endpoint.
-    create: () => false,
+    create: ({ req }) => Boolean(req.user),
     read: ({ req }) => Boolean(req.user),
     update: ({ req }) => Boolean(req.user),
     delete: ({ req }) => Boolean(req.user),
