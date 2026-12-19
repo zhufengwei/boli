@@ -30,6 +30,9 @@ const dirname = path.dirname(filename);
 export default buildConfig({
   admin: {
     user: Users.slug,
+    // 浏览器扩展（如沉浸式翻译）可能在 hydration 前向根 <html> 注入属性；
+    // 仅忽略根 <html> 自身的属性差异，不影响子节点的 hydration 校验。
+    suppressHydrationWarning: true,
     importMap: { baseDir: path.resolve(dirname) },
     meta: { titleSuffix: " · 鑫亿源玻璃" },
     components: {
