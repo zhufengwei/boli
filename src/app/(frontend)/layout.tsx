@@ -43,7 +43,7 @@ export default async function FrontendLayout({ children }: Readonly<{ children: 
     : null;
 
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body>
         {organizationJsonLd && (
           <script
