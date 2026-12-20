@@ -45,7 +45,7 @@ async function login() {
   return body.token as string;
 }
 
-function fileForm(fileName: string, mimeType: string, bytes: Uint8Array, fields: Record<string, string>) {
+function fileForm(fileName: string, mimeType: string, bytes: Uint8Array, fields: Record<string, unknown>) {
   const form = new FormData();
   const arrayBuffer = new ArrayBuffer(bytes.byteLength);
   new Uint8Array(arrayBuffer).set(bytes);
@@ -54,7 +54,7 @@ function fileForm(fileName: string, mimeType: string, bytes: Uint8Array, fields:
   return form;
 }
 
-async function upload(collection: "media" | "factory-files", token: string, fileName: string, mimeType: string, bytes: Uint8Array, fields: Record<string, string>): Promise<UploadedDocument> {
+async function upload(collection: "media" | "factory-files", token: string, fileName: string, mimeType: string, bytes: Uint8Array, fields: Record<string, unknown>): Promise<UploadedDocument> {
   const response = await fetch(new URL(`/api/${collection}`, baseURL), {
     method: "POST",
     headers: { authorization: `JWT ${token}` },
@@ -99,7 +99,7 @@ async function assertAnonymousMutationDenied(collection: "media" | "factory-file
   await expectStatus(`Administrator must still read ${collection} after anonymous mutation attempts`, await fetch(new URL(`/api/${collection}/${id}`, baseURL), { headers: { authorization: `JWT ${token}` } }), 200);
 }
 
-async function assertAnonymousUploadDenied(collection: "media" | "factory-files", fileName: string, mimeType: string, bytes: Uint8Array, fields: Record<string, string>) {
+async function assertAnonymousUploadDenied(collection: "media" | "factory-files", fileName: string, mimeType: string, bytes: Uint8Array, fields: Record<string, unknown>) {
   const response = await fetch(new URL(`/api/${collection}`, baseURL), {
     method: "POST",
     body: fileForm(fileName, mimeType, bytes, fields),
@@ -107,8 +107,8 @@ async function assertAnonymousUploadDenied(collection: "media" | "factory-files"
   await expectDenied(`Anonymous ${collection} upload must be denied`, response);
 }
 
-async function assertPrivatePublicLifecycle(collection: "media" | "factory-files", token: string, fileName: string, mimeType: string, bytes: Uint8Array, fields: Record<string, string>) {
-  const doc = await upload(collection, token, fileName, mimeType, bytes, { ...fields, public: "false" });
+async function assertPrivatePublicLifecycle(collection: "media" | "factory-files", token: string, fileName: string, mimeType: string, bytes: Uint8Array, fields: Record<string, unknown>) {
+  const doc = await upload(collection, token, fileName, mimeType, bytes, { ...fields, public: false });
   const privateURL = String(doc.url);
   await expectDenied(`${collection} private file must deny anonymous access`, await requestFile(privateURL));
   await expectStatus(`${collection} private file must allow administrator access`, await requestFile(privateURL, token), 200);
@@ -149,7 +149,7 @@ async function main() {
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j7S8AAAAASUVORK5CYII=",
     "base64",
   ));
-  await assertAnonymousUploadDenied("media", "ci-anonymous-upload.png", "image/png", png, { alt: "Anonymous upload must be rejected", public: true as unknown as string });
+  await assertAnonymousUploadDenied("media", "ci-anonymous-upload.png", "image/png", png, { alt: "Anonymous upload must be rejected", public: true });
   const media = await upload("media", token, "ci-private-image.png", "image/png", png, {
     alt: "Disposable CI private image",
     public: "false",
