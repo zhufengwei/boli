@@ -260,8 +260,8 @@ async function main() {
   // image variants without checking in binary fixtures.
   const png = Uint8Array.from(await sharp({
     create: {
-      width: 64,
-      height: 64,
+      width: 2000,
+      height: 1200,
       channels: 4,
       background: { r: 32, g: 96, b: 64, alpha: 1 },
     },
