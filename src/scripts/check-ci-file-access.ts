@@ -1,3 +1,5 @@
+export {};
+
 const baseURL = process.env.CI_BASE_URL ?? "http://127.0.0.1:3210";
 const adminEmail = "ci-admin@example.invalid";
 const adminPassword = "ci-only-admin-password-not-for-production";
@@ -39,7 +41,9 @@ async function login() {
 
 function fileForm(fileName: string, mimeType: string, bytes: Uint8Array, fields: Record<string, string>) {
   const form = new FormData();
-  form.append("file", new Blob([bytes], { type: mimeType }), fileName);
+  const arrayBuffer = new ArrayBuffer(bytes.byteLength);
+  new Uint8Array(arrayBuffer).set(bytes);
+  form.append("file", new Blob([arrayBuffer], { type: mimeType }), fileName);
   for (const [key, value] of Object.entries(fields)) form.append(key, value);
   return form;
 }
