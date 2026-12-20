@@ -6,7 +6,7 @@ export const SiteSettings: GlobalConfig = {
   label: "网站信息",
   admin: { group: "网站管理" },
   access: {
-    read: () => true,
+    read: ({ req }) => Boolean(req.user),
     update: ({ req }) => Boolean(req.user),
   },
   fields: [
