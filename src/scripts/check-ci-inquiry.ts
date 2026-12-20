@@ -40,6 +40,50 @@ async function main() {
     throw new Error("Authenticated user endpoint returned the wrong account.");
   }
 
+  const anonymousUserCreate = await fetch(new URL("/api/users", baseURL), {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      email: "ci-unauthorized-admin@example.invalid",
+      password: "ci-only-unauthorized-password",
+      name: "Unauthorized Admin",
+    }),
+  });
+  if (anonymousUserCreate.status !== 403) {
+    throw new Error(`Anonymous administrator creation must be forbidden; received HTTP ${anonymousUserCreate.status}.`);
+  }
+
+  const invalidJson = await fetch(new URL("/api/inquiries", baseURL), {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-real-ip": "203.0.113.42" },
+    body: "{invalid-json",
+  });
+  if (invalidJson.status !== 400) {
+    throw new Error(`Malformed inquiry JSON must return HTTP 400; received HTTP ${invalidJson.status}.`);
+  }
+
+  const missingFields = await fetch(new URL("/api/inquiries", baseURL), {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-real-ip": "203.0.113.43" },
+    body: JSON.stringify({ name: "Incomplete Buyer" }),
+  });
+  if (missingFields.status !== 400) {
+    throw new Error(`Incomplete inquiry must return HTTP 400; received HTTP ${missingFields.status}.`);
+  }
+
+  const oversized = await fetch(new URL("/api/inquiries", baseURL), {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      "content-length": "20001",
+      "x-real-ip": "203.0.113.44",
+    },
+    body: "x".repeat(20001),
+  });
+  if (oversized.status !== 413) {
+    throw new Error(`Oversized inquiry must return HTTP 413; received HTTP ${oversized.status}.`);
+  }
+
   const email = `ci-inquiry-${Date.now()}@example.invalid`;
   const response = await fetch(new URL("/api/inquiries", baseURL), {
     method: "POST",
