@@ -52,6 +52,9 @@ jobs:
           await client.end()
           NODE
 
+      - name: Initialize Payload schema and bootstrap first admin on disposable PostgreSQL
+        run: NODE_ENV=development npx payload run src/scripts/ci-db-bootstrap.ts
+
       - name: Lint
         run: npm run lint
 
@@ -88,3 +91,4 @@ jobs:
           fi
           node scripts/check-footer-credit.mjs http://127.0.0.1:3210
           node scripts/check-nomi-listing.mjs http://127.0.0.1:3210 --allow-unavailable
+          NODE_ENV=production npx payload run src/scripts/check-ci-inquiry.ts
