@@ -35,6 +35,7 @@ export const Media: CollectionConfig = {
       "媒体库按文件夹管理。新旧图片均默认不对访客公开；只有明确勾选「允许公开访问」后访客才能通过媒体 API 读取。升级后请逐项确认需要展示的历史网站图片并勾选公开。请勿将内部验厂底稿、客户资料或含个人信息的图片设为公开。",
   },
   folders: true,
+  defaultSort: "-createdAt",
   hooks: {
     beforeChange: [ensureMediaFolder],
   },
