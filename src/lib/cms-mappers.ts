@@ -583,7 +583,7 @@ function resolveImage(row: RawDoc, prefix: string): FactoryImageAsset | undefine
   if (source === "upload") return toImage(row[`${prefix}Upload`]);
 
   // Legacy records without a source selector retain their historical fallback.
-  return toImage(row[`${prefix}Upload`) ?? toExternalImage(externalUrl);
+  return toImage(row[`${prefix}Upload`]) ?? toExternalImage(externalUrl);
 }
 
 function toVideoEmbedUrl(raw: string): string | undefined {
