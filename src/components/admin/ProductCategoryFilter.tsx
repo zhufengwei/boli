@@ -1,5 +1,6 @@
 import config from "@payload-config";
 import { getPayload } from "payload";
+import { collectAllPages, relationId, type PaginatedResult } from "@/lib/product-category-counts";
 import {
   ProductCategoryFilterBar,
   type ProductCategoryFilterItem,
@@ -14,36 +15,6 @@ type CategoryRow = {
 type ProductRow = {
   series?: number | string | { id: number | string } | null;
 };
-
-type PaginatedResult<T> = {
-  docs: T[];
-  totalPages: number;
-  totalDocs: number;
-};
-
-/**
- * Read every page instead of silently truncating counts at Payload's page limit.
- * Keep the page size bounded so large catalogues do not create one oversized query.
- */
-async function collectAllPages<T>(
-  fetchPage: (page: number) => Promise<PaginatedResult<T>>,
-): Promise<{ docs: T[]; totalDocs: number }> {
-  const firstPage = await fetchPage(1);
-  const docs = [...firstPage.docs];
-
-  for (let page = 2; page <= firstPage.totalPages; page += 1) {
-    const result = await fetchPage(page);
-    docs.push(...result.docs);
-  }
-
-  return { docs, totalDocs: firstPage.totalDocs };
-}
-
-function relationId(value: ProductRow["series"]): string | null {
-  if (value === null || value === undefined) return null;
-  if (typeof value === "object") return String(value.id);
-  return String(value);
-}
 
 export async function ProductCategoryFilter() {
   let categories: ProductCategoryFilterItem[];
