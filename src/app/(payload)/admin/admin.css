@@ -278,11 +278,11 @@
 /* Admin workbench: readable, compact and responsive Payload workspace.       */
 /* -------------------------------------------------------------------------- */
 :root {
-  --boli-admin-ink: #252923;
-  --boli-admin-muted: #73786f;
-  --boli-admin-line: #e7e8e2;
-  --boli-admin-paper: #fbfbf8;
-  --boli-admin-accent: #657451;
+  --boli-admin-ink: var(--theme-elevation-1000, #252923);
+  --boli-admin-muted: var(--theme-elevation-600, #73786f);
+  --boli-admin-line: var(--theme-elevation-150, #e7e8e2);
+  --boli-admin-paper: var(--theme-elevation-50, #fbfbf8);
+  --boli-admin-accent: var(--theme-success-600, #657451);
 }
 
 .template-default,
@@ -472,7 +472,7 @@
   flex: none;
   place-items: center;
   border-radius: 8px;
-  background: #f1f2ec;
+  background: var(--theme-elevation-100, #f1f2ec);
   color: var(--boli-admin-accent);
   font-size: 11px;
   font-weight: 700;
