@@ -553,26 +553,37 @@ function toFileAsset(
 
 function resolveFile(row: RawDoc, prefix: string): FactoryFileAsset | undefined {
   const source = getString(row, `${prefix}Source`);
+  const externalUrl = row[`${prefix}ExternalUrl`];
+
+  // Respect the editor's explicit source choice; do not fall back to stale
+  // external URLs when an uploaded file is private or missing.
   if (source === "external") {
-    const external = toExternalUrl(row[`${prefix}ExternalUrl`]);
-    if (external) return { url: external };
+    const external = toExternalUrl(externalUrl);
+    return external ? { url: external } : undefined;
   }
-  const upload = toFileAsset(row[`${prefix}Upload`], "factory-files");
-  if (upload) return upload;
-  const external = toExternalUrl(row[`${prefix}ExternalUrl`]);
-  if (external) return { url: external };
-  return undefined;
+  if (source === "upload") {
+    return toFileAsset(row[`${prefix}Upload`], "factory-files");
+  }
+
+  // Legacy records without a source selector retain their historical fallback.
+  return (
+    toFileAsset(row[`${prefix}Upload`], "factory-files") ??
+    (() => {
+      const external = toExternalUrl(externalUrl);
+      return external ? { url: external } : undefined;
+    })()
+  );
 }
 
 function resolveImage(row: RawDoc, prefix: string): FactoryImageAsset | undefined {
   const source = getString(row, `${prefix}Source`);
-  if (source === "external") {
-    const external = toExternalImage(row[`${prefix}ExternalUrl`]);
-    if (external) return external;
-  }
-  const upload = toImage(row[`${prefix}Upload`]);
-  if (upload) return upload;
-  return toExternalImage(row[`${prefix}ExternalUrl`]);
+  const externalUrl = row[`${prefix}ExternalUrl`];
+
+  if (source === "external") return toExternalImage(externalUrl);
+  if (source === "upload") return toImage(row[`${prefix}Upload`]);
+
+  // Legacy records without a source selector retain their historical fallback.
+  return toImage(row[`${prefix}Upload`) ?? toExternalImage(externalUrl);
 }
 
 function toVideoEmbedUrl(raw: string): string | undefined {
