@@ -740,7 +740,7 @@ describe("CMS content mappers", () => {
       {
         id: "5",
         title: "Lab photo",
-        image: { url: "/api/media/file/lab.jpg" },
+        image: { url: "/api/media/file/lab.jpg", public: true },
         description: "Lab",
         location: "Zhucheng",
         takenAt: "2026-12",
