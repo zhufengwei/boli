@@ -4,7 +4,16 @@ import { localizedText, localizedTextarea, imageUpload } from "./fields";
 export const Homepage: GlobalConfig = {
   slug: "homepage",
   label: "首页内容",
-  admin: { group: "网站管理" },
+  admin: {
+    group: "网站管理",
+    description:
+      "维护前台首页（/）的内容：首屏文案与轮播图、企业简介、产品系列区文案、工厂与生产、质量与合规、出口市场与路线图、联系区文案；图片字段留空时保持默认示意图。中英文内容分别保存、互不覆盖；请使用右上角「语言环境」在 English / 简体中文之间切换后分别填写并点击「保存」。",
+    components: {
+      elements: {
+        beforeDocumentControls: ["@/components/admin/LocaleNotice#LocaleNotice"],
+      },
+    },
+  },
   access: {
     read: () => true,
     update: ({ req }) => Boolean(req.user),

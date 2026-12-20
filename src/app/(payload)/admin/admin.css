@@ -358,3 +358,33 @@
   font-size: 14px;
   color: var(--theme-elevation-500, #777);
 }
+
+/* 后台双语内容提示：明确当前编辑语言与切换方式。 */
+.locale-edit-notice {
+  display: flex;
+  flex: 1 1 420px;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  min-width: 0;
+  margin: 0 16px 0 0;
+  padding: 7px 12px;
+  border: 1px solid var(--theme-warning-300, #e6c56b);
+  border-radius: 8px;
+  background: var(--theme-warning-50, #fff9e8);
+  color: var(--theme-elevation-800, #222);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.locale-edit-notice__current {
+  white-space: nowrap;
+}
+
+.locale-edit-notice__current strong {
+  font-weight: 600;
+}
+
+.locale-edit-notice__hint {
+  color: var(--theme-elevation-600, #555);
+}

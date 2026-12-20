@@ -8,7 +8,12 @@ export const Compliance: GlobalConfig = {
   admin: {
     group: "网站管理",
     description:
-      "统一维护工厂页与质量页共用的认证体系证书、产品检测报告、验厂报告与出口标准。这里维护一次，两个页面同步展示；每项可设置缩略图/文件的上传或外部链接，并单独控制是否在两个页面显示。",
+      "统一维护工厂页与质量页共用的认证体系证书、产品检测报告、验厂报告与出口标准。这里维护一次，两个页面同步展示；每项可设置缩略图/文件的上传或外部链接，并单独控制是否在两个页面显示。中英文文案分别保存；请使用右上角「语言环境」在 English / 简体中文之间切换后分别填写并点击「保存」。",
+    components: {
+      elements: {
+        beforeDocumentControls: ["@/components/admin/LocaleNotice#LocaleNotice"],
+      },
+    },
   },
   access: {
     read: () => true,

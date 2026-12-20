@@ -4,7 +4,16 @@ import { localizedText, localizedTextarea, imageUpload } from "./fields";
 export const SiteSettings: GlobalConfig = {
   slug: "site-settings",
   label: "网站信息",
-  admin: { group: "网站管理" },
+  admin: {
+    group: "网站管理",
+    description:
+      "维护网站通用信息：品牌字标/副标题、SEO 标题与描述、Logo、企业中英文名称、地址、主要港口、主营产品、经营范围、合作方式、销售联系方式及页脚文案。中英文内容分别保存、互不覆盖；请使用右上角「语言环境」在 English / 简体中文之间切换后分别填写并点击「保存」。",
+    components: {
+      elements: {
+        beforeDocumentControls: ["@/components/admin/LocaleNotice#LocaleNotice"],
+      },
+    },
+  },
   access: {
     read: () => true,
     update: ({ req }) => Boolean(req.user),
