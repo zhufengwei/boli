@@ -5,7 +5,8 @@ export const SitePages: CollectionConfig = {
   labels: { singular: "站点页面", plural: "站点页面" },
   admin: { useAsTitle: "title", group: "网站管理" },
   access: {
-    read: () => true,
+    read: ({ req }) =>
+      req.user ? true : { published: { equals: true } },
     create: ({ req }) => Boolean(req.user),
     update: ({ req }) => Boolean(req.user),
     delete: ({ req }) => Boolean(req.user),
