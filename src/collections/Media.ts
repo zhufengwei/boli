@@ -40,6 +40,9 @@ export const Media: CollectionConfig = {
   },
   access: {
     read: ({ req }) => (req.user ? true : { public: { equals: true } }),
+    create: ({ req }) => Boolean(req.user),
+    update: ({ req }) => Boolean(req.user),
+    delete: ({ req }) => Boolean(req.user),
   },
   upload: {
     staticDir: "media",
