@@ -50,7 +50,7 @@ function fileForm(fileName: string, mimeType: string, bytes: Uint8Array, fields:
   const arrayBuffer = new ArrayBuffer(bytes.byteLength);
   new Uint8Array(arrayBuffer).set(bytes);
   form.append("file", new Blob([arrayBuffer], { type: mimeType }), fileName);
-  for (const [key, value] of Object.entries(fields)) form.append(key, value);
+  form.append("_payload", JSON.stringify(fields));
   return form;
 }
 
@@ -153,10 +153,7 @@ async function main() {
   await expectDenied("Revoked Media card variant must deny anonymous access", await requestFile(String(cardURL)));
   await expectDenied("Revoked Media wide variant must deny anonymous access", await requestFile(String(wideURL)));
 
-  const pdf = Uint8Array.from(Buffer.from("%PDF-1.4
-1 0 obj<</Type/Catalog>>endobj
-trailer<</Root 1 0 R>>
-%%EOF", "utf8"));
+  const pdf = Uint8Array.from(Buffer.from("255044462d312e340a312030206f626a3c3c2f547970652f436174616c6f673e3e656e646f626a0a747261696c65723c3c2f526f6f742031203020523e3e0a2525454f46", "hex"));
   await assertPrivatePublicLifecycle("factory-files", token, "ci-private-report.pdf", "application/pdf", pdf, {
     title: "Disposable CI private PDF",
     kind: "report",
