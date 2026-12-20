@@ -112,7 +112,8 @@ function normalizeFactValue(
 
 function toImage(value: unknown): CmsImage | undefined {
   const doc = asObject(value);
-  if (!doc) return undefined;
+  // The frontend uses these URLs anonymously; never emit a private media asset.
+  if (!doc || doc.public !== true) return undefined;
 
   const rawUrl = typeof doc.url === "string" ? doc.url : undefined;
   let url: string | undefined;
@@ -524,7 +525,8 @@ function toFileAsset(
   collection: "media" | "factory-files" = "factory-files",
 ): FactoryFileAsset | undefined {
   const doc = asObject(value);
-  if (!doc) return undefined;
+  // Public page mappers must not render links to private uploaded documents.
+  if (!doc || doc.public !== true) return undefined;
   const filename = getString(doc, "filename");
   const rawUrl = getString(doc, "url");
   let url: string | undefined;
