@@ -5,9 +5,11 @@ export const Inquiries: CollectionConfig = {
   labels: { singular: "询盘", plural: "询盘记录" },
   admin: {
     useAsTitle: "name",
-    defaultColumns: ["name", "company", "country", "models", "status", "createdAt"],
+    defaultColumns: ["status", "name", "company", "country", "email", "models", "quantity", "createdAt"],
     group: "客户询盘",
+    description: "按最新提交时间查看客户需求。建议先核对国家、公司、产品型号和数量，再更新处理状态；客户联系方式与需求内容仅用于业务跟进。",
   },
+  defaultSort: "-createdAt",
   access: {
     // Anonymous submissions must use the validated/rate-limited Next.js endpoint.
     create: ({ req }) => Boolean(req.user),
@@ -30,6 +32,7 @@ export const Inquiries: CollectionConfig = {
     {
       name: "status",
       type: "select",
+      admin: { position: "sidebar", description: "处理后及时更新状态，便于团队识别待跟进询盘。" },
       label: "处理状态",
       defaultValue: "new",
       options: [

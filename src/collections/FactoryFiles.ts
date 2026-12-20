@@ -10,6 +10,7 @@ export const FactoryFiles: CollectionConfig = {
     description:
       "上传工厂视频、认证体系证书、检测报告、验厂报告等。文件默认仅管理员可读取；只有明确允许对外展示的证书或报告，才勾选「允许公开访问」。请勿将客户合同、内部验厂底稿或个人信息文件设为公开。",
   },
+  defaultSort: "-createdAt",
   access: {
     read: ({ req }) =>
       req.user ? true : { public: { equals: true } },
