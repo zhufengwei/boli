@@ -15,8 +15,7 @@ describe("FactoryFiles public read access", () => {
   it("keeps the public flag disabled by default", () => {
     const publicField = FactoryFiles.fields?.find(
       (field) => "name" in field && field.name === "public",
-    );
-    expect(publicField).toBeDefined();
-    expect("defaultValue" in (publicField ?? {}) ? publicField.defaultValue : undefined).toBe(false);
+    ) as unknown as { defaultValue?: unknown } | undefined;
+    expect(publicField?.defaultValue).toBe(false);
   });
 });
