@@ -3,11 +3,11 @@ import { autoSlugFromName } from "../lib/slug";
 
 export const Products: CollectionConfig = {
   slug: "products",
+  defaultSort: "-updatedAt",
   labels: { singular: "产品", plural: "产品管理" },
   admin: {
     useAsTitle: "name",
     defaultColumns: ["heroImage", "name", "series", "published", "featured", "updatedAt"],
-    defaultSort: "-updatedAt",
     group: "产品中心",
     components: {
       beforeList: ["@/components/admin/ProductCategoryFilter#ProductCategoryFilter"],
