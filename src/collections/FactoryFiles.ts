@@ -10,6 +10,7 @@ export const FactoryFiles: CollectionConfig = {
     description:
       "上传工厂视频、认证体系证书、检测报告 PDF、验厂报告 PDF、出口标准文件等。工厂页面中的各文件字段既可以直接引用这里上传的文件，也可以切换为填写外部链接。",
   },
+  defaultSort: "-createdAt",
   access: { read: () => true },
   upload: {
     staticDir: "media/factory-files",

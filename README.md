@@ -56,7 +56,7 @@ Next.js 15 + React 19 + Payload CMS 3.75 + PostgreSQL 16。前台面向海外客
 ```bash
 npm run lint       # ESLint（Next.js core-web-vitals + TypeScript）
 npm run typecheck  # tsc --noEmit
-npm test           # Vitest + Testing Library（114 个测试）
+npm test           # Vitest + Testing Library（117 个测试）
 npm run build      # Next.js 生产构建（含 78 个型号详情路由，按需动态渲染）
 npm run check:footer-credit -- http://localhost:3200  # 可选：校验运行中站点页脚的固定技术支持署名与链接
 npm run check:nomi-listing -- http://localhost:3200   # 可选：校验诺米收录公开接口、well-known 重写与首页 Organization JSON-LD

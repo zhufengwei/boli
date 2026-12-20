@@ -5,10 +5,12 @@ export const Inquiries: CollectionConfig = {
   labels: { singular: "询盘", plural: "询盘记录" },
   admin: {
     useAsTitle: "name",
-    defaultColumns: ["name", "company", "country", "models", "status", "createdAt"],
+    defaultColumns: ["status", "name", "company", "country", "email", "models", "quantity", "createdAt"],
     group: "客户询盘",
-    description: "询盘来自网站表单，后台以文本方式只读展示；在此仅可更新处理状态。",
+    description:
+      "询盘来自网站表单，后台以文本方式只读展示；在此仅可更新处理状态。列表按最新提交时间显示，建议先核对国家、公司、产品型号和数量，再更新处理状态；客户联系方式与需求内容仅用于业务跟进。",
   },
+  defaultSort: "-createdAt",
   access: {
     // 询盘只由网站表单接口写入；后台不提供手动创建，避免绕过校验或意外录入。
     create: () => false,
@@ -41,6 +43,7 @@ export const Inquiries: CollectionConfig = {
     {
       name: "status",
       type: "select",
+      admin: { position: "sidebar", description: "处理后及时更新状态，便于团队识别待跟进询盘。" },
       label: "处理状态",
       defaultValue: "new",
       options: [
