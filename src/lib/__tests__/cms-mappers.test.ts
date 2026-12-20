@@ -526,7 +526,7 @@ describe("CMS content mappers", () => {
           brand: "Brand X",
           model: "Model 1",
           imageSource: "upload",
-          imageUpload: { id: 16, url: "/api/media/file/line.jpg" },
+          imageUpload: { id: 16, public: true, url: "/api/media/file/line.jpg" },
         },
       ],
       productionTypes: [
