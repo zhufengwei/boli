@@ -63,6 +63,26 @@ async function login() {
   return body.token as string;
 }
 
+async function createAdminDocument(collection: string, token: string, data: Record<string, unknown>, query = "") {
+  const response = await fetch(new URL(`/api/${collection}${query}`, baseURL), {
+    method: "POST",
+    headers: { authorization: `JWT ${token}`, "content-type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  if (!response.ok) {
+    throw new Error(`Administrator fixture creation for ${collection} failed with HTTP ${response.status}: ${await response.text()}`);
+  }
+  const body = await response.json();
+  const doc = body.doc ?? body;
+  if (!doc.id) throw new Error(`Administrator fixture creation for ${collection} returned no ID.`);
+  return doc as { id: string | number };
+}
+
+async function expectAnonymousDocumentReadDenied(collection: string, id: string | number, query = "") {
+  const response = await fetch(new URL(`/api/${collection}/${id}${query}`, baseURL));
+  await expectDenied(`Anonymous ${collection} document read must be denied`, response);
+}
+
 function fileForm(fileName: string, mimeType: string, bytes: Uint8Array, fields: Record<string, unknown>) {
   const form = new FormData();
   const arrayBuffer = new ArrayBuffer(bytes.byteLength);
@@ -177,6 +197,52 @@ async function assertPrivatePublicLifecycle(collection: "media" | "factory-files
 async function main() {
   assertCiDatabase();
   const token = await login();
+
+  const visibleSeries = await createAdminDocument("product-series", token, {
+    code: "CI-PUBLIC",
+    name: "CI Public Category",
+    visible: true,
+  }, "?locale=en");
+  const hiddenSeries = await createAdminDocument("product-series", token, {
+    code: "CI-HIDDEN",
+    name: "CI Hidden Category",
+    visible: false,
+  }, "?locale=en");
+  const draftProduct = await createAdminDocument("products", token, {
+    name: "CI Draft Product",
+    slug: "ci-draft-product",
+    series: visibleSeries.id,
+    published: false,
+    _status: "draft",
+  }, "?draft=true");
+  const publishedProduct = await createAdminDocument("products", token, {
+    name: "CI Published Product",
+    slug: "ci-published-product",
+    series: visibleSeries.id,
+    published: true,
+    _status: "published",
+  });
+  const draftPage = await createAdminDocument("site-pages", token, {
+    title: "CI Draft Page",
+    slug: "ci-draft-page",
+    published: false,
+  });
+  const publishedPage = await createAdminDocument("site-pages", token, {
+    title: "CI Published Page",
+    slug: "ci-published-page",
+    published: true,
+  });
+
+  await expectAnonymousDocumentReadDenied("products", draftProduct.id, "?draft=true");
+  await expectStatus("Anonymous published product read", await fetch(new URL(`/api/products/${publishedProduct.id}`, baseURL)), 200);
+  await expectStatus("Administrator draft product read", await fetch(new URL(`/api/products/${draftProduct.id}?draft=true`, baseURL), { headers: { authorization: `JWT ${token}` } }), 200);
+  await expectAnonymousDocumentReadDenied("product-series", hiddenSeries.id, "?locale=en");
+  await expectStatus("Anonymous visible product category read", await fetch(new URL(`/api/product-series/${visibleSeries.id}?locale=en`, baseURL)), 200);
+  await expectAnonymousDocumentReadDenied("site-pages", draftPage.id);
+  await expectStatus("Anonymous published site page read", await fetch(new URL(`/api/site-pages/${publishedPage.id}`, baseURL)), 200);
+  for (const collection of ["categories", "media-categories", "model-images"]) {
+    await expectDenied(`Anonymous legacy ${collection} reads must be denied`, await fetch(new URL(`/api/${collection}`, baseURL)));
+  }
 
   for (const collection of ["products", "product-series", "site-pages", "categories", "media-categories", "model-images"]) {
     await expectAnonymousCreateDenied(collection);
