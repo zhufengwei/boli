@@ -34,12 +34,10 @@ function NavChevron() {
 function ProductsNavItem({
   variant,
   onHome,
-  panelOpen = true,
   onNavigate,
 }: {
   variant: "desktop" | "mobile";
   onHome: boolean;
-  panelOpen?: boolean;
   onNavigate: () => void;
 }) {
   const pathname = usePathname();
@@ -320,7 +318,6 @@ export function Header() {
                 key={item.key + "-" + pathname + "-" + (menuOpen ? "open" : "closed")}
                 variant="mobile"
                 onHome={onHome}
-                panelOpen={menuOpen}
                 onNavigate={closeMenu}
               />
             ) : (
