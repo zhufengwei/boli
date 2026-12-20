@@ -1,6 +1,6 @@
 # 鑫亿源玻璃官网（ZHUCHENG XINTYIYUAN GLASS PRODUCTS CO., LTD）
 
-Next.js 15 + React 19 + Payload CMS 3.75 + PostgreSQL 16。前台面向海外客户，默认英文，支持完整中英文切换；后台用于维护产品系列、产品款式、网站内容、媒体文件夹、页面和询盘。
+Next.js 16.4.5 + React 19 + Payload CMS 3.97.0 + PostgreSQL 16。前台面向海外客户，默认英文，支持完整中英文切换；后台用于维护产品系列、产品款式、网站内容、媒体文件夹、页面和询盘。
 
 ## 当前版本说明（首页改版）
 
