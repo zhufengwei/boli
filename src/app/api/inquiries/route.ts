@@ -18,7 +18,7 @@ const requestWindows = new Map<string, { count: number; resetAt: number }>();
  * omitting the trusted header cannot bypass the process-local limiter.
  * Never trust x-forwarded-for unless the proxy explicitly sanitizes it.
  */
-function getClientKey(request: Request): string | undefined {
+function getClientKey(request: Request): string {
   const trustedIp = request.headers.get("x-real-ip")?.trim();
   return trustedIp && !trustedIp.includes(",") ? trustedIp : "unresolved-client";
 }
