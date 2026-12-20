@@ -63,6 +63,14 @@ function fileForm(fileName: string, mimeType: string, bytes: Uint8Array, fields:
   return form;
 }
 
+async function expectAnonymousUploadDenied(collection: "media" | "factory-files", fileName: string, mimeType: string, bytes: Uint8Array, fields: Record<string, unknown>) {
+  const response = await fetch(new URL(`/api/${collection}`, baseURL), {
+    method: "POST",
+    body: fileForm(fileName, mimeType, bytes, fields),
+  });
+  await expectDenied(`Anonymous ${collection} upload must be denied`, response);
+}
+
 async function upload(collection: "media" | "factory-files", token: string, fileName: string, mimeType: string, bytes: Uint8Array, fields: Record<string, unknown>): Promise<UploadedDocument> {
   const response = await fetch(new URL(`/api/${collection}`, baseURL), {
     method: "POST",
@@ -176,6 +184,7 @@ async function main() {
     "base64",
   ));
   await assertAnonymousUploadDenied("media", "ci-anonymous-upload.png", "image/png", png, { alt: "Anonymous upload must be rejected", public: true });
+  await expectAnonymousUploadDenied("media", "ci-anonymous-upload.png", "image/png", png, { alt: "Anonymous upload must be rejected", public: true });
   const media = await upload("media", token, "ci-private-image.png", "image/png", png, {
     alt: "Disposable CI private image",
     public: "false",
@@ -218,6 +227,7 @@ async function main() {
 
   const pdf = Uint8Array.from(Buffer.from("255044462d312e340a312030206f626a3c3c2f547970652f436174616c6f673e3e656e646f626a0a747261696c65723c3c2f526f6f742031203020523e3e0a2525454f46", "hex"));
   await assertAnonymousUploadDenied("factory-files", "ci-anonymous-report.pdf", "application/pdf", pdf, { title: "Anonymous upload must be rejected", kind: "report", public: true });
+  await expectAnonymousUploadDenied("factory-files", "ci-anonymous-report.pdf", "application/pdf", pdf, { title: "Anonymous upload must be rejected", kind: "report", public: true });
   await assertPrivatePublicLifecycle("factory-files", token, "ci-private-report.pdf", "application/pdf", pdf, {
     title: "Disposable CI private PDF",
     kind: "report",
