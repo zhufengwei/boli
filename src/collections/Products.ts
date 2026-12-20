@@ -19,10 +19,8 @@ export const Products: CollectionConfig = {
       req.user
         ? true
         : {
-            and: [
-              { _status: { equals: "published" } },
-              { published: { equals: true } },
-            ],
+            _status: { equals: "published" },
+            published: { equals: true },
           },
     create: ({ req }) => Boolean(req.user),
     update: ({ req }) => Boolean(req.user),
