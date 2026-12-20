@@ -77,7 +77,7 @@ npm run check:nomi-listing -- http://localhost:3200   # 可选：校验诺米收
 - 旧版「产品型号图」（`model-images`）功能已停用并从后台菜单与前台静态型号页移除（不再显示型号图片或“待上传”占位）；集合仅以隐藏状态保留以免破坏性删表。
 - 后台默认简体中文界面（Payload i18n `zh`，回退语言 `zh`，同时保留英文选项）；集合、字段、状态选项与导航分组均已使用中文标签。后台导航按「产品中心」（产品系列）、「网站管理」（站点页面、首页内容、网站信息）、「媒体库」（媒体库）、「客户询盘」（询盘记录）、「系统设置」（管理员）分组排序；可在「账号 → Payload 设置 → 语言」切换 English。
 - `Inquiries` 新增字段：`interest`、`models`、`quantity`、`language`；保留原有 `product` 合并字段兼容旧数据。匿名询盘只能通过 `/api/inquiries` 校验与限流后写入；Payload 集合直接创建仅允许已登录后台用户，避免封禁后台管理员手动补录询盘。应用内限流是单进程尽力防护：只信任由反向代理覆盖写入的 `x-real-ip`，不信任 `x-forwarded-for`；未提供可信 IP 时会落入独立的共享兜底桶，避免通过省略该请求头绕过进程内限流；该兜底桶会让未识别来源的访客共享额度，因此反向代理必须覆盖写入可信 x-real-ip。应用内 Map 仍是单进程尽力防护，多实例或正式公网部署必须同时在 Cloudflare / 反向代理层配置共享限流，不能把进程内 Map 当作全局防刷方案。
-- 新增全局字段与本地化表属于 Payload 数据库结构变更：部署到已有数据库时需按项目既有 Payload/PostgreSQL 流程同步 schema（开发环境 `push` 或生成并执行 migration）。
+- 新增全局字段与本地化表属于 Payload 数据库结构变更。当前仓库尚未提交 `src/migrations` 基线/迁移文件，因此禁止将当前代码直接部署到已有数据库，也禁止对生产库执行 schema push。开发阶段仅允许在一次性、可丢弃的开发数据库使用 Payload 默认 push；生产上线前必须基于目标数据库当前 schema/history 的备份副本生成并审查 Payload migration（`npm run payload migrate:create`），在独立 PostgreSQL 16 副本完成迁移应用、数据完整性和恢复演练，再通过受控发布流程执行 `npm run payload migrate`。
 - 首页、网站信息、产品系列与产品已接入 CMS 动态读取（前台布局 `dynamic = "force-dynamic"`，后台保存后刷新前台即可生效）；旧版 78 个静态型号目录与详情页仍保留在 `src/lib/catalog.ts` 中作兼容，产品已要求归属产品系列，未关联产品或旧型号时如实显示“型号代码请在询盘时确认”。
 
 ## Docker 部署
