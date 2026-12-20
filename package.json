@@ -52,6 +52,8 @@
   "overrides": {
     "next": {
       "postcss": "^8.5.35"
-    }
+    },
+    "happy-dom": "^21.0.4",
+    "dompurify": "^3.4.19"
   }
 }
