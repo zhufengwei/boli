@@ -77,7 +77,7 @@ npm run check:nomi-listing -- http://localhost:3200   # 可选：校验诺米收
 - 旧版「产品型号图」（`model-images`）功能已停用并从后台菜单与前台静态型号页移除（不再显示型号图片或“待上传”占位）；集合仅以隐藏状态保留以免破坏性删表。
 - 后台默认简体中文界面（Payload i18n `zh`，回退语言 `zh`，同时保留英文选项）；集合、字段、状态选项与导航分组均已使用中文标签。后台导航按「产品中心」（产品系列）、「网站管理」（站点页面、首页内容、网站信息）、「媒体库」（媒体库）、「客户询盘」（询盘记录）、「系统设置」（管理员）分组排序；可在「账号 → Payload 设置 → 语言」切换 English。
 - `Inquiries` 新增字段：`interest`、`models`、`quantity`、`language`；保留原有 `product` 合并字段兼容旧数据。匿名询盘只能通过 `/api/inquiries` 校验与限流后写入；Payload 集合直接创建仅允许已登录后台用户，避免封禁后台管理员手动补录询盘。应用内限流是单进程尽力防护：只信任由反向代理覆盖写入的 `x-real-ip`，不信任 `x-forwarded-for`；未提供可信 IP 时会落入独立的共享兜底桶，避免通过省略该请求头绕过进程内限流；该兜底桶会让未识别来源的访客共享额度，因此反向代理必须覆盖写入可信 x-real-ip。应用内 Map 仍是单进程尽力防护，多实例或正式公网部署必须同时在 Cloudflare / 反向代理层配置共享限流，不能把进程内 Map 当作全局防刷方案。
-- 新增全局字段与本地化表属于 Payload 数据库结构变更。**当前仓库尚未建立并验收可重复执行的版本化 Payload migration 流程**；不要把开发环境 schema push 当作生产迁移方案。CI 中的 PostgreSQL 16 目前只验证临时数据库可连接，尚未初始化 Payload schema，也未验证管理员、上传文件 HTTP 权限或询盘持久化。生产数据库不得由 CI、测试脚本或未经审核的 schema push 操作。相关集成验收跟踪见 [Issue #26](https://github.com/zhufengwei/boli/issues/26)。
+- 新增全局字段与本地化表属于 Payload 数据库结构变更。**当前仓库尚未建立并验收可重复执行的版本化 Payload migration 流程**；不要把开发环境 schema push 当作生产迁移方案。CI 中的 PostgreSQL 16 已验证临时数据库连接、Payload 开发模式 schema 初始化，以及首次管理员创建与数据库回读；后续真实 HTTP 管理员登录/会话与询盘持久化检查已加入流水线，但仍须以对应最新提交的完整 CI 通过记录为准。Media / FactoryFiles 原图、生成尺寸、PDF 与视频的匿名 HTTP 私有/公开访问及撤销公开后的即时拒绝仍未完成。生产数据库不得由 CI、测试脚本或未经审核的 schema push 操作。相关集成验收跟踪见 [Issue #26](https://github.com/zhufengwei/boli/issues/26)。
 - 首页、网站信息、产品系列与产品已接入 CMS 动态读取（前台布局 `dynamic = "force-dynamic"`，后台保存后刷新前台即可生效）；旧版 78 个静态型号目录与详情页仍保留在 `src/lib/catalog.ts` 中作兼容，产品已要求归属产品系列，未关联产品或旧型号时如实显示“型号代码请在询盘时确认”。
 
 ## Docker 部署
