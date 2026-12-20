@@ -226,9 +226,27 @@ describe("CMS content mappers", () => {
         filename: "internal-workshop.jpg",
         url: "/api/media/file/internal-workshop.jpg",
       },
-      heroImageExternalUrl: "https://private.example.com/internal-workshop.jpg",
     });
     expect(product?.heroImage).toBeUndefined();
+
+    const factory = mapFactoryPage({
+      gallery: [
+        {
+          id: 94,
+          visible: true,
+          title: "Internal workshop photo",
+          imageSource: "upload",
+          imageUpload: {
+            id: 95,
+            public: false,
+            filename: "internal-workshop.jpg",
+            url: "/api/media/file/internal-workshop.jpg",
+          },
+          imageExternalUrl: "https://private.example.com/internal-workshop.jpg",
+        },
+      ],
+    });
+    expect(factory).toEqual({});
 
     const compliance = mapSharedCompliance({
       certifications: [
