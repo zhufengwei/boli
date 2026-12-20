@@ -25,7 +25,7 @@ export function LocaleNotice() {
         当前编辑内容语言：<strong>{label}</strong>
       </span>
       <span className="locale-edit-notice__hint">
-        中英文内容分别保存、互不覆盖；保存后只更新{currentInSentence}页面。要修改{otherInSentence}内容，请点击右上角「语言环境」切换为{otherInSentence}后填写，并再次点击「保存」。
+        中英文文案字段分别保存、互不覆盖；未区分语言的通用字段（如图片/文件、联系方式、企业名称、显示开关等）由中英文页面共用，保存后两边同时生效。当前仅编辑{currentInSentence}文案；要修改{otherInSentence}文案，请点击右上角「语言环境」切换为{otherInSentence}后填写，并再次点击「保存」。
       </span>
     </aside>
   );

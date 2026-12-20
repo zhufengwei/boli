@@ -19,8 +19,11 @@ describe("LocaleNotice", () => {
 
     const note = screen.getByRole("note", { name: "内容语言说明" });
     expect(note).toHaveTextContent("当前编辑内容语言：English");
-    expect(note).toHaveTextContent("保存后只更新 English 页面");
-    expect(note).toHaveTextContent("要修改简体中文内容");
+    expect(note).toHaveTextContent("中英文文案字段分别保存、互不覆盖");
+    expect(note).toHaveTextContent("未区分语言的通用字段");
+    expect(note).toHaveTextContent("由中英文页面共用，保存后两边同时生效");
+    expect(note).toHaveTextContent("当前仅编辑 English 文案");
+    expect(note).toHaveTextContent("要修改简体中文文案");
     expect(note).toHaveTextContent("切换为简体中文后填写");
   });
 
@@ -30,8 +33,8 @@ describe("LocaleNotice", () => {
 
     const note = screen.getByRole("note", { name: "内容语言说明" });
     expect(note).toHaveTextContent("当前编辑内容语言：简体中文");
-    expect(note).toHaveTextContent("保存后只更新简体中文页面");
-    expect(note).toHaveTextContent("要修改 English 内容");
+    expect(note).toHaveTextContent("当前仅编辑简体中文文案");
+    expect(note).toHaveTextContent("要修改 English 文案");
     expect(note).toHaveTextContent("切换为 English 后填写");
   });
 });

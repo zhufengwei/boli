@@ -7,7 +7,7 @@ export const SiteSettings: GlobalConfig = {
   admin: {
     group: "网站管理",
     description:
-      "维护网站通用信息：品牌字标/副标题、SEO 标题与描述、Logo、企业中英文名称、地址、主要港口、主营产品、经营范围、合作方式、销售联系方式及页脚文案。中英文内容分别保存、互不覆盖；请使用右上角「语言环境」在 English / 简体中文之间切换后分别填写并点击「保存」。",
+      "维护网站通用信息：品牌字标/副标题、SEO 标题与描述、Logo、企业中英文名称、地址、主要港口、主营产品、经营范围、合作方式、销售联系方式及页脚文案。中英文文案字段分别保存、互不覆盖；Logo、企业中英文名称、销售邮箱、电话、WhatsApp 等未区分语言的通用字段由中英文页面共用，保存后两边同步生效。请使用右上角「语言环境」在 English / 简体中文之间切换后分别填写并点击「保存」。",
     components: {
       elements: {
         beforeDocumentControls: ["@/components/admin/LocaleNotice#LocaleNotice"],
