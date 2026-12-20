@@ -23,7 +23,6 @@ export const Products: CollectionConfig = {
       tabs: [
         {
           label: "基本信息",
-          description: "维护产品名称、分类和面向采购商的产品介绍。",
           fields: [
             { name: "name", type: "text", label: "产品名称", required: true },
             {
@@ -66,7 +65,6 @@ export const Products: CollectionConfig = {
         },
         {
           label: "款式与图片",
-          description: "一个产品可包含多个款式及多张展示图片。",
           fields: [
             { name: "heroImage", type: "upload", label: "主图", relationTo: "media" },
             {
@@ -106,7 +104,6 @@ export const Products: CollectionConfig = {
         },
         {
           label: "规格与定制",
-          description: "仅录入企业已确认的产品参数与起订量，不展示价格。",
           fields: [
             { name: "material", type: "text", label: "材质" },
             { name: "capacity", type: "text", label: "容量" },
@@ -123,7 +120,6 @@ export const Products: CollectionConfig = {
         },
         {
           label: "发布设置",
-          description: "确认资料完整、图片公开权限正确后再发布。",
           fields: [
             {
               name: "featured",
