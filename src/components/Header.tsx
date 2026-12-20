@@ -44,17 +44,7 @@ function ProductsNavItem({
 }) {
   const pathname = usePathname();
   const { t, series } = useLanguage();
-  const [openState, setOpenState] = useState({ open: false, pathname });
-  const open =
-    openState.open &&
-    openState.pathname === pathname &&
-    (variant !== "mobile" || panelOpen);
-  const setOpen = (next: boolean | ((current: boolean) => boolean)) => {
-    setOpenState((current) => ({
-      open: typeof next === "function" ? next(current.open) : next,
-      pathname,
-    }));
-  };
+  const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLAnchorElement>(null);
 
@@ -263,7 +253,7 @@ export function Header() {
         <nav className="desktop-nav" aria-label={t.nav.primaryLabel}>
           {NAV_ITEMS.map((item) =>
             item.key === "products" ? (
-              <ProductsNavItem key={item.key} variant="desktop" onHome={onHome} onNavigate={closeMenu} />
+              <ProductsNavItem key={item.key + "-" + pathname} variant="desktop" onHome={onHome} onNavigate={closeMenu} />
             ) : (
               <Link
                 key={item.key}
@@ -327,7 +317,7 @@ export function Header() {
           {NAV_ITEMS.map((item) =>
             item.key === "products" ? (
               <ProductsNavItem
-                key={item.key}
+                key={item.key + "-" + pathname + "-" + (menuOpen ? "open" : "closed")}
                 variant="mobile"
                 onHome={onHome}
                 panelOpen={menuOpen}
