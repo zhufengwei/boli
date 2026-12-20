@@ -11,7 +11,7 @@ export const FactoryPage: GlobalConfig = {
       "维护前台 /factory 工厂页面：首屏与各模块文案、工厂视频、实拍图片、生产能力（自定义生产类型、实际产能与订单承接能力）和生产设备。认证体系证书、检测报告、验厂报告与出口标准已统一移至「网站管理 → 合规资料」维护，由工厂页与质量页共用。所有文件字段均支持「上传文件」或「外部链接」两种方式；标题、说明等文案支持中英文分别维护。",
   },
   access: {
-    read: () => true,
+    read: ({ req }) => Boolean(req.user),
     update: ({ req }) => Boolean(req.user),
   },
   fields: [
