@@ -87,6 +87,18 @@ async function requestFile(url: string, token?: string) {
   });
 }
 
+async function expectAnonymousMutationDenied(collection: "media" | "factory-files", id: string | number, token: string) {
+  const update = await fetch(new URL(`/api/${collection}/${id}`, baseURL), {
+    method: "PATCH",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ public: true }),
+  });
+  await expectDenied(`Anonymous ${collection} update must be denied`, update);
+  const remove = await fetch(new URL(`/api/${collection}/${id}`, baseURL), { method: "DELETE" });
+  await expectDenied(`Anonymous ${collection} delete must be denied`, remove);
+  await expectStatus(`Administrator must still read ${collection} after anonymous mutation attempts`, await fetch(new URL(`/api/${collection}/${id}`, baseURL), { headers: { authorization: `JWT ${token}` } }), 200);
+}
+
 async function assertAnonymousCreateDenied(collection: string) {
   const response = await fetch(new URL(`/api/${collection}`, baseURL), {
     method: "POST",
@@ -123,6 +135,7 @@ async function assertPrivatePublicLifecycle(collection: "media" | "factory-files
   await expectStatus(`${collection} private file must allow administrator access`, await requestFile(privateURL, token), 200);
   await expectDenied(`${collection} private metadata must deny anonymous access`, await fetch(new URL(`/api/${collection}/${doc.id}`, baseURL)));
   await expectStatus(`${collection} private metadata must allow administrator access`, await fetch(new URL(`/api/${collection}/${doc.id}`, baseURL), { headers: { authorization: `JWT ${token}` } }), 200);
+  await expectAnonymousMutationDenied(collection, doc.id, token);
   await assertAnonymousMutationDenied(collection, doc.id, token);
 
   const makePublic = await fetch(new URL(`/api/${collection}/${doc.id}`, baseURL), {
@@ -171,6 +184,7 @@ async function main() {
   await expectDenied("Private Media original must deny anonymous access", await requestFile(privateOriginal));
   await expectStatus("Private Media original must allow administrator access", await requestFile(privateOriginal, token), 200);
   await expectDenied("Private Media metadata must deny anonymous access", await fetch(new URL(`/api/media/${media.id}`, baseURL)));
+  await expectAnonymousMutationDenied("media", media.id, token);
   await assertAnonymousMutationDenied("media", media.id, token);
 
   const cardURL = media.sizes?.card?.url;
