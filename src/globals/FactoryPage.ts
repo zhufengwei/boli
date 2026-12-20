@@ -9,11 +9,6 @@ export const FactoryPage: GlobalConfig = {
     group: "网站管理",
     description:
       "维护前台 /factory「工厂」页面（不是首页）：首屏与各模块文案、工厂视频、实拍图片、生产能力（自定义生产类型、实际产能与订单承接能力）和生产设备。认证体系证书、检测报告、验厂报告与出口标准已统一移至「网站管理 → 合规资料」维护，由工厂页与质量页共用。所有文件字段均支持「上传文件」或「外部链接」两种方式。注意：本页文案字段为中英双语、分别保存；图片/视频/文件与显示开关等通用字段由中英文页面共用，保存后两边同步生效。请使用右上角「语言环境」在 English / 简体中文之间切换后分别填写并点击「保存」。",
-    components: {
-      elements: {
-        beforeDocumentControls: ["@/components/admin/LocaleNotice#LocaleNotice"],
-      },
-    },
   },
   access: {
     read: () => true,
