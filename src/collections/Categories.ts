@@ -13,7 +13,7 @@ export const Categories: CollectionConfig = {
       "已停用：产品分类统一在「产品中心 → 产品分类」管理，此集合仅保留旧数据兼容。",
   },
   access: {
-    read: () => true,
+    read: ({ req }) => Boolean(req.user),
     create: ({ req }) => Boolean(req.user),
     update: ({ req }) => Boolean(req.user),
     delete: ({ req }) => Boolean(req.user),
