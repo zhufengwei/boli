@@ -36,8 +36,24 @@ async function main() {
   });
   if (!meResponse.ok) throw new Error(`Authenticated admin session failed with HTTP ${meResponse.status}.`);
   const me = await meResponse.json();
-  if (me.user?.email !== "ci-admin@example.invalid") {
-    throw new Error("Authenticated user endpoint returned the wrong account.");
+  if (me.user?.email !== "ci-admin@example.invalid" || !me.user?.id) {
+    throw new Error("Authenticated user endpoint returned the wrong account or omitted its ID.");
+  }
+
+  const authenticatedUserCreate = await fetch(new URL("/api/users", baseURL), {
+    method: "POST",
+    headers: {
+      authorization: `JWT ${login.token}`,
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({
+      email: "ci-second-admin@example.invalid",
+      password: "ci-only-second-admin-password",
+      name: "Must Not Be Created",
+    }),
+  });
+  if (authenticatedUserCreate.status !== 403) {
+    throw new Error(`Authenticated administrator must not create another user; received HTTP ${authenticatedUserCreate.status}.`);
   }
 
   const anonymousUserCreate = await fetch(new URL("/api/users", baseURL), {
