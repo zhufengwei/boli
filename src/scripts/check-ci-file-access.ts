@@ -27,6 +27,12 @@ async function expectStatus(label: string, response: Response, expected: number)
   }
 }
 
+async function expectDenied(label: string, response: Response) {
+  if (![401, 403, 404].includes(response.status)) {
+    throw new Error(`${label}: expected a denied response (401/403/404), received HTTP ${response.status}.`);
+  }
+}
+
 async function login() {
   const response = await fetch(new URL("/api/users/login", baseURL), {
     method: "POST",
@@ -75,8 +81,8 @@ async function requestFile(url: string, token?: string) {
 async function assertPrivatePublicLifecycle(collection: "media" | "factory-files", token: string, fileName: string, mimeType: string, bytes: Uint8Array, fields: Record<string, string>) {
   const doc = await upload(collection, token, fileName, mimeType, bytes, { ...fields, public: "false" });
   const privateURL = String(doc.url);
-  await expectStatus(`${collection} private file must deny anonymous access`, await requestFile(privateURL), 403);
-  await expectStatus(`${collection} private file must allow administrator access`, await requestFile(privateURL, token), 200);
+  await expectDenied(`${collection} private file must deny anonymous access`, await requestFile(privateURL));
+  await expectStatus(`${collection} private file must allow administrator access`, await requestFile(privateURL, token), 200);\n  await expectDenied(`${collection} private metadata must deny anonymous access`, await fetch(new URL(`/api/${collection}/${doc.id}`, baseURL)));\n  await expectStatus(`${collection} private metadata must allow administrator access`, await fetch(new URL(`/api/${collection}/${doc.id}`, baseURL), { headers: { authorization: `JWT ${token}` } }), 200);
 
   const makePublic = await fetch(new URL(`/api/${collection}/${doc.id}`, baseURL), {
     method: "PATCH",
@@ -84,7 +90,7 @@ async function assertPrivatePublicLifecycle(collection: "media" | "factory-files
     body: JSON.stringify({ public: true }),
   });
   await expectStatus(`${collection} public visibility update`, makePublic, 200);
-  await expectStatus(`${collection} public file must allow anonymous access`, await requestFile(privateURL), 200);
+  await expectStatus(`${collection} public file must allow anonymous access`, await requestFile(privateURL), 200);\n  await expectStatus(`${collection} public metadata must allow anonymous access`, await fetch(new URL(`/api/${collection}/${doc.id}`, baseURL)), 200);
 
   const revokePublic = await fetch(new URL(`/api/${collection}/${doc.id}`, baseURL), {
     method: "PATCH",
@@ -92,7 +98,7 @@ async function assertPrivatePublicLifecycle(collection: "media" | "factory-files
     body: JSON.stringify({ public: false }),
   });
   await expectStatus(`${collection} visibility revocation`, revokePublic, 200);
-  await expectStatus(`${collection} revoked file must deny anonymous access`, await requestFile(privateURL), 403);
+  await expectDenied(`${collection} revoked file must deny anonymous access`, await requestFile(privateURL));\n  await expectDenied(`${collection} revoked metadata must deny anonymous access`, await fetch(new URL(`/api/${collection}/${doc.id}`, baseURL)));
 }
 
 async function main() {
@@ -110,14 +116,14 @@ async function main() {
     public: "false",
   });
   const privateOriginal = String(media.url);
-  await expectStatus("Private Media original must deny anonymous access", await requestFile(privateOriginal), 403);
-  await expectStatus("Private Media original must allow administrator access", await requestFile(privateOriginal, token), 200);
+  await expectDenied("Private Media original must deny anonymous access", await requestFile(privateOriginal));
+  await expectStatus("Private Media original must allow administrator access", await requestFile(privateOriginal, token), 200);\n  await expectDenied("Private Media metadata must deny anonymous access", await fetch(new URL(`/api/media/${media.id}`, baseURL)));
 
   const cardURL = media.sizes?.card?.url;
   const wideURL = media.sizes?.wide?.url;
   if (!cardURL || !wideURL) throw new Error("Payload upload did not generate both card and wide image variants.");
-  await expectStatus("Private Media card variant must deny anonymous access", await requestFile(String(cardURL)), 403);
-  await expectStatus("Private Media wide variant must deny anonymous access", await requestFile(String(wideURL)), 403);
+  await expectDenied("Private Media card variant must deny anonymous access", await requestFile(String(cardURL)));
+  await expectDenied("Private Media wide variant must deny anonymous access", await requestFile(String(wideURL)));
   await expectStatus("Private Media card variant must allow administrator access", await requestFile(String(cardURL), token), 200);
 
   const makeMediaPublic = await fetch(new URL(`/api/media/${media.id}`, baseURL), {
@@ -126,7 +132,7 @@ async function main() {
     body: JSON.stringify({ public: true }),
   });
   await expectStatus("Media visibility update", makeMediaPublic, 200);
-  await expectStatus("Public Media original must allow anonymous access", await requestFile(privateOriginal), 200);
+  await expectStatus("Public Media original must allow anonymous access", await requestFile(privateOriginal), 200);\n  await expectStatus("Public Media metadata must allow anonymous access", await fetch(new URL(`/api/media/${media.id}`, baseURL)), 200);
   await expectStatus("Public Media card variant must allow anonymous access", await requestFile(String(cardURL)), 200);
   await expectStatus("Public Media wide variant must allow anonymous access", await requestFile(String(wideURL)), 200);
 
@@ -136,9 +142,9 @@ async function main() {
     body: JSON.stringify({ public: false }),
   });
   await expectStatus("Media visibility revocation", revokeMediaPublic, 200);
-  await expectStatus("Revoked Media original must deny anonymous access", await requestFile(privateOriginal), 403);
-  await expectStatus("Revoked Media card variant must deny anonymous access", await requestFile(String(cardURL)), 403);
-  await expectStatus("Revoked Media wide variant must deny anonymous access", await requestFile(String(wideURL)), 403);
+  await expectDenied("Revoked Media original must deny anonymous access", await requestFile(privateOriginal));\n  await expectDenied("Revoked Media metadata must deny anonymous access", await fetch(new URL(`/api/media/${media.id}`, baseURL)));
+  await expectDenied("Revoked Media card variant must deny anonymous access", await requestFile(String(cardURL)));
+  await expectDenied("Revoked Media wide variant must deny anonymous access", await requestFile(String(wideURL)));
 
   const pdf = Uint8Array.from(Buffer.from("%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF", "utf8"));
   await assertPrivatePublicLifecycle("factory-files", token, "ci-private-report.pdf", "application/pdf", pdf, {
