@@ -215,6 +215,40 @@ describe("CMS content mappers", () => {
     expect(zh.catalog?.title).toBe("{seriesCount} 大系列，{modelCount} 个目录型号。");
   });
 
+  it("does not expose private uploaded images or factory documents in public page data", () => {
+    const product = mapCmsProduct({
+      id: 99,
+      name: "Private asset test",
+      slug: "private-asset-test",
+      heroImage: {
+        id: 91,
+        public: false,
+        filename: "internal-workshop.jpg",
+        url: "/api/media/file/internal-workshop.jpg",
+      },
+    });
+    expect(product?.heroImage).toBeUndefined();
+
+    const compliance = mapSharedCompliance({
+      certifications: [
+        {
+          id: 92,
+          visible: true,
+          title: "Internal audit copy",
+          fileSource: "upload",
+          fileUpload: {
+            id: 93,
+            public: false,
+            filename: "internal-audit.pdf",
+            url: "/api/factory-files/file/internal-audit.pdf",
+            mimeType: "application/pdf",
+          },
+        },
+      ],
+    });
+    expect(compliance.certifications).toBeUndefined();
+  });
+
   it("maps CMS products with series, styles, hero image, gallery and specifications", () => {
     const product = mapCmsProduct({
       id: 2,
