@@ -42,6 +42,15 @@ async function expectAnonymousCreateDenied(collection: string) {
   await expectDenied(`Anonymous ${collection} create must be denied`, response);
 }
 
+async function expectAnonymousGlobalUpdateDenied(globalSlug: string) {
+  const response = await fetch(new URL(`/api/globals/${globalSlug}`, baseURL), {
+    method: "PATCH",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({}),
+  });
+  await expectDenied(`Anonymous ${globalSlug} update must be denied`, response);
+}
+
 async function login() {
   const response = await fetch(new URL("/api/users/login", baseURL), {
     method: "POST",
@@ -171,6 +180,10 @@ async function main() {
 
   for (const collection of ["products", "product-series", "site-pages", "categories", "media-categories", "model-images"]) {
     await expectAnonymousCreateDenied(collection);
+  }
+
+  for (const globalSlug of ["homepage", "site-settings", "factory-page", "compliance", "quality-page", "about-page", "nomi-listing"]) {
+    await expectAnonymousGlobalUpdateDenied(globalSlug);
   }
 
   for (const collection of ["products", "product-series", "site-pages", "categories", "media-categories", "model-images"]) {
