@@ -78,6 +78,35 @@ async function requestFile(url: string, token?: string) {
   });
 }
 
+async function assertAnonymousCreateDenied(collection: string) {
+  const response = await fetch(new URL(`/api/${collection}`, baseURL), {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({}),
+  });
+  await expectDenied(`Anonymous ${collection} create must be denied`, response);
+}
+
+async function assertAnonymousMutationDenied(collection: "media" | "factory-files", id: string | number, token: string) {
+  const update = await fetch(new URL(`/api/${collection}/${id}`, baseURL), {
+    method: "PATCH",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ public: true }),
+  });
+  await expectDenied(`Anonymous ${collection} update must be denied`, update);
+  const remove = await fetch(new URL(`/api/${collection}/${id}`, baseURL), { method: "DELETE" });
+  await expectDenied(`Anonymous ${collection} delete must be denied`, remove);
+  await expectStatus(`Administrator must still read ${collection} after anonymous mutation attempts`, await fetch(new URL(`/api/${collection}/${id}`, baseURL), { headers: { authorization: `JWT ${token}` } }), 200);
+}
+
+async function assertAnonymousUploadDenied(collection: "media" | "factory-files", fileName: string, mimeType: string, bytes: Uint8Array, fields: Record<string, string>) {
+  const response = await fetch(new URL(`/api/${collection}`, baseURL), {
+    method: "POST",
+    body: fileForm(fileName, mimeType, bytes, fields),
+  });
+  await expectDenied(`Anonymous ${collection} upload must be denied`, response);
+}
+
 async function assertPrivatePublicLifecycle(collection: "media" | "factory-files", token: string, fileName: string, mimeType: string, bytes: Uint8Array, fields: Record<string, string>) {
   const doc = await upload(collection, token, fileName, mimeType, bytes, { ...fields, public: "false" });
   const privateURL = String(doc.url);
@@ -85,6 +114,7 @@ async function assertPrivatePublicLifecycle(collection: "media" | "factory-files
   await expectStatus(`${collection} private file must allow administrator access`, await requestFile(privateURL, token), 200);
   await expectDenied(`${collection} private metadata must deny anonymous access`, await fetch(new URL(`/api/${collection}/${doc.id}`, baseURL)));
   await expectStatus(`${collection} private metadata must allow administrator access`, await fetch(new URL(`/api/${collection}/${doc.id}`, baseURL), { headers: { authorization: `JWT ${token}` } }), 200);
+  await assertAnonymousMutationDenied(collection, doc.id, token);
 
   const makePublic = await fetch(new URL(`/api/${collection}/${doc.id}`, baseURL), {
     method: "PATCH",
@@ -109,12 +139,17 @@ async function main() {
   assertCiDatabase();
   const token = await login();
 
+  for (const collection of ["products", "product-series", "site-pages", "categories", "media-categories", "model-images"]) {
+    await assertAnonymousCreateDenied(collection);
+  }
+
   // A valid 1x1 PNG exercises Payload's real upload pipeline and generated
   // image variants without checking in binary fixtures.
   const png = Uint8Array.from(Buffer.from(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j7S8AAAAASUVORK5CYII=",
     "base64",
   ));
+  await assertAnonymousUploadDenied("media", "ci-anonymous-upload.png", "image/png", png, { alt: "Anonymous upload must be rejected", public: true as unknown as string });
   const media = await upload("media", token, "ci-private-image.png", "image/png", png, {
     alt: "Disposable CI private image",
     public: "false",
@@ -123,6 +158,7 @@ async function main() {
   await expectDenied("Private Media original must deny anonymous access", await requestFile(privateOriginal));
   await expectStatus("Private Media original must allow administrator access", await requestFile(privateOriginal, token), 200);
   await expectDenied("Private Media metadata must deny anonymous access", await fetch(new URL(`/api/media/${media.id}`, baseURL)));
+  await assertAnonymousMutationDenied("media", media.id, token);
 
   const cardURL = media.sizes?.card?.url;
   const wideURL = media.sizes?.wide?.url;
@@ -154,6 +190,7 @@ async function main() {
   await expectDenied("Revoked Media wide variant must deny anonymous access", await requestFile(String(wideURL)));
 
   const pdf = Uint8Array.from(Buffer.from("255044462d312e340a312030206f626a3c3c2f547970652f436174616c6f673e3e656e646f626a0a747261696c65723c3c2f526f6f742031203020523e3e0a2525454f46", "hex"));
+  await assertAnonymousUploadDenied("factory-files", "ci-anonymous-report.pdf", "application/pdf", pdf, { title: "Anonymous upload must be rejected", kind: "report", public: true as unknown as string });
   await assertPrivatePublicLifecycle("factory-files", token, "ci-private-report.pdf", "application/pdf", pdf, {
     title: "Disposable CI private PDF",
     kind: "report",
