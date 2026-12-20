@@ -44,19 +44,19 @@ function ProductsNavItem({
 }) {
   const pathname = usePathname();
   const { t, series } = useLanguage();
-  const [open, setOpen] = useState(false);
+  const [openState, setOpenState] = useState({ open: false, pathname });
+  const open =
+    openState.open &&
+    openState.pathname === pathname &&
+    (variant !== "mobile" || panelOpen);
+  const setOpen = (next: boolean | ((current: boolean) => boolean)) => {
+    setOpenState((current) => ({
+      open: typeof next === "function" ? next(current.open) : next,
+      pathname,
+    }));
+  };
   const wrapperRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLAnchorElement>(null);
-
-  useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
-
-  useEffect(() => {
-    if (variant === "mobile" && !panelOpen) {
-      setOpen(false);
-    }
-  }, [variant, panelOpen]);
 
   useEffect(() => {
     if (!open || variant !== "desktop") return;
