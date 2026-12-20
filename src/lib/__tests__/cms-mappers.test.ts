@@ -128,14 +128,14 @@ describe("CMS content mappers", () => {
           name: "CMS Cups",
           description: "CMS cups description",
           imageAlt: "CMS cups alt",
-          image: { id: 3, filename: "sc.webp" },
+          image: { id: 3, public: true, filename: "sc.webp" },
         },
         {
           code: "new-1",
           name: "New Series",
           description: "New series description",
           visible: true,
-          image: { id: 6, filename: "new series.webp" },
+          image: { id: 6, public: true, filename: "new series.webp" },
         },
         { code: "DC", description: "" },
         { code: "HIDDEN", name: "Hidden series", visible: false },
@@ -223,19 +223,19 @@ describe("CMS content mappers", () => {
       featured: true,
       summary: "Product summary",
       series: { id: 7, code: "NEW", name: "New Series" },
-      heroImage: { id: 6, filename: "hero.png", url: "/api/media/file/hero.png", alt: "Hero alt" },
+      heroImage: { id: 6, public: true, filename: "hero.png", url: "/api/media/file/hero.png", alt: "Hero alt" },
       styles: [
         {
           name: "Clear",
           code: "KBS-1-A",
           description: "Clear glass style",
-          image: { id: 8, filename: "clear.png", alt: "Clear style" },
+          image: { id: 8, public: true, filename: "clear.png", alt: "Clear style" },
         },
         { name: "Amber", code: "KBS-1-B" },
         { name: "" },
       ],
       gallery: [
-        { image: { id: 1, filename: "gallery.webp" }, alt: "Gallery alt" },
+        { image: { id: 1, public: true, filename: "gallery.webp" }, alt: "Gallery alt" },
         { image: null },
       ],
       material: "High-borosilicate glass",
@@ -286,7 +286,7 @@ describe("CMS content mappers", () => {
       name: "Style Fallback",
       slug: "style-fallback",
       series: { id: 9, name: "Series" },
-      styles: [{ name: "Only Style", image: { filename: "style.png", alt: "Style image" } }],
+      styles: [{ name: "Only Style", image: { public: true, filename: "style.png", alt: "Style image" } }],
     });
     expect(styleFallback?.heroImage).toEqual({
       url: "/api/media/file/style.png",
@@ -297,23 +297,23 @@ describe("CMS content mappers", () => {
   it("extracts uploaded image assets with local media paths", () => {
     const assets = extractSiteAssets(
       {
-        brand: { logo: { id: 1, filename: "logo.png", url: "http://localhost:3000/api/media/file/logo.png" } },
+        brand: { logo: { id: 1, public: true, filename: "logo.png", url: "http://localhost:3000/api/media/file/logo.png" } },
       },
       {
         hero: {
-          image: { id: 2, filename: "hero.webp", url: "/api/media/file/hero.webp", width: 1152, height: 864 },
+          image: { id: 2, public: true, filename: "hero.webp", url: "/api/media/file/hero.webp", width: 1152, height: 864 },
           slides: [
             {
               id: 11,
-              image: { id: 6, filename: "slide 1.webp" },
+              image: { id: 6, public: true, filename: "slide 1.webp" },
               alt: "Slide alt",
               caption: "Slide caption",
             },
             { id: 12, image: null },
           ],
         },
-        factory: { image: { id: 4, filename: "factory.jpg" } },
-        markets: { routeImage: { id: 5, filename: "route map.jpg" } },
+        factory: { image: { id: 4, public: true, filename: "factory.jpg" } },
+        markets: { routeImage: { id: 5, public: true, filename: "route map.jpg" } },
       },
     );
 
@@ -345,7 +345,7 @@ describe("CMS content mappers", () => {
           issuer: "SGS",
           certificateNumber: "ISO-001",
           thumbnailSource: "upload",
-          thumbnailUpload: { id: 10, url: "/api/media/file/cert.jpg", alt: "ISO certificate" },
+          thumbnailUpload: { id: 10, public: true, url: "/api/media/file/cert.jpg", alt: "ISO certificate" },
           fileSource: "upload",
           fileUpload: {
             id: 11,
@@ -380,7 +380,7 @@ describe("CMS content mappers", () => {
           auditedAt: "2026-10",
           result: "B",
           fileSource: "upload",
-          fileUpload: { id: 12, filename: "audit report.pdf", mimeType: "application/pdf" },
+          fileUpload: { id: 12, public: true, filename: "audit report.pdf", mimeType: "application/pdf" },
         },
       ],
       exportStandards: [
@@ -433,7 +433,7 @@ describe("CMS content mappers", () => {
           fileSource: "external",
           fileExternalUrl: "https://www.youtube.com/watch?v=abc123",
           posterSource: "upload",
-          posterUpload: { id: 9, url: "/api/media/file/poster.jpg", width: 1280, height: 720 },
+          posterUpload: { id: 9, public: true, url: "/api/media/file/poster.jpg", width: 1280, height: 720 },
         },
         {
           id: 2,
