@@ -52,12 +52,15 @@ export const Users: CollectionConfig = {
   labels: { singular: "管理员", plural: "管理员" },
   admin: { useAsTitle: "email", group: "系统设置" },
   access: {
-    // Payload access rules default to permissive when omitted. Keep every user
-    // management operation behind an authenticated CMS session.
-    create: ({ req }) => Boolean(req.user),
-    read: ({ req }) => Boolean(req.user),
-    update: ({ req }) => Boolean(req.user),
-    delete: ({ req }) => Boolean(req.user),
+    // This is a single-admin CMS until a deliberate role/invitation system is
+    // implemented. Authenticated users must not be able to mint more admin
+    // accounts or manage other users through the auth collection API.
+    create: () => false,
+    read: ({ req }) =>
+      req.user ? { id: { equals: req.user.id } } : false,
+    update: ({ req }) =>
+      req.user ? { id: { equals: req.user.id } } : false,
+    delete: () => false,
   },
   hooks: { afterLogin: [ensureDefaultMediaFolderView] },
   fields: [{ name: "name", type: "text", label: "姓名" }],
