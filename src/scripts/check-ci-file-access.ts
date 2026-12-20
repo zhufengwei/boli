@@ -51,6 +51,12 @@ async function expectAnonymousGlobalUpdateDenied(globalSlug: string) {
   await expectDenied(`Anonymous ${globalSlug} update must be denied`, response);
 }
 
+async function expectAnonymousGlobalReadDenied(globalSlug: string, token: string) {
+  const response = await fetch(new URL(`/api/globals/${globalSlug}`, baseURL));
+  await expectDenied(`Anonymous ${globalSlug} read must be denied`, response);
+  await expectStatus(`Administrator ${globalSlug} read must remain available`, await fetch(new URL(`/api/globals/${globalSlug}`, baseURL), { headers: { authorization: `JWT ${token}` } }), 200);
+}
+
 async function login() {
   const response = await fetch(new URL("/api/users/login", baseURL), {
     method: "POST",
@@ -250,6 +256,10 @@ async function main() {
 
   for (const globalSlug of ["homepage", "site-settings", "factory-page", "compliance", "quality-page", "about-page", "nomi-listing"]) {
     await expectAnonymousGlobalUpdateDenied(globalSlug);
+  }
+
+  for (const globalSlug of ["homepage", "site-settings", "factory-page", "compliance", "quality-page", "about-page", "nomi-listing"]) {
+    await expectAnonymousGlobalReadDenied(globalSlug, token);
   }
 
   for (const collection of ["products", "product-series", "site-pages", "categories", "media-categories", "model-images"]) {
