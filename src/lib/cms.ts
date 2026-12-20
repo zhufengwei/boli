@@ -105,7 +105,7 @@ async function loadSiteData(): Promise<SiteData> {
         en: buildOverride("en", settingsEn, homepageEn),
         zh: buildOverride("zh", settingsZh, homepageZh),
       },
-      assets: extractSiteAssets(settingsEn as RawDoc, homepageEn as RawDoc),
+      assets: extractSiteAssets(settingsEn as unknown as RawDoc, homepageEn as unknown as RawDoc),
       series,
     };
   } catch (error) {
