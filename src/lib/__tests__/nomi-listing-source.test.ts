@@ -87,7 +87,7 @@ const seriesZhRaw = [
     code: "sc",
     name: "单层玻璃杯",
     description: "中文单层杯描述",
-    image: { url: "/api/media/file/sc.png" },
+    image: { url: "/api/media/file/sc.png", public: true },
     visible: true,
   },
   {
