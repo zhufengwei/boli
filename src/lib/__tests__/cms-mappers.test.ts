@@ -226,6 +226,7 @@ describe("CMS content mappers", () => {
         filename: "internal-workshop.jpg",
         url: "/api/media/file/internal-workshop.jpg",
       },
+      heroImageExternalUrl: "https://private.example.com/internal-workshop.jpg",
     });
     expect(product?.heroImage).toBeUndefined();
 
@@ -243,6 +244,7 @@ describe("CMS content mappers", () => {
             url: "/api/factory-files/file/internal-audit.pdf",
             mimeType: "application/pdf",
           },
+          fileExternalUrl: "https://private.example.com/internal-audit.pdf",
         },
       ],
     });
