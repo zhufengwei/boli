@@ -190,7 +190,7 @@ async function main() {
   await expectDenied("Revoked Media wide variant must deny anonymous access", await requestFile(String(wideURL)));
 
   const pdf = Uint8Array.from(Buffer.from("255044462d312e340a312030206f626a3c3c2f547970652f436174616c6f673e3e656e646f626a0a747261696c65723c3c2f526f6f742031203020523e3e0a2525454f46", "hex"));
-  await assertAnonymousUploadDenied("factory-files", "ci-anonymous-report.pdf", "application/pdf", pdf, { title: "Anonymous upload must be rejected", kind: "report", public: true as unknown as string });
+  await assertAnonymousUploadDenied("factory-files", "ci-anonymous-report.pdf", "application/pdf", pdf, { title: "Anonymous upload must be rejected", kind: "report", public: true });
   await assertPrivatePublicLifecycle("factory-files", token, "ci-private-report.pdf", "application/pdf", pdf, {
     title: "Disposable CI private PDF",
     kind: "report",
