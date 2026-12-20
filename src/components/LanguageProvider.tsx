@@ -26,12 +26,11 @@ const LANGUAGE_CHANGE_EVENT = "nomi-language-change";
 let inMemoryLanguage: Language | undefined;
 
 function getLanguageSnapshot(): Language {
-  if (inMemoryLanguage) return inMemoryLanguage;
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY);
-    return stored === "zh" || stored === "en" ? stored : "en";
+    return stored === "zh" || stored === "en" ? stored : inMemoryLanguage ?? "en";
   } catch {
-    return "en";
+    return inMemoryLanguage ?? "en";
   }
 }
 
@@ -53,11 +52,12 @@ function getServerLanguageSnapshot(): Language {
 }
 
 function updateStoredLanguage(next: Language): void {
-  inMemoryLanguage = next;
   try {
     window.localStorage.setItem(STORAGE_KEY, next);
+    inMemoryLanguage = undefined;
   } catch {
     // In-memory switching still works when storage is unavailable.
+    inMemoryLanguage = next;
   }
   window.dispatchEvent(new Event(LANGUAGE_CHANGE_EVENT));
 }
