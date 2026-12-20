@@ -136,7 +136,6 @@ function toImage(value: unknown): CmsImage | undefined {
   if (alt) image.alt = alt;
   if (typeof doc.width === "number") image.width = doc.width;
   if (typeof doc.height === "number") image.height = doc.height;
-  if (doc.public === true) image.public = true;
   return image;
 }
 
