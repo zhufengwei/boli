@@ -14,12 +14,13 @@ const requestWindows = new Map<string, { count: number; resetAt: number }>();
 
 /**
  * Trust only x-real-ip, which must be overwritten by the deployment's trusted
- * reverse proxy. Never fall back to x-forwarded-for: clients can append or
- * spoof that header when the proxy does not sanitize it.
+ * reverse proxy. Missing or malformed values share a fallback bucket, so
+ * omitting the trusted header cannot bypass the process-local limiter.
+ * Never trust x-forwarded-for unless the proxy explicitly sanitizes it.
  */
-function getClientKey(request: Request): string | undefined {
+function getClientKey(request: Request): string {
   const trustedIp = request.headers.get("x-real-ip")?.trim();
-  return trustedIp && !trustedIp.includes(",") ? trustedIp : undefined;
+  return trustedIp && !trustedIp.includes(",") ? trustedIp : "unresolved-client";
 }
 
 function isRateLimited(key: string, now = Date.now()): boolean {
@@ -38,6 +39,30 @@ function isRateLimited(key: string, now = Date.now()): boolean {
   return current.count > MAX_REQUESTS_PER_WINDOW;
 }
 
+async function readLimitedBody(request: Request, maxBytes: number): Promise<string | null> {
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let totalBytes = 0;
+  let result = "";
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel();
+        return null;
+      }
+      result += decoder.decode(value, { stream: true });
+    }
+    result += decoder.decode();
+    return result;
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 export async function POST(request: Request) {
   const contentLength = Number(request.headers.get("content-length") ?? 0);
   if (contentLength > 20_000) {
@@ -45,7 +70,7 @@ export async function POST(request: Request) {
   }
 
   const clientKey = getClientKey(request);
-  if (clientKey && isRateLimited(clientKey)) {
+  if (isRateLimited(clientKey)) {
     return NextResponse.json(
       { ok: false, error: "Too many inquiries. Please try again later." },
       { status: 429, headers: { "Retry-After": String(WINDOW_MS / 1000) } },
@@ -54,8 +79,8 @@ export async function POST(request: Request) {
 
   let raw: unknown;
   try {
-    const bodyText = await request.text();
-    if (new TextEncoder().encode(bodyText).byteLength > 20_000) {
+    const bodyText = await readLimitedBody(request, 20_000);
+    if (bodyText === null) {
       return NextResponse.json({ ok: false, error: "Request too large" }, { status: 413 });
     }
     raw = JSON.parse(bodyText) as unknown;

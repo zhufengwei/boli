@@ -12,10 +12,12 @@ vi.mock("payload", () => ({
 
 import { POST } from "../inquiries/route";
 
+let testIpSequence = 10;
+
 function makeRequest(body: unknown, extraHeaders: Record<string, string> = {}) {
   return new Request("http://localhost/api/inquiries", {
     method: "POST",
-    headers: { "Content-Type": "application/json", ...extraHeaders },
+    headers: { "Content-Type": "application/json", "x-real-ip": "198.51.100." + testIpSequence++, ...extraHeaders },
     body: typeof body === "string" ? body : JSON.stringify(body),
   });
 }
