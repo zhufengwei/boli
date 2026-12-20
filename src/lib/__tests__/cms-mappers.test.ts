@@ -674,7 +674,7 @@ describe("CMS content mappers", () => {
           visible: true,
           title: "Lab photo",
           imageSource: "upload",
-          imageUpload: { public: true, url: "/api/media/file/lab.jpg", public: true },
+          imageUpload: { public: true, url: "/api/media/file/lab.jpg" },
           description: "Lab",
           location: "Zhucheng",
           takenAt: "2026-12",
