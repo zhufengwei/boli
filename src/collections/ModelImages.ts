@@ -12,7 +12,12 @@ export const ModelImages: CollectionConfig = {
     group: false,
     description: "已停用：旧版型号图片功能不再使用，此集合仅保留旧数据兼容。",
   },
-  access: { read: () => true },
+  access: {
+    read: () => true,
+    create: ({ req }) => Boolean(req.user),
+    update: ({ req }) => Boolean(req.user),
+    delete: ({ req }) => Boolean(req.user),
+  },
   fields: [
     {
       name: "modelCode",
