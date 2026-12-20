@@ -319,14 +319,25 @@ async function main() {
   await expectDenied("Revoked Media wide variant must deny anonymous access", await requestFile(String(wideURL)));
 
   const pdf = Uint8Array.from(Buffer.from("255044462d312e340a312030206f626a3c3c2f547970652f436174616c6f673e3e656e646f626a0a747261696c65723c3c2f526f6f742031203020523e3e0a2525454f46", "hex"));
-  await assertAnonymousUploadDenied("factory-files", "ci-anonymous-report.pdf", "application/pdf", pdf, { title: "Anonymous upload must be rejected", kind: "report", public: true });
   await expectAnonymousUploadDenied("factory-files", "ci-anonymous-report.pdf", "application/pdf", pdf, { title: "Anonymous upload must be rejected", kind: "report", public: true });
   await assertPrivatePublicLifecycle("factory-files", token, "ci-private-report.pdf", "application/pdf", pdf, {
     title: "Disposable CI private PDF",
     kind: "report",
   });
 
-  const mp4 = Uint8Array.from(Buffer.from("000000186674797069736F6D0000020069736F6D69736F32", "hex"));
+  const ftyp = Buffer.from("00000018667479706d703432000000006d70343269736f6d", "hex");
+  const movieHeader = Buffer.alloc(100);
+  movieHeader.writeUInt32BE(1000, 12);
+  movieHeader.writeUInt32BE(0x00010000, 20);
+  movieHeader.writeUInt16BE(0x0100, 24);
+  movieHeader.writeUInt32BE(0x00010000, 36);
+  movieHeader.writeUInt32BE(0x00010000, 52);
+  movieHeader.writeUInt32BE(0x40000000, 68);
+  movieHeader.writeUInt32BE(1, 96);
+  const mvhd = Buffer.concat([Buffer.from("0000006c6d766864", "hex"), movieHeader]);
+  const moov = Buffer.concat([Buffer.from("000000746d6f6f76", "hex"), mvhd]);
+  const mdat = Buffer.from("000000086d646174", "hex");
+  const mp4 = Uint8Array.from(Buffer.concat([ftyp, moov, mdat]));
   await assertPrivatePublicLifecycle("factory-files", token, "ci-private-video.mp4", "video/mp4", mp4, {
     title: "Disposable CI private video",
     kind: "video",
