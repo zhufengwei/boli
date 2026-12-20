@@ -34,12 +34,10 @@ function NavChevron() {
 function ProductsNavItem({
   variant,
   onHome,
-  panelOpen = true,
   onNavigate,
 }: {
   variant: "desktop" | "mobile";
   onHome: boolean;
-  panelOpen?: boolean;
   onNavigate: () => void;
 }) {
   const pathname = usePathname();
@@ -47,16 +45,6 @@ function ProductsNavItem({
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLAnchorElement>(null);
-
-  useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
-
-  useEffect(() => {
-    if (variant === "mobile" && !panelOpen) {
-      setOpen(false);
-    }
-  }, [variant, panelOpen]);
 
   useEffect(() => {
     if (!open || variant !== "desktop") return;
@@ -263,7 +251,7 @@ export function Header() {
         <nav className="desktop-nav" aria-label={t.nav.primaryLabel}>
           {NAV_ITEMS.map((item) =>
             item.key === "products" ? (
-              <ProductsNavItem key={item.key} variant="desktop" onHome={onHome} onNavigate={closeMenu} />
+              <ProductsNavItem key={item.key + "-" + pathname} variant="desktop" onHome={onHome} onNavigate={closeMenu} />
             ) : (
               <Link
                 key={item.key}
@@ -327,10 +315,9 @@ export function Header() {
           {NAV_ITEMS.map((item) =>
             item.key === "products" ? (
               <ProductsNavItem
-                key={item.key}
+                key={item.key + "-" + pathname + "-" + (menuOpen ? "open" : "closed")}
                 variant="mobile"
                 onHome={onHome}
-                panelOpen={menuOpen}
                 onNavigate={closeMenu}
               />
             ) : (
