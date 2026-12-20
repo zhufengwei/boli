@@ -128,14 +128,14 @@ describe("CMS content mappers", () => {
           name: "CMS Cups",
           description: "CMS cups description",
           imageAlt: "CMS cups alt",
-          image: { id: 3, filename: "sc.webp" },
+          image: { id: 3, public: true, filename: "sc.webp" },
         },
         {
           code: "new-1",
           name: "New Series",
           description: "New series description",
           visible: true,
-          image: { id: 6, filename: "new series.webp" },
+          image: { id: 6, public: true, filename: "new series.webp" },
         },
         { code: "DC", description: "" },
         { code: "HIDDEN", name: "Hidden series", visible: false },
@@ -150,14 +150,14 @@ describe("CMS content mappers", () => {
       name: "CMS Cups",
       description: "CMS cups description",
       imageAlt: "CMS cups alt",
-      image: { url: "/api/media/file/sc.webp" },
+      image: { url: "/api/media/file/sc.webp", public: true },
     });
     expect(items[1]).toMatchObject({
       id: "new-1",
       code: "NEW-1",
       name: "New Series",
       description: "New series description",
-      image: { url: "/api/media/file/new%20series.webp" },
+      image: { url: "/api/media/file/new%20series.webp", public: true },
     });
     expect(items[2]).toMatchObject({
       id: "dc",
@@ -215,6 +215,60 @@ describe("CMS content mappers", () => {
     expect(zh.catalog?.title).toBe("{seriesCount} 大系列，{modelCount} 个目录型号。");
   });
 
+  it("does not expose private uploaded images or factory documents in public page data", () => {
+    const product = mapCmsProduct({
+      id: 99,
+      name: "Private asset test",
+      slug: "private-asset-test",
+      heroImage: {
+        id: 91,
+        public: false,
+        filename: "internal-workshop.jpg",
+        url: "/api/media/file/internal-workshop.jpg",
+      },
+    });
+    expect(product?.heroImage).toBeUndefined();
+
+    const factory = mapFactoryPage({
+      gallery: [
+        {
+          id: 94,
+          visible: true,
+          title: "Internal workshop photo",
+          imageSource: "upload",
+          imageUpload: {
+            id: 95,
+            public: false,
+            filename: "internal-workshop.jpg",
+            url: "/api/media/file/internal-workshop.jpg",
+          },
+          imageExternalUrl: "https://private.example.com/internal-workshop.jpg",
+        },
+      ],
+    });
+    expect(factory).toEqual({});
+
+    const compliance = mapSharedCompliance({
+      certifications: [
+        {
+          id: 92,
+          visible: true,
+          title: "Internal audit copy",
+          fileSource: "upload",
+          fileUpload: {
+            id: 93,
+            public: false,
+            filename: "internal-audit.pdf",
+            url: "/api/factory-files/file/internal-audit.pdf",
+            mimeType: "application/pdf",
+          },
+          fileExternalUrl: "https://private.example.com/internal-audit.pdf",
+        },
+      ],
+    });
+    expect(compliance.certifications).toBeUndefined();
+  });
+
   it("maps CMS products with series, styles, hero image, gallery and specifications", () => {
     const product = mapCmsProduct({
       id: 2,
@@ -223,19 +277,19 @@ describe("CMS content mappers", () => {
       featured: true,
       summary: "Product summary",
       series: { id: 7, code: "NEW", name: "New Series" },
-      heroImage: { id: 6, filename: "hero.png", url: "/api/media/file/hero.png", alt: "Hero alt" },
+      heroImage: { id: 6, public: true, filename: "hero.png", url: "/api/media/file/hero.png", alt: "Hero alt" },
       styles: [
         {
           name: "Clear",
           code: "KBS-1-A",
           description: "Clear glass style",
-          image: { id: 8, filename: "clear.png", alt: "Clear style" },
+          image: { id: 8, public: true, filename: "clear.png", alt: "Clear style" },
         },
         { name: "Amber", code: "KBS-1-B" },
         { name: "" },
       ],
       gallery: [
-        { image: { id: 1, filename: "gallery.webp" }, alt: "Gallery alt" },
+        { image: { id: 1, public: true, filename: "gallery.webp" }, alt: "Gallery alt" },
         { image: null },
       ],
       material: "High-borosilicate glass",
@@ -256,11 +310,12 @@ describe("CMS content mappers", () => {
       seriesId: "7",
       heroImage: {
         url: "/api/media/file/hero.png",
+        public: true,
         alt: "Hero alt",
       },
       gallery: [
         {
-          image: { url: "/api/media/file/gallery.webp" },
+          image: { url: "/api/media/file/gallery.webp", public: true },
           alt: "Gallery alt",
         },
       ],
@@ -269,7 +324,7 @@ describe("CMS content mappers", () => {
           name: "Clear",
           code: "KBS-1-A",
           description: "Clear glass style",
-          image: { url: "/api/media/file/clear.png", alt: "Clear style" },
+          image: { url: "/api/media/file/clear.png", alt: "Clear style", public: true },
         },
         { name: "Amber", code: "KBS-1-B" },
       ],
@@ -286,34 +341,35 @@ describe("CMS content mappers", () => {
       name: "Style Fallback",
       slug: "style-fallback",
       series: { id: 9, name: "Series" },
-      styles: [{ name: "Only Style", image: { filename: "style.png", alt: "Style image" } }],
+      styles: [{ name: "Only Style", image: { public: true, filename: "style.png", alt: "Style image" } }],
     });
     expect(styleFallback?.heroImage).toEqual({
       url: "/api/media/file/style.png",
       alt: "Style image",
+      public: true,
     });
   });
 
   it("extracts uploaded image assets with local media paths", () => {
     const assets = extractSiteAssets(
       {
-        brand: { logo: { id: 1, filename: "logo.png", url: "http://localhost:3000/api/media/file/logo.png" } },
+        brand: { logo: { id: 1, public: true, filename: "logo.png", url: "http://localhost:3000/api/media/file/logo.png" } },
       },
       {
         hero: {
-          image: { id: 2, filename: "hero.webp", url: "/api/media/file/hero.webp", width: 1152, height: 864 },
+          image: { id: 2, public: true, filename: "hero.webp", url: "/api/media/file/hero.webp", width: 1152, height: 864 },
           slides: [
             {
               id: 11,
-              image: { id: 6, filename: "slide 1.webp" },
+              image: { id: 6, public: true, filename: "slide 1.webp" },
               alt: "Slide alt",
               caption: "Slide caption",
             },
             { id: 12, image: null },
           ],
         },
-        factory: { image: { id: 4, filename: "factory.jpg" } },
-        markets: { routeImage: { id: 5, filename: "route map.jpg" } },
+        factory: { image: { id: 4, public: true, filename: "factory.jpg" } },
+        markets: { routeImage: { id: 5, public: true, filename: "route map.jpg" } },
       },
     );
 
@@ -321,12 +377,13 @@ describe("CMS content mappers", () => {
     expect(assets.hero).toEqual({
       url: "/api/media/file/hero.webp",
       width: 1152,
+      public: true,
       height: 864,
     });
     expect(assets.heroSlides).toEqual([
       {
         id: "11",
-        image: { url: "/api/media/file/slide%201.webp" },
+        image: { url: "/api/media/file/slide%201.webp", public: true },
         alt: "Slide alt",
         caption: "Slide caption",
       },
@@ -345,10 +402,11 @@ describe("CMS content mappers", () => {
           issuer: "SGS",
           certificateNumber: "ISO-001",
           thumbnailSource: "upload",
-          thumbnailUpload: { id: 10, url: "/api/media/file/cert.jpg", alt: "ISO certificate" },
+          thumbnailUpload: { id: 10, public: true, url: "/api/media/file/cert.jpg", alt: "ISO certificate" },
           fileSource: "upload",
           fileUpload: {
             id: 11,
+            public: true,
             url: "/api/factory-files/file/iso9001.pdf",
             filename: "iso9001.pdf",
             mimeType: "application/pdf",
@@ -380,7 +438,7 @@ describe("CMS content mappers", () => {
           auditedAt: "2026-10",
           result: "B",
           fileSource: "upload",
-          fileUpload: { id: 12, filename: "audit report.pdf", mimeType: "application/pdf" },
+          fileUpload: { id: 12, public: true, filename: "audit report.pdf", mimeType: "application/pdf" },
         },
       ],
       exportStandards: [
@@ -433,7 +491,7 @@ describe("CMS content mappers", () => {
           fileSource: "external",
           fileExternalUrl: "https://www.youtube.com/watch?v=abc123",
           posterSource: "upload",
-          posterUpload: { id: 9, url: "/api/media/file/poster.jpg", width: 1280, height: 720 },
+          posterUpload: { id: 9, public: true, url: "/api/media/file/poster.jpg", width: 1280, height: 720 },
         },
         {
           id: 2,
@@ -442,6 +500,7 @@ describe("CMS content mappers", () => {
           fileSource: "upload",
           fileUpload: {
             id: 3,
+            public: true,
             url: "/api/factory-files/file/tour.mp4",
             filename: "tour.mp4",
             mimeType: "video/mp4",
@@ -470,7 +529,7 @@ describe("CMS content mappers", () => {
           brand: "Brand X",
           model: "Model 1",
           imageSource: "upload",
-          imageUpload: { id: 16, url: "/api/media/file/line.jpg" },
+          imageUpload: { id: 16, public: true, url: "/api/media/file/line.jpg" },
         },
       ],
       productionTypes: [
@@ -615,7 +674,7 @@ describe("CMS content mappers", () => {
           visible: true,
           title: "Lab photo",
           imageSource: "upload",
-          imageUpload: { url: "/api/media/file/lab.jpg" },
+          imageUpload: { public: true, url: "/api/media/file/lab.jpg" },
           description: "Lab",
           location: "Zhucheng",
           takenAt: "2026-12",
@@ -681,7 +740,7 @@ describe("CMS content mappers", () => {
       {
         id: "5",
         title: "Lab photo",
-        image: { url: "/api/media/file/lab.jpg" },
+        image: { url: "/api/media/file/lab.jpg", public: true },
         description: "Lab",
         location: "Zhucheng",
         takenAt: "2026-12",

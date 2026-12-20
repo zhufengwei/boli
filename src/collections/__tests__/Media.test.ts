@@ -11,4 +11,11 @@ describe("Media public read access", () => {
   it("allows authenticated CMS users to read media", () => {
     expect(read({ req: { user: { id: "admin-1" } } })).toBe(true);
   });
+
+  it("keeps newly uploaded media private by default", () => {
+    const publicField = Media.fields?.find(
+      (field) => "name" in field && field.name === "public",
+    ) as unknown as { defaultValue?: unknown } | undefined;
+    expect(publicField?.defaultValue).toBe(false);
+  });
 });
