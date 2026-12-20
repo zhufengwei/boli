@@ -7,7 +7,9 @@ const shortcuts = [
   { href: "/admin/collections/product-series", label: "产品分类", detail: "维护产品中心的分类结构", mark: "01" },
   { href: "/admin/collections/products/create", label: "新增产品", detail: "录入产品资料、规格与图片", mark: "02" },
   { href: "/admin/globals/factory-page", label: "工厂资料", detail: "更新工厂介绍、设备与产能", mark: "03" },
-  { href: "/admin/collections/inquiries", label: "客户询盘", detail: "查看需求并更新跟进状态", mark: "04" },
+  { href: "/admin/globals/quality-page", label: "质量管理", detail: "维护质量流程、检验项目与实验室资料", mark: "04" },
+  { href: "/admin/globals/compliance", label: "认证与检测资料", detail: "统一维护证书、检测报告与验厂文件", mark: "05" },
+  { href: "/admin/collections/inquiries", label: "客户询盘", detail: "查看需求并更新跟进状态", mark: "06" },
 ];
 
 export async function AdminDashboard({ initPageResult }: AdminViewServerProps) {
