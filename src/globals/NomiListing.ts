@@ -4,19 +4,40 @@ import { NOMI_LISTING_CONSENT_VERSION } from "@/lib/nomi-listing";
 export const resetConsentWhenListingScopeChanges: GlobalBeforeChangeHook = ({
   data,
   originalDoc,
+  req,
 }) => {
-  if (!originalDoc) return data;
-
   const nextData = data as Record<string, unknown>;
-  const previousData = originalDoc as Record<string, unknown>;
+  const previousData = (originalDoc ?? {}) as Record<string, unknown>;
   const previousConsent =
     typeof previousData.consent === "object" && previousData.consent !== null
       ? (previousData.consent as Record<string, unknown>)
       : {};
-  const nextConsent =
+  const submittedConsent =
     typeof nextData.consent === "object" && nextData.consent !== null
       ? (nextData.consent as Record<string, unknown>)
       : {};
+  const nextConsent = { ...previousConsent, ...submittedConsent };
+  const isFreshAcceptance =
+    previousConsent.accepted !== true && nextConsent.accepted === true;
+
+  // Never accept a browser-supplied timestamp/version as evidence. A fresh
+  // acceptance is timestamped by the server and pinned to the current text.
+  if (isFreshAcceptance) {
+    const ownerName = typeof nextConsent.ownerName === "string" ? nextConsent.ownerName.trim() : "";
+    const ownerEmail = typeof nextConsent.ownerEmail === "string" ? nextConsent.ownerEmail.trim() : "";
+    const canAccept = Boolean(req.user && ownerName && ownerEmail);
+    return {
+      ...nextData,
+      consent: {
+        ...nextConsent,
+        ownerName,
+        ownerEmail,
+        accepted: canAccept,
+        acceptedAt: canAccept ? new Date().toISOString() : "",
+        version: NOMI_LISTING_CONSENT_VERSION,
+      },
+    } as typeof data;
+  }
   const changed = (key: string) =>
     nextData[key] !== undefined && nextData[key] !== previousData[key];
 
@@ -160,14 +181,20 @@ export const NomiListing: GlobalConfig = {
                   name: "acceptedAt",
                   type: "text",
                   label: "授权时间",
-                  admin: { description: "例如：2026-12-19 或 ISO 时间。" },
+                  admin: {
+                    readOnly: true,
+                    description: "由服务器在归属方重新确认授权时自动记录，不可手动填写。",
+                  },
                 },
                 {
                   name: "version",
                   type: "text",
                   label: "授权文案版本",
                   defaultValue: NOMI_LISTING_CONSENT_VERSION,
-                  admin: { description: "对应上述授权文案的版本，默认 NOMI-LISTING-v1。" },
+                  admin: {
+                    readOnly: true,
+                    description: "由服务器固定记录当前授权文案版本。",
+                  },
                 },
               ],
             },
