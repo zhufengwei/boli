@@ -46,6 +46,9 @@ function relationId(value: ProductRow["series"]): string | null {
 }
 
 export async function ProductCategoryFilter() {
+  let categories: ProductCategoryFilterItem[];
+  let total: number;
+
   try {
     const payload = await getPayload({ config });
     const [categoryResult, productResult] = await Promise.all([
@@ -82,7 +85,7 @@ export async function ProductCategoryFilter() {
       if (id) counts.set(id, (counts.get(id) ?? 0) + 1);
     }
 
-    const items: ProductCategoryFilterItem[] = categoryResult.docs.map((category) => {
+    categories = categoryResult.docs.map((category) => {
       const id = String(category.id);
       return {
         id,
@@ -90,10 +93,11 @@ export async function ProductCategoryFilter() {
         count: counts.get(id) ?? 0,
       };
     });
-
-    return <ProductCategoryFilterBar categories={items} total={productResult.totalDocs} />;
+    total = productResult.totalDocs;
   } catch (error) {
     console.warn("Unable to load product categories for the products list filter.", error);
     return null;
   }
+
+  return <ProductCategoryFilterBar categories={categories} total={total} />;
 }
