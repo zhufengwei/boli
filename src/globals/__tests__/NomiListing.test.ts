@@ -84,4 +84,39 @@ describe("NOMI listing consent invalidation", () => {
     });
   });
 
+  it("sets a server-generated timestamp and fixed version on fresh consent", async () => {
+    const before = Date.now();
+    const result = await resetConsentWhenListingScopeChanges({
+      data: { consent: { accepted: true, ownerName: "Example Owner", ownerEmail: "owner@example.com", acceptedAt: "client-controlled", version: "client-controlled" } },
+      originalDoc: { enabled: false, consent: { accepted: false } },
+      req: { user: { id: "admin-1" } },
+    } as never) as { consent: { accepted: boolean; acceptedAt: string; version: string } };
+    const timestamp = Date.parse(result.consent.acceptedAt);
+    expect(result.consent.accepted).toBe(true);
+    expect(Number.isFinite(timestamp)).toBe(true);
+    expect(timestamp).toBeGreaterThanOrEqual(before);
+    expect(timestamp).toBeLessThanOrEqual(Date.now());
+    expect(result.consent.version).toBe("NOMI-LISTING-v1");
+  });
+
+  it("refuses fresh consent without an authenticated actor and owner identity", async () => {
+    const result = await resetConsentWhenListingScopeChanges({
+      data: { consent: { accepted: true, ownerName: " ", ownerEmail: "" } },
+      originalDoc: { enabled: false, consent: { accepted: false } },
+      req: { user: null },
+    } as never) as { consent: { accepted: boolean; acceptedAt: string } };
+    expect(result.consent.accepted).toBe(false);
+    expect(result.consent.acceptedAt).toBe("");
+  });
+
+  it("records server time on the first consent document creation", async () => {
+    const result = await resetConsentWhenListingScopeChanges({
+      data: { consent: { accepted: true, ownerName: "Example Owner", ownerEmail: "owner@example.com", acceptedAt: "forged" } },
+      originalDoc: undefined,
+      req: { user: { id: "admin-1" } },
+    } as never) as { consent: { accepted: boolean; acceptedAt: string } };
+    expect(result.consent.accepted).toBe(true);
+    expect(result.consent.acceptedAt).not.toBe("forged");
+    expect(Number.isFinite(Date.parse(result.consent.acceptedAt))).toBe(true);
+  });
 });
