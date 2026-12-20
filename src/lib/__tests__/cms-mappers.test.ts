@@ -349,6 +349,7 @@ describe("CMS content mappers", () => {
           fileSource: "upload",
           fileUpload: {
             id: 11,
+            public: true,
             url: "/api/factory-files/file/iso9001.pdf",
             filename: "iso9001.pdf",
             mimeType: "application/pdf",
@@ -442,6 +443,7 @@ describe("CMS content mappers", () => {
           fileSource: "upload",
           fileUpload: {
             id: 3,
+            public: true,
             url: "/api/factory-files/file/tour.mp4",
             filename: "tour.mp4",
             mimeType: "video/mp4",
@@ -681,7 +683,7 @@ describe("CMS content mappers", () => {
       {
         id: "5",
         title: "Lab photo",
-        image: { url: "/api/media/file/lab.jpg" },
+        image: { public: true, url: "/api/media/file/lab.jpg" },
         description: "Lab",
         location: "Zhucheng",
         takenAt: "2026-12",
