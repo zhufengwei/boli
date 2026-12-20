@@ -11,7 +11,7 @@ export const QualityPage: GlobalConfig = {
       "维护前台 /quality-control 质量页面：首屏、质量方针、质量控制流程、检验项目与标准、检测能力与实验室、质量异常与追溯、采购前确认 / FAQ 以及各模块文案。认证体系、检测报告、验厂报告与出口标准在「网站管理 → 合规资料」中统一维护，由工厂页与质量页共用；留空的文案字段回退内置文案。",
   },
   access: {
-    read: () => true,
+    read: ({ req }) => Boolean(req.user),
     update: ({ req }) => Boolean(req.user),
   },
   fields: [

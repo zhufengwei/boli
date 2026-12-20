@@ -11,7 +11,7 @@ export const Compliance: GlobalConfig = {
       "统一维护工厂页与质量页共用的认证体系证书、产品检测报告、验厂报告与出口标准。这里维护一次，两个页面同步展示；每项可设置缩略图/文件的上传或外部链接，并单独控制是否在两个页面显示。",
   },
   access: {
-    read: () => true,
+    read: ({ req }) => Boolean(req.user),
     update: ({ req }) => Boolean(req.user),
   },
   fields: [

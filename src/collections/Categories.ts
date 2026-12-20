@@ -12,7 +12,12 @@ export const Categories: CollectionConfig = {
     description:
       "已停用：产品分类统一在「产品中心 → 产品分类」管理，此集合仅保留旧数据兼容。",
   },
-  access: { read: () => true },
+  access: {
+    read: ({ req }) => Boolean(req.user),
+    create: ({ req }) => Boolean(req.user),
+    update: ({ req }) => Boolean(req.user),
+    delete: ({ req }) => Boolean(req.user),
+  },
   fields: [
     {
       // 保留旧版字段避免删除数据库列，不在后台显示。
