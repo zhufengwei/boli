@@ -6,7 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 import { dictionaries, type Dictionary, type Language } from "@/lib/i18n";
@@ -22,6 +22,45 @@ import {
 } from "@/lib/site-content";
 
 const STORAGE_KEY = "xintyiyuan-language";
+const LANGUAGE_CHANGE_EVENT = "nomi-language-change";
+let inMemoryLanguage: Language | undefined;
+
+function getLanguageSnapshot(): Language {
+  if (inMemoryLanguage) return inMemoryLanguage;
+  try {
+    const stored = window.localStorage.getItem(STORAGE_KEY);
+    return stored === "zh" || stored === "en" ? stored : "en";
+  } catch {
+    return "en";
+  }
+}
+
+function subscribeToLanguage(onStoreChange: () => void): () => void {
+  const handleStorage = () => {
+    inMemoryLanguage = undefined;
+    onStoreChange();
+  };
+  window.addEventListener("storage", handleStorage);
+  window.addEventListener(LANGUAGE_CHANGE_EVENT, onStoreChange);
+  return () => {
+    window.removeEventListener("storage", handleStorage);
+    window.removeEventListener(LANGUAGE_CHANGE_EVENT, onStoreChange);
+  };
+}
+
+function getServerLanguageSnapshot(): Language {
+  return "en";
+}
+
+function updateStoredLanguage(next: Language): void {
+  inMemoryLanguage = next;
+  try {
+    window.localStorage.setItem(STORAGE_KEY, next);
+  } catch {
+    // In-memory switching still works when storage is unavailable.
+  }
+  window.dispatchEvent(new Event(LANGUAGE_CHANGE_EVENT));
+}
 
 interface LanguageContextValue {
   lang: Language;
@@ -54,22 +93,16 @@ export function LanguageProvider({
   assets = EMPTY_SITE_ASSETS,
   series = DEFAULT_SITE_SERIES,
 }: LanguageProviderProps) {
-  const [lang, setLangState] = useState<Language>("en");
+  const lang = useSyncExternalStore(
+    subscribeToLanguage,
+    getLanguageSnapshot,
+    getServerLanguageSnapshot,
+  );
   const t = useMemo(
     () => mergeDictionary(dictionaries[lang], content[lang]),
     [lang, content],
   );
 
-  useEffect(() => {
-    try {
-      const stored = window.localStorage.getItem(STORAGE_KEY);
-      if (stored === "zh" || stored === "en") {
-        setLangState(stored);
-      }
-    } catch {
-      // Storage may be unavailable in private mode; English remains the default.
-    }
-  }, []);
 
   useEffect(() => {
     document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
@@ -78,15 +111,11 @@ export function LanguageProvider({
     if (description) {
       description.setAttribute("content", t.meta.description);
     }
-    try {
-      window.localStorage.setItem(STORAGE_KEY, lang);
-    } catch {
-      // Ignore storage failures — switching still works in memory.
-    }
+
   }, [lang, t]);
 
   const setLang = useCallback((next: Language) => {
-    setLangState(next);
+    updateStoredLanguage(next);
   }, []);
 
   const activeSeries = useMemo(
