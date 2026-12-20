@@ -23,6 +23,7 @@ import { Compliance } from "./src/globals/Compliance";
 import { QualityPage } from "./src/globals/QualityPage";
 import { AboutPage } from "./src/globals/AboutPage";
 import { NomiListing } from "./src/globals/NomiListing";
+import { getRequiredPayloadSecret } from "./src/lib/payload-secret";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -86,7 +87,7 @@ export default buildConfig({
     fallback: true,
   },
   editor: lexicalEditor(),
-  secret: process.env.PAYLOAD_SECRET || "CHANGE-ME-IN-ENV",
+  secret: getRequiredPayloadSecret(process.env.PAYLOAD_SECRET),
   typescript: { outputFile: path.resolve(dirname, "src/payload-types.ts") },
   db: postgresAdapter({
     pool: { connectionString: process.env.DATABASE_URL || "" },
