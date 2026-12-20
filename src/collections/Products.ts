@@ -15,7 +15,15 @@ export const Products: CollectionConfig = {
       "产品管理：查看全部产品，可按产品分类筛选；每个产品必须关联一个产品分类。新建/编辑产品时直接选择「所属产品分类」；需勾选「已发布」才会在前台首页对应分类板块显示，勾选「设为精选产品」还会显示在首页精选产品区。",
   },
   access: {
-    read: () => true,
+    read: ({ req }) =>
+      req.user
+        ? true
+        : {
+            and: [
+              { _status: { equals: "published" } },
+              { published: { equals: true } },
+            ],
+          },
     create: ({ req }) => Boolean(req.user),
     update: ({ req }) => Boolean(req.user),
     delete: ({ req }) => Boolean(req.user),
