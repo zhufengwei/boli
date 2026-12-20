@@ -92,3 +92,4 @@ jobs:
           node scripts/check-footer-credit.mjs http://127.0.0.1:3210
           node scripts/check-nomi-listing.mjs http://127.0.0.1:3210 --allow-unavailable
           NODE_ENV=production npx payload run src/scripts/check-ci-inquiry.ts
+          NODE_ENV=production npx payload run src/scripts/check-ci-file-access.ts
