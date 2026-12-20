@@ -150,14 +150,14 @@ describe("CMS content mappers", () => {
       name: "CMS Cups",
       description: "CMS cups description",
       imageAlt: "CMS cups alt",
-      image: { url: "/api/media/file/sc.webp" },
+      image: { url: "/api/media/file/sc.webp", public: true },
     });
     expect(items[1]).toMatchObject({
       id: "new-1",
       code: "NEW-1",
       name: "New Series",
       description: "New series description",
-      image: { url: "/api/media/file/new%20series.webp" },
+      image: { url: "/api/media/file/new%20series.webp", public: true },
     });
     expect(items[2]).toMatchObject({
       id: "dc",
@@ -310,11 +310,12 @@ describe("CMS content mappers", () => {
       seriesId: "7",
       heroImage: {
         url: "/api/media/file/hero.png",
+        public: true,
         alt: "Hero alt",
       },
       gallery: [
         {
-          image: { url: "/api/media/file/gallery.webp" },
+          image: { url: "/api/media/file/gallery.webp", public: true },
           alt: "Gallery alt",
         },
       ],
@@ -323,7 +324,7 @@ describe("CMS content mappers", () => {
           name: "Clear",
           code: "KBS-1-A",
           description: "Clear glass style",
-          image: { url: "/api/media/file/clear.png", alt: "Clear style" },
+          image: { url: "/api/media/file/clear.png", alt: "Clear style", public: true },
         },
         { name: "Amber", code: "KBS-1-B" },
       ],
@@ -345,6 +346,7 @@ describe("CMS content mappers", () => {
     expect(styleFallback?.heroImage).toEqual({
       url: "/api/media/file/style.png",
       alt: "Style image",
+      public: true,
     });
   });
 
@@ -375,12 +377,13 @@ describe("CMS content mappers", () => {
     expect(assets.hero).toEqual({
       url: "/api/media/file/hero.webp",
       width: 1152,
+      public: true,
       height: 864,
     });
     expect(assets.heroSlides).toEqual([
       {
         id: "11",
-        image: { url: "/api/media/file/slide%201.webp" },
+        image: { url: "/api/media/file/slide%201.webp", public: true },
         alt: "Slide alt",
         caption: "Slide caption",
       },
@@ -671,7 +674,7 @@ describe("CMS content mappers", () => {
           visible: true,
           title: "Lab photo",
           imageSource: "upload",
-          imageUpload: { public: true, url: "/api/media/file/lab.jpg" },
+          imageUpload: { public: true, url: "/api/media/file/lab.jpg", public: true },
           description: "Lab",
           location: "Zhucheng",
           takenAt: "2026-12",
