@@ -14,8 +14,9 @@ const requestWindows = new Map<string, { count: number; resetAt: number }>();
 
 /**
  * Trust only x-real-ip, which must be overwritten by the deployment's trusted
- * reverse proxy. Never fall back to x-forwarded-for: clients can append or
- * spoof that header when the proxy does not sanitize it.
+ * reverse proxy. Missing or malformed values share a fallback bucket, so
+ * omitting the trusted header cannot bypass the process-local limiter.
+ * Never trust x-forwarded-for unless the proxy explicitly sanitizes it.
  */
 function getClientKey(request: Request): string | undefined {
   const trustedIp = request.headers.get("x-real-ip")?.trim();
