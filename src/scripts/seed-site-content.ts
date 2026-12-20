@@ -1,5 +1,11 @@
 import { getPayload } from "payload";
 import config from "@payload-config";
+import {
+  aboutPageDefaults,
+  factoryPageDefaults,
+  fillMissingDefaults,
+  qualityPageDefaults,
+} from "@/lib/cms-defaults";
 import { dictionaries, type Language } from "@/lib/i18n";
 
 const COMPANY_NAME_ZH = "诸城市鑫亿源玻璃科技有限公司";
@@ -116,6 +122,21 @@ type SeedCheck = {
   hero?: { title?: string };
 };
 
+const PAGE_GLOBALS = [
+  { slug: "factory-page", defaults: factoryPageDefaults },
+  { slug: "quality-page", defaults: qualityPageDefaults },
+  { slug: "about-page", defaults: aboutPageDefaults },
+] as const;
+
+function editableExisting(doc: unknown): Record<string, unknown> {
+  const source =
+    doc && typeof doc === "object" ? { ...(doc as Record<string, unknown>) } : {};
+  for (const key of ["id", "globalType", "createdAt", "updatedAt"]) {
+    delete source[key];
+  }
+  return source;
+}
+
 async function main() {
   const payload = await getPayload({ config });
   const force = process.env.SEED_FORCE === "1";
@@ -134,8 +155,7 @@ async function main() {
   const homepageExists = Boolean(existingHomepage.hero?.title);
 
   if (!force && settingsExists && homepageExists) {
-    payload.logger.info("Site content already seeded; skipping. Set SEED_FORCE=1 to overwrite.");
-    return;
+    payload.logger.info("Site settings and homepage already seeded; filling missing page fields.");
   }
 
   for (const lang of ["en", "zh"] as Language[]) {
@@ -151,6 +171,21 @@ async function main() {
         slug: "homepage",
         locale: lang,
         data: homepageFor(lang),
+      });
+    }
+    for (const page of PAGE_GLOBALS) {
+      const existing = editableExisting(
+        await payload.findGlobal({
+          slug: page.slug,
+          locale: lang,
+          fallbackLocale: false,
+          depth: 0,
+        }),
+      );
+      await payload.updateGlobal({
+        slug: page.slug,
+        locale: lang,
+        data: fillMissingDefaults(page.defaults(lang), existing),
       });
     }
   }
