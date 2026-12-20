@@ -1,0 +1,155 @@
+import type { Payload } from "payload";
+
+const baseURL = process.env.CI_BASE_URL ?? "http://127.0.0.1:3210";
+const adminEmail = "ci-admin@example.invalid";
+const adminPassword = "ci-only-admin-password-not-for-production";
+
+function assertCiDatabase() {
+  if (process.env.CI !== "true" || process.env.GITHUB_ACTIONS !== "true") {
+    throw new Error("File access integration checks are restricted to GitHub Actions CI.");
+  }
+  const databaseURL = new URL(process.env.DATABASE_URL ?? "");
+  if (
+    databaseURL.hostname !== "127.0.0.1" ||
+    databaseURL.port !== "5432" ||
+    databaseURL.pathname !== "/boli" ||
+    databaseURL.username !== "postgres" ||
+    databaseURL.password !== "postgres"
+  ) {
+    throw new Error("Refusing file access checks outside disposable CI PostgreSQL.");
+  }
+}
+
+async function expectStatus(label: string, response: Response, expected: number) {
+  if (response.status !== expected) {
+    throw new Error(`${label}: expected HTTP ${expected}, received HTTP ${response.status}.`);
+  }
+}
+
+async function login() {
+  const response = await fetch(new URL("/api/users/login", baseURL), {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ email: adminEmail, password: adminPassword }),
+  });
+  await expectStatus("CI administrator login", response, 200);
+  const body = await response.json();
+  if (!body.token) throw new Error("CI administrator login did not return a token.");
+  return body.token as string;
+}
+
+function fileForm(fileName: string, mimeType: string, bytes: Uint8Array, fields: Record<string, string>) {
+  const form = new FormData();
+  form.append("file", new Blob([bytes], { type: mimeType }), fileName);
+  for (const [key, value] of Object.entries(fields)) form.append(key, value);
+  return form;
+}
+
+async function upload(collection: "media" | "factory-files", token: string, fileName: string, mimeType: string, bytes: Uint8Array, fields: Record<string, string>) {
+  const response = await fetch(new URL(`/api/${collection}`, baseURL), {
+    method: "POST",
+    headers: { authorization: `JWT ${token}` },
+    body: fileForm(fileName, mimeType, bytes, fields),
+  });
+  if (!response.ok) {
+    throw new Error(`Upload to ${collection} failed with HTTP ${response.status}: ${await response.text()}`);
+  }
+  const body = await response.json();
+  const doc = body.doc ?? body;
+  if (!doc.id || !doc.filename || !doc.url) {
+    throw new Error(`Upload to ${collection} did not return id, filename and URL.`);
+  }
+  return doc as Record<string, any>;
+}
+
+async function requestFile(url: string, token?: string) {
+  return fetch(new URL(url, baseURL), {
+    headers: token ? { authorization: `JWT ${token}` } : undefined,
+    redirect: "manual",
+  });
+}
+
+async function assertPrivatePublicLifecycle(collection: "media" | "factory-files", token: string, fileName: string, mimeType: string, bytes: Uint8Array, fields: Record<string, string>) {
+  const doc = await upload(collection, token, fileName, mimeType, bytes, { ...fields, public: "false" });
+  const privateURL = String(doc.url);
+  await expectStatus(`${collection} private file must deny anonymous access`, await requestFile(privateURL), 403);
+  await expectStatus(`${collection} private file must allow administrator access`, await requestFile(privateURL, token), 200);
+
+  const makePublic = await fetch(new URL(`/api/${collection}/${doc.id}`, baseURL), {
+    method: "PATCH",
+    headers: { authorization: `JWT ${token}`, "content-type": "application/json" },
+    body: JSON.stringify({ public: true }),
+  });
+  await expectStatus(`${collection} public visibility update`, makePublic, 200);
+  await expectStatus(`${collection} public file must allow anonymous access`, await requestFile(privateURL), 200);
+
+  const revokePublic = await fetch(new URL(`/api/${collection}/${doc.id}`, baseURL), {
+    method: "PATCH",
+    headers: { authorization: `JWT ${token}`, "content-type": "application/json" },
+    body: JSON.stringify({ public: false }),
+  });
+  await expectStatus(`${collection} visibility revocation`, revokePublic, 200);
+  await expectStatus(`${collection} revoked file must deny anonymous access`, await requestFile(privateURL), 403);
+}
+
+async function main() {
+  assertCiDatabase();
+  const token = await login();
+
+  // A valid 1x1 PNG exercises Payload's real upload pipeline and generated
+  // image variants without checking in binary fixtures.
+  const png = Uint8Array.from(Buffer.from(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j7S8AAAAASUVORK5CYII=",
+    "base64",
+  ));
+  const media = await upload("media", token, "ci-private-image.png", "image/png", png, {
+    alt: "Disposable CI private image",
+    public: "false",
+  });
+  const privateOriginal = String(media.url);
+  await expectStatus("Private Media original must deny anonymous access", await requestFile(privateOriginal), 403);
+  await expectStatus("Private Media original must allow administrator access", await requestFile(privateOriginal, token), 200);
+
+  const cardURL = media.sizes?.card?.url;
+  const wideURL = media.sizes?.wide?.url;
+  if (!cardURL || !wideURL) throw new Error("Payload upload did not generate both card and wide image variants.");
+  await expectStatus("Private Media card variant must deny anonymous access", await requestFile(String(cardURL)), 403);
+  await expectStatus("Private Media wide variant must deny anonymous access", await requestFile(String(wideURL)), 403);
+  await expectStatus("Private Media card variant must allow administrator access", await requestFile(String(cardURL), token), 200);
+
+  const makeMediaPublic = await fetch(new URL(`/api/media/${media.id}`, baseURL), {
+    method: "PATCH",
+    headers: { authorization: `JWT ${token}`, "content-type": "application/json" },
+    body: JSON.stringify({ public: true }),
+  });
+  await expectStatus("Media visibility update", makeMediaPublic, 200);
+  await expectStatus("Public Media original must allow anonymous access", await requestFile(privateOriginal), 200);
+  await expectStatus("Public Media card variant must allow anonymous access", await requestFile(String(cardURL)), 200);
+  await expectStatus("Public Media wide variant must allow anonymous access", await requestFile(String(wideURL)), 200);
+
+  const revokeMediaPublic = await fetch(new URL(`/api/media/${media.id}`, baseURL), {
+    method: "PATCH",
+    headers: { authorization: `JWT ${token}`, "content-type": "application/json" },
+    body: JSON.stringify({ public: false }),
+  });
+  await expectStatus("Media visibility revocation", revokeMediaPublic, 200);
+  await expectStatus("Revoked Media original must deny anonymous access", await requestFile(privateOriginal), 403);
+  await expectStatus("Revoked Media card variant must deny anonymous access", await requestFile(String(cardURL)), 403);
+  await expectStatus("Revoked Media wide variant must deny anonymous access", await requestFile(String(wideURL)), 403);
+
+  const pdf = Uint8Array.from(Buffer.from("%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF", "utf8"));
+  await assertPrivatePublicLifecycle("factory-files", token, "ci-private-report.pdf", "application/pdf", pdf, {
+    title: "Disposable CI private PDF",
+    kind: "report",
+  });
+
+  const mp4 = Uint8Array.from(Buffer.from("000000186674797069736F6D0000020069736F6D69736F32", "hex"));
+  await assertPrivatePublicLifecycle("factory-files", token, "ci-private-video.mp4", "video/mp4", mp4, {
+    title: "Disposable CI private video",
+    kind: "video",
+  });
+
+  console.log("Media originals + card/wide variants and FactoryFiles PDF/video private-public-revoked HTTP access passed.");
+}
+
+await main();
