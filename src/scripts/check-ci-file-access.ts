@@ -1,8 +1,7 @@
-import type { Payload } from "payload";
-
 const baseURL = process.env.CI_BASE_URL ?? "http://127.0.0.1:3210";
 const adminEmail = "ci-admin@example.invalid";
 const adminPassword = "ci-only-admin-password-not-for-production";
+type UploadedDocument = { id: string | number; filename: string; url: string; sizes?: Record<string, { url?: string }> };
 
 function assertCiDatabase() {
   if (process.env.CI !== "true" || process.env.GITHUB_ACTIONS !== "true") {
@@ -45,7 +44,7 @@ function fileForm(fileName: string, mimeType: string, bytes: Uint8Array, fields:
   return form;
 }
 
-async function upload(collection: "media" | "factory-files", token: string, fileName: string, mimeType: string, bytes: Uint8Array, fields: Record<string, string>) {
+async function upload(collection: "media" | "factory-files", token: string, fileName: string, mimeType: string, bytes: Uint8Array, fields: Record<string, string>): Promise<UploadedDocument> {
   const response = await fetch(new URL(`/api/${collection}`, baseURL), {
     method: "POST",
     headers: { authorization: `JWT ${token}` },
@@ -59,7 +58,7 @@ async function upload(collection: "media" | "factory-files", token: string, file
   if (!doc.id || !doc.filename || !doc.url) {
     throw new Error(`Upload to ${collection} did not return id, filename and URL.`);
   }
-  return doc as Record<string, any>;
+  return doc as UploadedDocument;
 }
 
 async function requestFile(url: string, token?: string) {
