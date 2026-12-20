@@ -54,6 +54,9 @@
       "postcss": "^8.5.35"
     },
     "happy-dom": "^21.0.4",
-    "dompurify": "^3.4.19"
+    "dompurify": "^3.4.19",
+    "@esbuild-kit/core-utils": {
+      "esbuild": "^0.28.2"
+    }
   }
 }
