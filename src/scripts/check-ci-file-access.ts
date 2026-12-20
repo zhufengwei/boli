@@ -1,4 +1,4 @@
-export {};
+import sharp from "sharp";
 
 const baseURL = process.env.CI_BASE_URL ?? "http://127.0.0.1:3210";
 const adminEmail = "ci-admin@example.invalid";
@@ -192,10 +192,14 @@ async function main() {
 
   // A valid 1x1 PNG exercises Payload's real upload pipeline and generated
   // image variants without checking in binary fixtures.
-  const png = Uint8Array.from(Buffer.from(
-    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j7S8AAAAASUVORK5CYII=",
-    "base64",
-  ));
+  const png = Uint8Array.from(await sharp({
+    create: {
+      width: 64,
+      height: 64,
+      channels: 4,
+      background: { r: 32, g: 96, b: 64, alpha: 1 },
+    },
+  }).png().toBuffer());
   await assertAnonymousUploadDenied("media", "ci-anonymous-upload.png", "image/png", png, { alt: "Anonymous upload must be rejected", public: true });
   await expectAnonymousUploadDenied("media", "ci-anonymous-upload.png", "image/png", png, { alt: "Anonymous upload must be rejected", public: true });
   const media = await upload("media", token, "ci-private-image.png", "image/png", png, {
@@ -211,7 +215,7 @@ async function main() {
 
   const cardURL = media.sizes?.card?.url;
   const wideURL = media.sizes?.wide?.url;
-  if (!cardURL || !wideURL) throw new Error("Payload upload did not generate both card and wide image variants.");
+  if (!cardURL || !wideURL) throw new Error(`Payload upload did not generate both card and wide image variants: ${JSON.stringify(media.sizes)}; document=${JSON.stringify(media)}`);
   await expectDenied("Private Media card variant must deny anonymous access", await requestFile(String(cardURL)));
   await expectDenied("Private Media wide variant must deny anonymous access", await requestFile(String(wideURL)));
   await expectStatus("Private Media card variant must allow administrator access", await requestFile(String(cardURL), token), 200);
