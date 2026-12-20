@@ -42,7 +42,7 @@ Next.js 15 + React 19 + Payload CMS 3.75 + PostgreSQL 16。前台面向海外客
    ```
 3. 安装依赖：`npm install`。
 4. 修改集合或 Payload 配置后运行 `npm run generate:importmap` 更新 `src/app/(payload)/admin/importMap.js`（仓库已包含最新生成结果）。
-5. 首次初始化首页与网站信息默认内容（产品系列与媒体文件夹均由后台自行维护，种子脚本不再创建默认系列、分类或媒体分类）：`npm run seed:content`（已有内容时默认跳过；设置 `SEED_FORCE=1` 可强制用内置默认值覆盖）。
+5. 首次初始化首页与网站信息默认内容（产品系列与媒体文件夹均由后台自行维护，种子脚本不再创建默认系列、分类或媒体分类），并把工厂页面、质量页面、企业简介中留空的字段用内置中英文默认文案回填：`npm run seed:content`（已有内容时不会覆盖已填写字段，只补空字段；设置 `SEED_FORCE=1` 可强制用内置默认值覆盖首页与网站信息）。
 6. 启动开发服务：`npm run dev`（本次本地预览使用 `http://localhost:3200`）。
 7. 前台：`http://localhost:3200`；后台：`http://localhost:3200/admin`。
 8. 首次进入后台按提示在 `/admin/create-first-user` 创建管理员账户；之后从 `/admin/login` 登录。
@@ -56,7 +56,7 @@ Next.js 15 + React 19 + Payload CMS 3.75 + PostgreSQL 16。前台面向海外客
 ```bash
 npm run lint       # ESLint（Next.js core-web-vitals + TypeScript）
 npm run typecheck  # tsc --noEmit
-npm test           # Vitest + Testing Library（112 个测试）
+npm test           # Vitest + Testing Library（116 个测试）
 npm run build      # Next.js 生产构建（含 78 个型号详情路由，按需动态渲染）
 npm run check:footer-credit -- http://localhost:3200  # 可选：校验运行中站点页脚的固定技术支持署名与链接
 npm run check:nomi-listing -- http://localhost:3200   # 可选：校验诺米收录公开接口、well-known 重写与首页 Organization JSON-LD
