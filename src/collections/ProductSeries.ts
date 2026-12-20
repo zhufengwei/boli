@@ -38,7 +38,12 @@ export const ProductSeries: CollectionConfig = {
     description:
       "产品中心下的产品分类：每个产品归属一个产品分类。点击分类可查看和管理该分类下的产品；前台首页与产品页只展示此处已启用显示的分类。排序值越小越靠前。",
   },
-  access: { read: () => true },
+  access: {
+    read: () => true,
+    create: ({ req }) => Boolean(req.user),
+    update: ({ req }) => Boolean(req.user),
+    delete: ({ req }) => Boolean(req.user),
+  },
   hooks: {
     beforeDelete: [preventDeleteWithProducts],
   },
