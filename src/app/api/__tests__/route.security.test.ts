@@ -25,4 +25,20 @@ describe("inquiry request stream limits", () => {
     expect(response.status).toBe(413);
     expect(mocks.getPayload).not.toHaveBeenCalled();
   });
+
+  it("rate limits requests that arrive without a trusted client IP", async () => {
+    mocks.create.mockReset().mockResolvedValue({ id: 1 });
+    mocks.getPayload.mockReset().mockResolvedValue({ create: mocks.create });
+    const body = { name: "Anna Weber", email: "anna@example.de", message: "Please contact me." };
+    const responses = [];
+    for (let index = 0; index < 6; index += 1) {
+      responses.push(await POST(new Request("http://localhost/api/inquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      })));
+    }
+    expect(responses.slice(0, 5).every((response) => response.status === 201)).toBe(true);
+    expect(responses[5].status).toBe(429);
+  });
 });
