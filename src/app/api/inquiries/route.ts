@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import config from "@payload-config";
 import { getPayload } from "payload";
+import { createInMemoryRateLimiter } from "@/lib/in-memory-rate-limit";
 import {
   buildInquiryPayload,
   hasErrors,
@@ -10,7 +11,11 @@ import {
 
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_REQUESTS_PER_WINDOW = 5;
-const requestWindows = new Map<string, { count: number; resetAt: number }>();
+const inquiryRateLimiter = createInMemoryRateLimiter({
+  windowMs: WINDOW_MS,
+  maxRequests: MAX_REQUESTS_PER_WINDOW,
+  maxTrackedKeys: 5_000,
+});
 
 /**
  * Trust only x-real-ip, which must be overwritten by the deployment's trusted
@@ -23,20 +28,8 @@ function getClientKey(request: Request): string {
   return trustedIp && !trustedIp.includes(",") ? trustedIp : "unresolved-client";
 }
 
-function isRateLimited(key: string, now = Date.now()): boolean {
-  if (requestWindows.size > 5_000) {
-    for (const [entryKey, entry] of requestWindows) {
-      if (entry.resetAt <= now) requestWindows.delete(entryKey);
-    }
-  }
-
-  const current = requestWindows.get(key);
-  if (!current || current.resetAt <= now) {
-    requestWindows.set(key, { count: 1, resetAt: now + WINDOW_MS });
-    return false;
-  }
-  current.count += 1;
-  return current.count > MAX_REQUESTS_PER_WINDOW;
+function isRateLimited(key: string): boolean {
+  return inquiryRateLimiter.isRateLimited(key);
 }
 
 async function readLimitedBody(request: Request, maxBytes: number): Promise<string | null> {
