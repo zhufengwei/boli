@@ -49,7 +49,7 @@ Next.js 15 + React 19 + Payload CMS 3.75 + PostgreSQL 16。前台面向海外客
 
 > 未配置 `DATABASE_URL` / PostgreSQL 时，前台页面仍可浏览，但提交询盘会返回 500，表单会如实提示“询盘未确认”，不会假装提交成功。
 >
-> 本地后台验证流程：前台联系表单提交后写入 `inquiries` 表，可在 `/admin/collections/inquiries` 查看并把状态改为 In progress / Replied / Closed。注意：公开询盘接口 `POST /api/inquiries` 与 Payload REST 的集合根路径同名，因此 `GET /api/inquiries` 列表请求会返回 405；后台列表页使用服务端查询不受影响，单条记录的读取/更新走 `/api/inquiries/:id`。
+> 本地后台验证流程：前台联系表单提交后写入 `inquiries` 表，可在 `/admin/collections/inquiries` 查看；询盘详情以只读文本展示客户提交内容，仅「处理状态」可编辑并保存（后台不提供手动创建询盘，询盘只由网站表单接口写入）。注意：公开询盘接口 `POST /api/inquiries` 与 Payload REST 的集合根路径同名，因此 `GET /api/inquiries` 列表请求会返回 405；后台列表页使用服务端查询不受影响，单条记录的读取/更新走 `/api/inquiries/:id`。
 
 ## 质量检查
 
