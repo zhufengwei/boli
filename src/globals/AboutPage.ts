@@ -11,7 +11,7 @@ export const AboutPage: GlobalConfig = {
       "维护前台 /about 企业简介页面：首屏、企业概况、核心业务、企业优势、发展历程、企业文化、全球市场、了解更多入口与联系 CTA。资质与合规一栏直接读取「网站管理 → 合规资料」中的认证体系证书，无需在此重复录入；留空的文案字段与未填写的列表会回退内置文案或显示空状态，发展历程与企业文化默认不预置任何内容，须经企业确认后填写。",
   },
   access: {
-    read: () => true,
+    read: ({ req }) => Boolean(req.user),
     update: ({ req }) => Boolean(req.user),
   },
   fields: [
