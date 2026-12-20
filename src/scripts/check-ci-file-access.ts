@@ -33,6 +33,15 @@ async function expectDenied(label: string, response: Response) {
   }
 }
 
+async function expectAnonymousCreateDenied(collection: string) {
+  const response = await fetch(new URL(`/api/${collection}`, baseURL), {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({}),
+  });
+  await expectDenied(`Anonymous ${collection} create must be denied`, response);
+}
+
 async function login() {
   const response = await fetch(new URL("/api/users/login", baseURL), {
     method: "POST",
@@ -138,6 +147,10 @@ async function assertPrivatePublicLifecycle(collection: "media" | "factory-files
 async function main() {
   assertCiDatabase();
   const token = await login();
+
+  for (const collection of ["products", "product-series", "site-pages", "categories", "media-categories", "model-images"]) {
+    await expectAnonymousCreateDenied(collection);
+  }
 
   for (const collection of ["products", "product-series", "site-pages", "categories", "media-categories", "model-images"]) {
     await assertAnonymousCreateDenied(collection);
