@@ -1,7 +1,8 @@
 FROM node:22-alpine AS deps
 WORKDIR /app
+ARG NPM_REGISTRY=https://registry.npmjs.org/
 COPY package*.json ./
-RUN npm install
+RUN npm install --registry="$NPM_REGISTRY" --replace-registry-host=always
 FROM node:22-alpine AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules

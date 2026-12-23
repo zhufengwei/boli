@@ -87,7 +87,14 @@ npm run check:nomi-listing -- http://localhost:3200   # 可选：校验诺米收
 - `POSTGRES_PASSWORD`：数据库强密码
 - `NEXT_PUBLIC_SERVER_URL`：正式网站 URL（如 `https://example.com`）
 
-运行 `docker compose up -d --build`。本次改版未执行任何部署，未修改域名、服务器或生产环境。
+运行 `docker compose up -d --build`。构建时可通过 `--build-arg NPM_REGISTRY=https://registry.npmjs.org/` 指定 npm 源（默认使用 npmjs，避免 package-lock 中的镜像源地址在部分网络下下载缓慢）。
+
+当前已部署到飞牛 NAS（局域网访问，未配置域名与 HTTPS）：
+- 前台：`http://192.168.100.133:3200`（或 `http://nas.local:3200`）
+- 后台：`http://192.168.100.133:3200/admin`
+- 部署目录：`/vol2/boli`（含 `docker-compose.yml`、`.env`）；容器：`boli-web`、`boli-db`；数据卷：`boli_postgres_data`、`boli_media_data`
+- 部署版本来自本地预览分支 `preview/admin-redesign-local`（未推送、未合并），数据库与媒体文件迁移自本地开发环境；当前仍包含测试数据（TEST 认证/工厂演示数据、测试询盘等），正式公开前需清理
+- 邮件通知（SMTP）尚未配置，询盘仍只写入数据库
 
 ## 上线前仍需企业确认 / 提供（详见 `docs/CONTENT_CONFIRMATION.md`）
 
@@ -106,4 +113,4 @@ npm run check:nomi-listing -- http://localhost:3200   # 可选：校验诺米收
 - 真实工厂照片、产能与设备信息未提供，页面仅展示明确标注的示意图。
 - 销售邮箱与电话待确认，联系区如实显示 pending 状态。
 - 询盘已写入 Payload 后台，尚未配置邮件通知或反垃圾验证。
-- 未进行生产部署、服务器或域名变更（按要求等待批准）。
+- 当前仅部署至局域网 NAS（`http://192.168.100.133:3200`，HTTP），未配置域名、HTTPS 或公网访问；本地分支尚未合并到 `main`。
