@@ -14,6 +14,7 @@ const ensureDefaultMediaFolderView: CollectionAfterLoginHook = async ({ req, use
       limit: 1,
       depth: 0,
       overrideAccess: true,
+      req,
     });
     const preference = existing.docs[0];
     if (!preference) {
