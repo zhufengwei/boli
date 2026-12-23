@@ -6,6 +6,7 @@ import { zh } from "@payloadcms/translations/languages/zh";
 import path from "path";
 import { fileURLToPath } from "url";
 import sharp from "sharp";
+import { vercelBlobStorage } from "@payloadcms/storage-vercel-blob";
 import { Users } from "./src/collections/Users";
 import { Products } from "./src/collections/Products";
 import { Categories } from "./src/collections/Categories";
@@ -26,6 +27,7 @@ import { NomiListing } from "./src/globals/NomiListing";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
+const blobToken = process.env.BLOB_READ_WRITE_TOKEN;
 
 export default buildConfig({
   admin: {
@@ -89,6 +91,16 @@ export default buildConfig({
     fallback: true,
   },
   editor: lexicalEditor(),
+  plugins: [
+    vercelBlobStorage({
+      enabled: Boolean(blobToken),
+      collections: {
+        media: { prefix: "media" },
+        "factory-files": { prefix: "media/factory-files" },
+      },
+      token: blobToken,
+    }),
+  ],
   secret: process.env.PAYLOAD_SECRET || "CHANGE-ME-IN-ENV",
   typescript: { outputFile: path.resolve(dirname, "src/payload-types.ts") },
   db: postgresAdapter({
