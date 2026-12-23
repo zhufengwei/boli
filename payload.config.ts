@@ -29,6 +29,7 @@ const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
 const blobToken = process.env.BLOB_READ_WRITE_TOKEN;
 const dbSslCa = process.env.DATABASE_SSL_CA?.replace(/\\n/g, "\n");
+const dbPoolMax = Number.parseInt(process.env.DATABASE_POOL_MAX || "10", 10);
 
 export default buildConfig({
   admin: {
@@ -107,6 +108,7 @@ export default buildConfig({
   db: postgresAdapter({
     pool: {
       connectionString: process.env.DATABASE_URL || "",
+      max: Number.isFinite(dbPoolMax) && dbPoolMax > 0 ? dbPoolMax : 10,
       ...(dbSslCa ? { ssl: { ca: dbSslCa, rejectUnauthorized: true } } : {}),
     },
   }),
