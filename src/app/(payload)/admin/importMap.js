@@ -29,6 +29,7 @@ import { InquiryTextView as InquiryTextView_188de1585f9199e441cf448389fb10cb } f
 import { FolderTypeField as FolderTypeField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
 import { MediaDefaultFolderView as MediaDefaultFolderView_52b09d107c45a5210a38bbedadc680a7 } from '@/components/admin/MediaDefaultFolderView'
 import { MediaFolderSingleClick as MediaFolderSingleClick_b66e34ac83b4e0b81c996797614d48d8 } from '@/components/admin/MediaFolderSingleClick'
+import { VercelBlobClientUploadHandler as VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e } from '@payloadcms/storage-vercel-blob/client'
 import { AdminDashboard as AdminDashboard_0e7b23c75ea046975e1784ba01f82886 } from '@/components/admin/Dashboard'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
@@ -64,6 +65,7 @@ export const importMap = {
   "@payloadcms/next/client#FolderTypeField": FolderTypeField_2b8867833a34864a02ddf429b0728a40,
   "@/components/admin/MediaDefaultFolderView#MediaDefaultFolderView": MediaDefaultFolderView_52b09d107c45a5210a38bbedadc680a7,
   "@/components/admin/MediaFolderSingleClick#MediaFolderSingleClick": MediaFolderSingleClick_b66e34ac83b4e0b81c996797614d48d8,
+  "@payloadcms/storage-vercel-blob/client#VercelBlobClientUploadHandler": VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e,
   "@/components/admin/Dashboard#AdminDashboard": AdminDashboard_0e7b23c75ea046975e1784ba01f82886,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }
