@@ -28,6 +28,7 @@ import { NomiListing } from "./src/globals/NomiListing";
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
 const blobToken = process.env.BLOB_READ_WRITE_TOKEN;
+const dbSslCa = process.env.DATABASE_SSL_CA?.replace(/\\n/g, "\n");
 
 export default buildConfig({
   admin: {
@@ -104,7 +105,10 @@ export default buildConfig({
   secret: process.env.PAYLOAD_SECRET || "CHANGE-ME-IN-ENV",
   typescript: { outputFile: path.resolve(dirname, "src/payload-types.ts") },
   db: postgresAdapter({
-    pool: { connectionString: process.env.DATABASE_URL || "" },
+    pool: {
+      connectionString: process.env.DATABASE_URL || "",
+      ...(dbSslCa ? { ssl: { ca: dbSslCa, rejectUnauthorized: true } } : {}),
+    },
   }),
   sharp,
 });
