@@ -96,6 +96,15 @@ npm run check:nomi-listing -- http://localhost:3200   # 可选：校验诺米收
 - 部署版本来自本地预览分支 `preview/admin-redesign-local`（未推送、未合并），数据库与媒体文件迁移自本地开发环境；当前仍包含测试数据（TEST 认证/工厂演示数据、测试询盘等），正式公开前需清理
 - 邮件通知（SMTP）尚未配置，询盘仍只写入数据库
 
+## Vercel 部署
+
+当前已部署到 Vercel 生产环境：
+- 前台 / 后台：`https://boli-beige.vercel.app`（`/admin`）
+- 数据库：Vercel Marketplace Supabase（Transaction Pooler + 自定义 CA 校验）
+- 媒体与工厂文件：Vercel Blob 公共存储（`media/`、`media/factory-files/`）
+- 部署版本来自本地分支 `feat/vercel-deploy`；完整环境变量、数据库导入、Blob 上传与注意事项见 `docs/VERCEL_DEPLOYMENT.md`
+- 同样保留测试数据（TEST 认证/工厂演示数据、测试询盘等），正式公开前需清理；SMTP 仍未配置
+
 ## 上线前仍需企业确认 / 提供（详见 `docs/CONTENT_CONFIRMATION.md`）
 
 1. 英文法定名称最终写法（当前暂用 `ZHUCHENG XINTYIYUAN GLASS PRODUCTS CO., LTD`）。
@@ -113,4 +122,4 @@ npm run check:nomi-listing -- http://localhost:3200   # 可选：校验诺米收
 - 真实工厂照片、产能与设备信息未提供，页面仅展示明确标注的示意图。
 - 销售邮箱与电话待确认，联系区如实显示 pending 状态。
 - 询盘已写入 Payload 后台，尚未配置邮件通知或反垃圾验证。
-- 当前仅部署至局域网 NAS（`http://192.168.100.133:3200`，HTTP），未配置域名、HTTPS 或公网访问；本地分支尚未合并到 `main`。
+- 已部署至局域网 NAS（`http://192.168.100.133:3200`，HTTP）与 Vercel（`https://boli-beige.vercel.app`，HTTPS）；尚未配置自定义域名，本地分支尚未合并到 `main`。
