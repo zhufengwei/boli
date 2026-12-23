@@ -21,6 +21,15 @@ import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93
 import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { ProductCategoryFilter as ProductCategoryFilter_52121a27c298735f2d0f5f9e67779930 } from '@/components/admin/ProductCategoryFilter'
+import { FolderTableCell as FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
+import { FolderField as FolderField_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
+import { MediaPickerFolders as MediaPickerFolders_64f21bcf49d21890792f8e4ed0080875 } from '@/components/admin/MediaPickerFolders'
+import { InquiryTextView as InquiryTextView_188de1585f9199e441cf448389fb10cb } from '@/components/admin/InquiryTextView'
+import { FolderTypeField as FolderTypeField_2b8867833a34864a02ddf429b0728a40 } from '@payloadcms/next/client'
+import { MediaDefaultFolderView as MediaDefaultFolderView_52b09d107c45a5210a38bbedadc680a7 } from '@/components/admin/MediaDefaultFolderView'
+import { MediaFolderSingleClick as MediaFolderSingleClick_b66e34ac83b4e0b81c996797614d48d8 } from '@/components/admin/MediaFolderSingleClick'
+import { VercelBlobClientUploadHandler as VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e } from '@payloadcms/storage-vercel-blob/client'
 import { AdminDashboard as AdminDashboard_0e7b23c75ea046975e1784ba01f82886 } from '@/components/admin/Dashboard'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 
@@ -48,6 +57,15 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "@/components/admin/ProductCategoryFilter#ProductCategoryFilter": ProductCategoryFilter_52121a27c298735f2d0f5f9e67779930,
+  "@payloadcms/next/rsc#FolderTableCell": FolderTableCell_f9c02e79a4aed9a3924487c0cd4cafb1,
+  "@payloadcms/next/rsc#FolderField": FolderField_f9c02e79a4aed9a3924487c0cd4cafb1,
+  "@/components/admin/MediaPickerFolders#MediaPickerFolders": MediaPickerFolders_64f21bcf49d21890792f8e4ed0080875,
+  "@/components/admin/InquiryTextView#InquiryTextView": InquiryTextView_188de1585f9199e441cf448389fb10cb,
+  "@payloadcms/next/client#FolderTypeField": FolderTypeField_2b8867833a34864a02ddf429b0728a40,
+  "@/components/admin/MediaDefaultFolderView#MediaDefaultFolderView": MediaDefaultFolderView_52b09d107c45a5210a38bbedadc680a7,
+  "@/components/admin/MediaFolderSingleClick#MediaFolderSingleClick": MediaFolderSingleClick_b66e34ac83b4e0b81c996797614d48d8,
+  "@payloadcms/storage-vercel-blob/client#VercelBlobClientUploadHandler": VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e,
   "@/components/admin/Dashboard#AdminDashboard": AdminDashboard_0e7b23c75ea046975e1784ba01f82886,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1
 }

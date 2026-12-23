@@ -87,18 +87,28 @@ describe("homepage", () => {
     expect(text).toContain("The English company name is provisional and awaits company confirmation.");
   });
 
-  it("links navigation to the five homepage sections and hero CTAs work", () => {
+  it("links navigation to the seven site pages and hero CTAs work", () => {
     renderSite();
 
     const primaryNav = screen.getByRole("navigation", { name: "Primary navigation" });
     const links = within(primaryNav).getAllByRole("link");
-    expect(links.map((link) => link.textContent)).toEqual(["Home", "Products", "Factory", "Quality", "Contact"]);
+    expect(links.map((link) => link.textContent)).toEqual([
+      "Home",
+      "Products",
+      "Factory",
+      "OEM/ODM",
+      "Quality",
+      "About Us",
+      "Contact",
+    ]);
     expect(links.map((link) => link.getAttribute("href"))).toEqual([
       "#home",
-      "#products",
-      "#factory",
-      "#quality",
-      "#contact",
+      "/products",
+      "/factory",
+      "/oem-odm",
+      "/quality-control",
+      "/about",
+      "/contact",
     ]);
 
     expect(screen.getByRole("link", { name: "Explore 78 models" })).toHaveAttribute("href", "#products");
@@ -126,7 +136,9 @@ describe("homepage", () => {
     expect(screen.getByRole("navigation", { name: "主导航" }).textContent).toContain("首页");
     expect(screen.getByRole("navigation", { name: "主导航" }).textContent).toContain("产品");
     expect(screen.getByRole("navigation", { name: "主导航" }).textContent).toContain("工厂");
+    expect(screen.getByRole("navigation", { name: "主导航" }).textContent).toContain("OEM/ODM");
     expect(screen.getByRole("navigation", { name: "主导航" }).textContent).toContain("质量");
+    expect(screen.getByRole("navigation", { name: "主导航" }).textContent).toContain("企业简介");
     expect(screen.getByRole("navigation", { name: "主导航" }).textContent).toContain("联系");
     expect(screen.getAllByText(/诸城市鑫亿源玻璃科技有限公司/).length).toBeGreaterThan(0);
     expect(screen.getByRole("button", { name: "中文" })).toHaveAttribute("aria-pressed", "true");
@@ -151,6 +163,58 @@ describe("homepage", () => {
     expect(screen.getByRole("heading", { level: 1, name: "高硼硅玻璃，精工成形。" })).toBeInTheDocument();
   });
 
+  it("opens the Products dropdown menu with category links", async () => {
+    const user = userEvent.setup();
+    renderSite();
+
+    const primaryNav = screen.getByRole("navigation", { name: "Primary navigation" });
+    const productsLink = within(primaryNav).getByRole("link", { name: "Products" });
+    expect(productsLink).toHaveAttribute("aria-expanded", "false");
+    expect(document.getElementById("products-menu")).toBeNull();
+
+    await user.click(productsLink);
+    expect(productsLink).toHaveAttribute("aria-expanded", "true");
+    const dropdown = document.getElementById("products-menu") as HTMLElement;
+    expect(dropdown).not.toBeNull();
+    expect(within(dropdown).getByRole("link", { name: "All products" })).toHaveAttribute(
+      "href",
+      "/products",
+    );
+    expect(within(dropdown).getByRole("link", { name: "Featured products" })).toHaveAttribute(
+      "href",
+      "#featured-products",
+    );
+
+    const categoryLinks = within(
+      within(dropdown).getByRole("list", { name: "Product categories" }),
+    ).getAllByRole("link");
+    expect(categoryLinks.map((link) => link.getAttribute("href"))).toEqual([
+      "/products#collection-sc",
+      "/products#collection-dc",
+      "/products#collection-st",
+      "/products#collection-wk",
+    ]);
+    expect(categoryLinks[0].textContent).toContain("Single-Wall Glass Cups");
+
+    await user.click(categoryLinks[0]);
+    expect(productsLink).toHaveAttribute("aria-expanded", "false");
+    expect(document.getElementById("products-menu")).toBeNull();
+  });
+
+  it("closes the Products dropdown with Escape", () => {
+    renderSite();
+
+    const primaryNav = screen.getByRole("navigation", { name: "Primary navigation" });
+    const productsLink = within(primaryNav).getByRole("link", { name: "Products" });
+    fireEvent.mouseEnter(productsLink.parentElement as HTMLElement);
+    expect(productsLink).toHaveAttribute("aria-expanded", "true");
+    expect(document.getElementById("products-menu")).not.toBeNull();
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(productsLink).toHaveAttribute("aria-expanded", "false");
+    expect(document.getElementById("products-menu")).toBeNull();
+  });
+
   it("opens and closes the mobile navigation menu", async () => {
     const user = userEvent.setup();
     renderSite();
@@ -168,15 +232,40 @@ describe("homepage", () => {
 
     const mobileNav = within(panel as HTMLElement).getByRole("navigation", { name: "Mobile navigation" });
     const mobileLinks = within(mobileNav).getAllByRole("link");
-    expect(mobileLinks.map((link) => link.textContent)).toEqual(["Home", "Products", "Factory", "Quality", "Contact"]);
-    expect(mobileLinks[1]).toHaveAttribute("href", "#products");
+    expect(mobileLinks.map((link) => link.textContent)).toEqual([
+      "Home",
+      "Products",
+      "Factory",
+      "OEM/ODM",
+      "Quality",
+      "About Us",
+      "Contact",
+    ]);
+    expect(mobileLinks[1]).toHaveAttribute("href", "/products");
 
     await user.click(mobileLinks[1]);
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(panel).not.toHaveAttribute("hidden");
+    expect(mobileLinks[1]).toHaveAttribute("aria-expanded", "true");
+    const submenu = document.getElementById("mobile-products-menu") as HTMLElement;
+    expect(submenu).not.toBeNull();
+    const submenuLinks = within(submenu).getAllByRole("link");
+    expect(submenuLinks.map((link) => link.getAttribute("href"))).toEqual([
+      "/products",
+      "#featured-products",
+      "/products#collection-sc",
+      "/products#collection-dc",
+      "/products#collection-st",
+      "/products#collection-wk",
+    ]);
+
+    await user.click(submenuLinks[0]);
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     expect(panel).toHaveAttribute("hidden");
 
     await user.click(toggle);
     expect(panel).not.toHaveAttribute("hidden");
+    expect(document.getElementById("mobile-products-menu")).toBeNull();
     fireEvent.keyDown(window, { key: "Escape" });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     expect(panel).toHaveAttribute("hidden");
@@ -204,6 +293,7 @@ describe("homepage", () => {
     const footer = screen.getByRole("contentinfo");
     expect(within(footer).getByRole("link", { name: "Product directory" })).toHaveAttribute("href", "/products");
     expect(within(footer).getByRole("link", { name: "Company profile" })).toHaveAttribute("href", "/about");
+    expect(within(footer).getByRole("link", { name: "Factory" })).toHaveAttribute("href", "/factory");
     expect(within(footer).getByRole("link", { name: "Contact page" })).toHaveAttribute("href", "/contact");
     expect(within(footer).getByText(/All product and factory visuals on this page are illustrative/)).toBeInTheDocument();
   });

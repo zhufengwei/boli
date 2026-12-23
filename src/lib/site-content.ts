@@ -21,28 +21,30 @@ export interface CmsProductGalleryItem {
   alt?: string;
 }
 
+export interface CmsProductStyle {
+  name: string;
+  code?: string;
+  description?: string;
+  image?: CmsImage;
+}
+
 export interface CmsProduct {
   id: string;
   name: string;
   slug: string;
   featured: boolean;
   summary?: string;
-  categoryName?: string;
+  seriesName?: string;
   seriesId?: string;
   heroImage?: CmsImage;
   gallery: CmsProductGalleryItem[];
+  styles: CmsProductStyle[];
   material?: string;
   capacity?: string;
   dimensions?: string;
   weight?: string;
   customization?: string;
   moq?: string;
-}
-
-export interface ModelImageAsset {
-  image: CmsImage;
-  alt?: Partial<Record<Language, string>>;
-  caption?: Partial<Record<Language, string>>;
 }
 
 export interface HeroSlide {

@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
   extractSiteAssets,
+  mapAboutPage,
   mapCmsProduct,
+  mapFactoryPage,
   mapHomepage,
-  mapModelImage,
   mapProductSeries,
+  mapQualityPage,
+  mapSharedCompliance,
   mapSiteSettings,
   mergeSeriesFallback,
 } from "@/lib/cms-mappers";
@@ -212,16 +215,25 @@ describe("CMS content mappers", () => {
     expect(zh.catalog?.title).toBe("{seriesCount} 大系列，{modelCount} 个目录型号。");
   });
 
-  it("maps CMS products with category, hero image, gallery and specifications", () => {
+  it("maps CMS products with series, styles, hero image, gallery and specifications", () => {
     const product = mapCmsProduct({
       id: 2,
       name: "KBS-1",
       slug: "kbs-1",
       featured: true,
       summary: "Product summary",
-      category: { id: 1, name: "冷水壶" },
       series: { id: 7, code: "NEW", name: "New Series" },
       heroImage: { id: 6, filename: "hero.png", url: "/api/media/file/hero.png", alt: "Hero alt" },
+      styles: [
+        {
+          name: "Clear",
+          code: "KBS-1-A",
+          description: "Clear glass style",
+          image: { id: 8, filename: "clear.png", alt: "Clear style" },
+        },
+        { name: "Amber", code: "KBS-1-B" },
+        { name: "" },
+      ],
       gallery: [
         { image: { id: 1, filename: "gallery.webp" }, alt: "Gallery alt" },
         { image: null },
@@ -240,7 +252,7 @@ describe("CMS content mappers", () => {
       slug: "kbs-1",
       featured: true,
       summary: "Product summary",
-      categoryName: "冷水壶",
+      seriesName: "New Series",
       seriesId: "7",
       heroImage: {
         url: "/api/media/file/hero.png",
@@ -252,6 +264,15 @@ describe("CMS content mappers", () => {
           alt: "Gallery alt",
         },
       ],
+      styles: [
+        {
+          name: "Clear",
+          code: "KBS-1-A",
+          description: "Clear glass style",
+          image: { url: "/api/media/file/clear.png", alt: "Clear style" },
+        },
+        { name: "Amber", code: "KBS-1-B" },
+      ],
       material: "High-borosilicate glass",
       capacity: "500 ml",
       dimensions: "80 mm",
@@ -260,28 +281,17 @@ describe("CMS content mappers", () => {
       moq: "Confirmed on inquiry",
     });
     expect(mapCmsProduct({ name: "Missing slug" })).toBeUndefined();
-  });
-
-  it("maps model images with localized alt text and captions", () => {
-    const asset = mapModelImage(
-      {
-        image: { filename: "sc-001.webp", width: 800, height: 600 },
-        alt: "SC-001 product photo",
-        caption: "Factory-supplied product photo.",
-      },
-      {
-        image: { filename: "sc-001.webp" },
-        alt: "SC-001 产品图",
-        caption: "工厂提供的产品图片。",
-      },
-    );
-
-    expect(asset).toEqual({
-      image: { url: "/api/media/file/sc-001.webp", width: 800, height: 600 },
-      alt: { en: "SC-001 product photo", zh: "SC-001 产品图" },
-      caption: { en: "Factory-supplied product photo.", zh: "工厂提供的产品图片。" },
+    const styleFallback = mapCmsProduct({
+      id: 3,
+      name: "Style Fallback",
+      slug: "style-fallback",
+      series: { id: 9, name: "Series" },
+      styles: [{ name: "Only Style", image: { filename: "style.png", alt: "Style image" } }],
     });
-    expect(mapModelImage({}, {})).toBeUndefined();
+    expect(styleFallback?.heroImage).toEqual({
+      url: "/api/media/file/style.png",
+      alt: "Style image",
+    });
   });
 
   it("extracts uploaded image assets with local media paths", () => {
@@ -323,6 +333,529 @@ describe("CMS content mappers", () => {
     ]);
     expect(assets.factory?.url).toBe("/api/media/file/factory.jpg");
     expect(assets.route?.url).toBe("/api/media/file/route%20map.jpg");
+  });
+
+  it("maps factory page uploads, external links, reports with thumbnails and audit PDFs", () => {
+    const shared = mapSharedCompliance({
+      certifications: [
+        {
+          id: 6,
+          visible: true,
+          title: "ISO 9001:2015",
+          issuer: "SGS",
+          certificateNumber: "ISO-001",
+          thumbnailSource: "upload",
+          thumbnailUpload: { id: 10, url: "/api/media/file/cert.jpg", alt: "ISO certificate" },
+          fileSource: "upload",
+          fileUpload: {
+            id: 11,
+            url: "/api/factory-files/file/iso9001.pdf",
+            filename: "iso9001.pdf",
+            mimeType: "application/pdf",
+          },
+        },
+      ],
+      reports: [
+        {
+          id: 7,
+          visible: true,
+          title: "LFGB report",
+          reportType: "LFGB",
+          reportNumber: "R-001",
+          lab: "TUV",
+          productModel: "KBS-1",
+          thumbnailSource: "external",
+          thumbnailExternalUrl: "https://cdn.example.com/lfgb-thumb.jpg",
+          fileSource: "external",
+          fileExternalUrl: "https://reports.example.com/lfgb.pdf",
+        },
+      ],
+      audits: [
+        {
+          id: 8,
+          visible: true,
+          title: "Factory audit",
+          auditType: "BSCI",
+          auditor: "TUV Rheinland",
+          auditedAt: "2026-10",
+          result: "B",
+          fileSource: "upload",
+          fileUpload: { id: 12, filename: "audit report.pdf", mimeType: "application/pdf" },
+        },
+      ],
+      exportStandards: [
+        {
+          id: 13,
+          visible: true,
+          market: "EU",
+          standard: "LFGB",
+          requirement: "Food-contact compliance",
+          documents: "Test report",
+          fileSource: "external",
+          fileExternalUrl: "https://docs.example.com/lfgb.pdf",
+        },
+        { id: 14, visible: true, standard: "US FDA", market: "US" },
+      ],
+    });
+
+    const override = mapFactoryPage({
+      hero: {
+        kicker: "Factory",
+        title: "Factory title",
+        heroFacts: [
+          { label: "Location", value: "Zhucheng" },
+          { label: "", value: "ignored" },
+        ],
+      },
+      modules: {
+        videos: { title: "Video module title", note: "Video module note" },
+        overview: {
+          body: "Overview body",
+          facts: [{ label: "Business scope", value: "R&D, production, sales" }],
+        },
+        capacity: {
+          title: "Capacity title",
+          empty: "Capacity pending copy",
+        },
+        cooperation: {
+          items: [{ title: "OEM/ODM", body: "Custom manufacturing" }],
+          oemCta: "OEM CTA",
+        },
+      },
+      videos: [
+        {
+          id: 1,
+          visible: true,
+          title: "Workshop tour",
+          description: "Line walkthrough",
+          location: "Zhucheng",
+          recordedAt: "2026-12",
+          fileSource: "external",
+          fileExternalUrl: "https://www.youtube.com/watch?v=abc123",
+          posterSource: "upload",
+          posterUpload: { id: 9, url: "/api/media/file/poster.jpg", width: 1280, height: 720 },
+        },
+        {
+          id: 2,
+          visible: true,
+          title: "Uploaded clip",
+          fileSource: "upload",
+          fileUpload: {
+            id: 3,
+            url: "/api/factory-files/file/tour.mp4",
+            filename: "tour.mp4",
+            mimeType: "video/mp4",
+          },
+        },
+        { id: 3, visible: false, title: "Hidden video", fileSource: "external", fileExternalUrl: "https://example.com/h.mp4" },
+      ],
+      gallery: [
+        {
+          id: 4,
+          visible: true,
+          title: "Workshop photo",
+          imageSource: "external",
+          imageExternalUrl: "https://cdn.example.com/workshop.jpg",
+          description: "Real photo",
+          location: "Workshop",
+          takenAt: "2026-11",
+        },
+        { id: 5, visible: true, title: "Missing image", imageSource: "upload" },
+      ],
+      equipmentList: [
+        {
+          id: 15,
+          visible: true,
+          name: "Glass forming line",
+          brand: "Brand X",
+          model: "Model 1",
+          imageSource: "upload",
+          imageUpload: { id: 16, url: "/api/media/file/line.jpg" },
+        },
+      ],
+      productionTypes: [
+        {
+          id: 20,
+          visible: true,
+          name: "Hand-blown glassware",
+          description: "Mouth-blown range",
+          capacityValue: "12,000",
+          capacityUnit: "pieces",
+          capacityPeriod: "day",
+          capacityBasis: "Two shifts",
+          orderTypes: ["regular", "oemOdm", "bogus"],
+          moq: "1,000",
+          trialSupport: "supported",
+          leadTime: "25 days",
+          orderStatus: "tight",
+          statusUpdatedAt: "2026-12-18",
+          orderNote: "Peak season",
+        },
+        { id: 21, visible: false, name: "Hidden type", capacityValue: "9,000" },
+        { id: 22, visible: true, name: "  " },
+        {
+          id: 23,
+          visible: true,
+          name: "Pressed glassware",
+          capacityPeriod: "invalid",
+          orderStatus: "invalid",
+          trialSupport: "invalid",
+          orderTypes: ["unknown"],
+        },
+      ],
+    });
+
+    const page = override.factoryPage;
+    expect(page?.title).toBe("Factory title");
+    expect(page?.kicker).toBe("Factory");
+    expect(page?.heroFacts).toEqual([{ label: "Location", value: "Zhucheng" }]);
+    expect(page?.modules?.videos?.title).toBe("Video module title");
+    expect(page?.modules?.overview?.facts).toEqual([
+      { label: "Business scope", value: "R&D, production, sales" },
+    ]);
+    expect(page?.modules?.capacity?.title).toBe("Capacity title");
+    expect(page?.modules?.capacity?.empty).toBe("Capacity pending copy");
+    expect(page?.modules?.cooperation?.oemCta).toBe("OEM CTA");
+
+    expect(page?.productionTypes).toEqual([
+      {
+        id: "20",
+        name: "Hand-blown glassware",
+        description: "Mouth-blown range",
+        capacityValue: "12,000",
+        capacityUnit: "pieces",
+        capacityPeriod: "day",
+        capacityBasis: "Two shifts",
+        orderTypes: ["regular", "oemOdm"],
+        moq: "1,000",
+        trialSupport: "supported",
+        leadTime: "25 days",
+        orderStatus: "tight",
+        statusUpdatedAt: "2026-12-18",
+        orderNote: "Peak season",
+      },
+      { id: "23", name: "Pressed glassware" },
+    ]);
+
+    expect(page?.videos).toHaveLength(2);
+    expect(page?.videos?.[0]).toMatchObject({
+      title: "Workshop tour",
+      url: "https://www.youtube.com/watch?v=abc123",
+      embedUrl: "https://www.youtube.com/embed/abc123",
+      poster: { url: "/api/media/file/poster.jpg" },
+    });
+    expect(page?.videos?.[1]).toMatchObject({
+      title: "Uploaded clip",
+      url: "/api/factory-files/file/tour.mp4",
+    });
+    expect(page?.videos?.[1].embedUrl).toBeUndefined();
+
+    expect(page?.gallery).toHaveLength(1);
+    expect(page?.gallery?.[0].image.url).toBe("https://cdn.example.com/workshop.jpg");
+
+    expect(shared.certifications?.[0].thumbnail?.url).toBe("/api/media/file/cert.jpg");
+    expect(shared.certifications?.[0].file).toEqual({
+      url: "/api/factory-files/file/iso9001.pdf",
+      filename: "iso9001.pdf",
+      mimeType: "application/pdf",
+    });
+
+    expect(shared.reports?.[0].thumbnail?.url).toBe("https://cdn.example.com/lfgb-thumb.jpg");
+    expect(shared.reports?.[0].file?.url).toBe("https://reports.example.com/lfgb.pdf");
+    expect(shared.reports?.[0].productModel).toBe("KBS-1");
+
+    expect(shared.audits?.[0].file).toEqual({
+      url: "/api/factory-files/file/audit%20report.pdf",
+      filename: "audit report.pdf",
+      mimeType: "application/pdf",
+    });
+
+    expect(shared.exportStandards).toHaveLength(2);
+    expect(shared.exportStandards?.[0].file?.url).toBe("https://docs.example.com/lfgb.pdf");
+    expect(shared.exportStandards?.[1].file).toBeUndefined();
+
+    expect(page?.equipmentList?.[0].image?.url).toBe("/api/media/file/line.jpg");
+  });
+
+  it("maps quality page content, process steps, inspection items, lab data and FAQs", () => {
+    const override = mapQualityPage({
+      hero: {
+        kicker: "Quality",
+        title: "Quality title",
+        lead: "Quality lead",
+        heroTitle: "Glance",
+        statusLabel: "Note",
+        statusValue: "Model by model",
+        heroFacts: [
+          { label: "Basis", value: "Approved sample" },
+          { label: "", value: "ignored" },
+        ],
+      },
+      approachItems: [{ title: "Glass material", body: "Confirmed per order", status: "pending" }],
+      processSteps: [
+        {
+          step: "01",
+          title: "Incoming material",
+          body: "Checked",
+          inspectionPoints: "Material grade",
+          method: "Certificate review",
+          record: "Incoming record",
+        },
+        { title: "Final inspection", body: "Checked against sample" },
+        { step: "03", title: "", body: "missing title" },
+      ],
+      inspectionItems: [
+        { item: "Dimensions", method: "Caliper", criteria: "Per drawing", record: "Inspection sheet" },
+        { item: "Appearance" },
+        { item: "" },
+      ],
+      labPhotos: [
+        {
+          id: 5,
+          visible: true,
+          title: "Lab photo",
+          imageSource: "upload",
+          imageUpload: { url: "/api/media/file/lab.jpg" },
+          description: "Lab",
+          location: "Zhucheng",
+          takenAt: "2026-12",
+        },
+        {
+          id: 6,
+          visible: false,
+          title: "Hidden",
+          imageSource: "external",
+          imageExternalUrl: "https://example.com/h.jpg",
+        },
+      ],
+      labEquipment: [
+        {
+          id: 7,
+          visible: true,
+          name: "Thickness gauge",
+          brand: "Test brand",
+          model: "TM-1",
+          purpose: "Wall thickness",
+          imageSource: "external",
+          imageExternalUrl: "https://example.com/gauge.jpg",
+        },
+        { id: 8, visible: true, name: "" },
+      ],
+      traceabilityItems: [{ title: "Traceability", body: "Pending factory", status: "pending" }],
+      faqs: [
+        { question: "All certified?", answer: "No." },
+        { question: "", answer: "ignored" },
+      ],
+      modules: {
+        approach: { title: "Approach title", note: "Approach note" },
+        process: { title: "Process title", lead: "Process lead" },
+        inspection: { title: "Inspection title", empty: "No items" },
+        lab: { title: "Lab title", empty: "No lab photos" },
+        reports: { title: "Reports title", note: "Model specific" },
+        faq: { title: "FAQ title", ctaLabel: "Contact us" },
+      },
+    });
+
+    const page = override.qualityPage;
+    expect(page?.title).toBe("Quality title");
+    expect(page?.heroFacts).toEqual([{ label: "Basis", value: "Approved sample" }]);
+    expect(page?.approachItems).toEqual([
+      { title: "Glass material", body: "Confirmed per order", status: "pending" },
+    ]);
+    expect(page?.processSteps).toEqual([
+      {
+        step: "01",
+        title: "Incoming material",
+        body: "Checked",
+        inspectionPoints: "Material grade",
+        method: "Certificate review",
+        record: "Incoming record",
+      },
+      { step: "02", title: "Final inspection", body: "Checked against sample" },
+    ]);
+    expect(page?.inspectionItems).toEqual([
+      { id: "1", item: "Dimensions", method: "Caliper", criteria: "Per drawing", record: "Inspection sheet" },
+      { id: "2", item: "Appearance" },
+    ]);
+    expect(page?.labPhotos).toEqual([
+      {
+        id: "5",
+        title: "Lab photo",
+        image: { url: "/api/media/file/lab.jpg" },
+        description: "Lab",
+        location: "Zhucheng",
+        takenAt: "2026-12",
+      },
+    ]);
+    expect(page?.labEquipment).toEqual([
+      {
+        id: "7",
+        name: "Thickness gauge",
+        brand: "Test brand",
+        model: "TM-1",
+        purpose: "Wall thickness",
+        image: { url: "https://example.com/gauge.jpg" },
+      },
+    ]);
+    expect(page?.traceabilityItems).toEqual([
+      { title: "Traceability", body: "Pending factory", status: "pending" },
+    ]);
+    expect(page?.faqs).toEqual([{ id: "1", question: "All certified?", answer: "No." }]);
+    expect(page?.modules?.approach).toEqual({ title: "Approach title", note: "Approach note" });
+    expect(page?.modules?.process).toEqual({ title: "Process title", lead: "Process lead" });
+    expect(page?.modules?.inspection).toEqual({ title: "Inspection title", empty: "No items" });
+    expect(page?.modules?.lab).toEqual({ title: "Lab title", empty: "No lab photos" });
+    expect(page?.modules?.reports).toEqual({ title: "Reports title", note: "Model specific" });
+    expect(page?.modules?.faq).toEqual({ title: "FAQ title", ctaLabel: "Contact us" });
+  });
+
+  it("maps about page content, timeline, culture, markets and explore entries", () => {
+    const override = mapAboutPage({
+      hero: {
+        kicker: "About us",
+        title: "About title",
+        lead: "About lead",
+        heroTitle: "At a glance",
+        statusLabel: "Naming note",
+        statusValue: "English name provisional",
+        heroFacts: [
+          { label: "Location", value: "Zhucheng" },
+          { label: "", value: "ignored" },
+        ],
+      },
+      overviewParagraphs: [
+        { id: 10, text: "First paragraph." },
+        { text: "Second paragraph." },
+        { text: "  " },
+      ],
+      overviewFacts: [
+        { label: "Core products", value: "Glassware" },
+        { label: "Empty value", value: "" },
+      ],
+      nameNote: "Provisional name",
+      businessItems: [
+        {
+          id: 11,
+          title: "Household glassware",
+          body: "Cups and jars",
+          linkLabel: "View products",
+          linkHref: "/products",
+        },
+        {
+          id: 12,
+          title: "External link item",
+          body: "External body",
+          linkLabel: "Visit",
+          linkHref: "https://example.com/oem",
+        },
+        {
+          id: 13,
+          title: "Unsafe link item",
+          body: "Unsafe body",
+          linkLabel: "Bad link",
+          linkHref: "javascript:alert(1)",
+        },
+        { id: 14, title: "", body: "Missing title" },
+      ],
+      strengthItems: [{ title: "Strength", body: "Strength body", status: "pending" }],
+      milestones: [
+        { id: 20, period: "2020", title: "Milestone", body: "Milestone body", status: "Confirmed" },
+        { id: 21, title: "", body: "Missing title" },
+      ],
+      cultureItems: [
+        { id: 30, label: "Mission", title: "Mission title", body: "Mission body" },
+        { id: 31, title: "", body: "Missing title" },
+      ],
+      markets: [
+        { id: 40, name: "Europe", detail: "Europe detail" },
+        { id: 41, name: "Missing detail" },
+      ],
+      portNote: "Via Qingdao Port",
+      exploreItems: [
+        { id: 50, pageKey: "factory", title: "Factory", body: "Factory body", linkLabel: "Open" },
+        { id: 51, pageKey: "quality", title: "Quality", body: "Quality body" },
+        { id: 52, pageKey: "unknown", title: "Invalid", body: "Ignored" },
+      ],
+      modules: {
+        overview: { title: "Overview title", note: "Overview note" },
+        business: { title: "Business title" },
+        strengths: { title: "Strengths title" },
+        history: { title: "History title", empty: "No milestones" },
+        culture: { title: "Culture title", empty: "No culture" },
+        certifications: {
+          title: "Certifications title",
+          download: "Download PDF",
+          ctaLabel: "Go to quality",
+        },
+        markets: { title: "Markets title" },
+        explore: { title: "Explore title", ctaLabel: "Open page" },
+        contact: { title: "Contact title", ctaLabel: "Send", oemCtaLabel: "OEM" },
+      },
+    });
+
+    const page = override.aboutPage;
+    expect(page?.title).toBe("About title");
+    expect(page?.kicker).toBe("About us");
+    expect(page?.heroTitle).toBe("At a glance");
+    expect(page?.statusLabel).toBe("Naming note");
+    expect(page?.statusValue).toBe("English name provisional");
+    expect(page?.heroFacts).toEqual([{ label: "Location", value: "Zhucheng" }]);
+    expect(page?.overviewParagraphs).toEqual([
+      { id: "10", text: "First paragraph." },
+      { id: "2", text: "Second paragraph." },
+    ]);
+    expect(page?.overviewFacts).toEqual([{ label: "Core products", value: "Glassware" }]);
+    expect(page?.nameNote).toBe("Provisional name");
+    expect(page?.businessItems).toEqual([
+      {
+        id: "11",
+        title: "Household glassware",
+        body: "Cups and jars",
+        linkLabel: "View products",
+        linkHref: "/products",
+      },
+      {
+        id: "12",
+        title: "External link item",
+        body: "External body",
+        linkLabel: "Visit",
+        linkHref: "https://example.com/oem",
+      },
+      {
+        id: "13",
+        title: "Unsafe link item",
+        body: "Unsafe body",
+        linkLabel: "Bad link",
+      },
+    ]);
+    expect(page?.strengthItems).toEqual([
+      { title: "Strength", body: "Strength body", status: "pending" },
+    ]);
+    expect(page?.milestones).toEqual([
+      { id: "20", period: "2020", title: "Milestone", body: "Milestone body", status: "Confirmed" },
+    ]);
+    expect(page?.cultureItems).toEqual([
+      { id: "30", label: "Mission", title: "Mission title", body: "Mission body" },
+    ]);
+    expect(page?.markets).toEqual([{ id: "40", name: "Europe", detail: "Europe detail" }]);
+    expect(page?.portNote).toBe("Via Qingdao Port");
+    expect(page?.exploreItems).toEqual([
+      { id: "50", pageKey: "factory", title: "Factory", body: "Factory body", linkLabel: "Open" },
+      { id: "51", pageKey: "quality", title: "Quality", body: "Quality body" },
+    ]);
+    expect(page?.modules?.overview).toEqual({ title: "Overview title", note: "Overview note" });
+    expect(page?.modules?.history).toEqual({ title: "History title", empty: "No milestones" });
+    expect(page?.modules?.certifications).toEqual({
+      title: "Certifications title",
+      download: "Download PDF",
+      ctaLabel: "Go to quality",
+    });
+    expect(page?.modules?.explore).toEqual({ title: "Explore title", ctaLabel: "Open page" });
+    expect(page?.modules?.contact).toEqual({
+      title: "Contact title",
+      ctaLabel: "Send",
+      oemCtaLabel: "OEM",
+    });
   });
 
   it("merges overrides over defaults and keeps fallbacks for empty values", () => {

@@ -1,18 +1,15 @@
 import { getPayload } from "payload";
 import config from "@payload-config";
+import {
+  aboutPageDefaults,
+  factoryPageDefaults,
+  fillMissingDefaults,
+  qualityPageDefaults,
+} from "@/lib/cms-defaults";
 import { dictionaries, type Language } from "@/lib/i18n";
 
 const COMPANY_NAME_ZH = "诸城市鑫亿源玻璃科技有限公司";
 const COMPANY_NAME_EN = "ZHUCHENG XINTYIYUAN GLASS PRODUCTS CO., LTD";
-
-const DEFAULT_MEDIA_CATEGORIES = [
-  { name: "首页首屏", description: "首页 Hero 主图及其他首屏图片。", sortOrder: 10 },
-  { name: "产品系列", description: "产品系列图片与产品图片。", sortOrder: 20 },
-  { name: "工厂与生产", description: "工厂、产线与生产流程图片。", sortOrder: 30 },
-  { name: "出口市场", description: "出口区域、港口与路线相关图片。", sortOrder: 40 },
-  { name: "品牌与标识", description: "网站 Logo、品牌标识与其他品牌素材。", sortOrder: 50 },
-  { name: "其他", description: "暂未归类的媒体文件。", sortOrder: 90 },
-];
 
 function siteSettingsFor(lang: Language) {
   const t = dictionaries[lang];
@@ -125,10 +122,20 @@ type SeedCheck = {
   hero?: { title?: string };
 };
 
-type ExistingMediaCategory = {
-  id: number | string;
-  name?: string | null;
-};
+const PAGE_GLOBALS = [
+  { slug: "factory-page", defaults: factoryPageDefaults },
+  { slug: "quality-page", defaults: qualityPageDefaults },
+  { slug: "about-page", defaults: aboutPageDefaults },
+] as const;
+
+function editableExisting(doc: unknown): Record<string, unknown> {
+  const source =
+    doc && typeof doc === "object" ? { ...(doc as Record<string, unknown>) } : {};
+  for (const key of ["id", "globalType", "createdAt", "updatedAt"]) {
+    delete source[key];
+  }
+  return source;
+}
 
 async function main() {
   const payload = await getPayload({ config });
@@ -144,29 +151,11 @@ async function main() {
     locale: "en",
     depth: 0,
   })) as SeedCheck;
-  const existingMediaCategoriesResult = await payload.find({
-    collection: "media-categories",
-    depth: 0,
-    limit: 200,
-    pagination: false,
-  });
-  const existingMediaCategories =
-    existingMediaCategoriesResult.docs as unknown as ExistingMediaCategory[];
-  const mediaCategoryByName = new Map(
-    existingMediaCategories
-      .filter((doc) => typeof doc.name === "string" && doc.name.trim())
-      .map((doc) => [String(doc.name).trim(), doc]),
-  );
-
   const settingsExists = Boolean(existingSettings.brand?.brandWordmark);
   const homepageExists = Boolean(existingHomepage.hero?.title);
-  const missingMediaCategories = DEFAULT_MEDIA_CATEGORIES.filter(
-    (category) => !mediaCategoryByName.has(category.name),
-  );
 
-  if (!force && settingsExists && homepageExists && missingMediaCategories.length === 0) {
-    payload.logger.info("Site content already seeded; skipping. Set SEED_FORCE=1 to overwrite.");
-    return;
+  if (!force && settingsExists && homepageExists) {
+    payload.logger.info("Site settings and homepage already seeded; filling missing page fields.");
   }
 
   for (const lang of ["en", "zh"] as Language[]) {
@@ -184,21 +173,19 @@ async function main() {
         data: homepageFor(lang),
       });
     }
-  }
-
-  for (const category of DEFAULT_MEDIA_CATEGORIES) {
-    const existing = mediaCategoryByName.get(category.name);
-    if (!force && existing) continue;
-    if (existing) {
-      await payload.update({
-        collection: "media-categories",
-        id: existing.id,
-        data: category,
-      });
-    } else {
-      await payload.create({
-        collection: "media-categories",
-        data: category,
+    for (const page of PAGE_GLOBALS) {
+      const existing = editableExisting(
+        await payload.findGlobal({
+          slug: page.slug,
+          locale: lang,
+          fallbackLocale: false,
+          depth: 0,
+        }),
+      );
+      await payload.updateGlobal({
+        slug: page.slug,
+        locale: lang,
+        data: fillMissingDefaults(page.defaults(lang), existing),
       });
     }
   }

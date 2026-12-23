@@ -3,7 +3,7 @@ import { autoSlugFromTitle } from "../lib/slug";
 export const SitePages: CollectionConfig = {
   slug: "site-pages",
   labels: { singular: "站点页面", plural: "站点页面" },
-  admin: { useAsTitle: "title", group: "内容管理" },
+  admin: { useAsTitle: "title", group: "网站管理" },
   access: { read: () => true },
   fields: [
     { name: "title", type: "text", label: "页面标题", required: true },

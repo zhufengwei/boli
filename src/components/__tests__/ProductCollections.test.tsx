@@ -34,6 +34,7 @@ const product: CmsProduct = {
   seriesId: "7",
   heroImage: { url: "/api/media/file/kbs-1.png" },
   gallery: [],
+  styles: [],
 };
 
 describe("product series blocks", () => {

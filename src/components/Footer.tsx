@@ -5,19 +5,22 @@ import { usePathname } from "next/navigation";
 import { useLanguage } from "@/components/LanguageProvider";
 import { CmsImage } from "@/components/CmsImage";
 import { BrandMark } from "@/components/visuals/BrandMark";
-import { sectionHref, type SectionId } from "@/lib/routes";
+import { TECH_SUPPORT_CREDIT, technicalSupportLabel } from "@/lib/credit";
+import { pageNavHref, type PageNavKey } from "@/lib/routes";
 
-const EXPLORE_LINKS: { key: SectionId; label: "home" | "products" | "factory" | "quality" | "contact" }[] = [
+const EXPLORE_LINKS: { key: PageNavKey; label: PageNavKey }[] = [
   { key: "home", label: "home" },
   { key: "products", label: "products" },
   { key: "factory", label: "factory" },
+  { key: "oemOdm", label: "oemOdm" },
   { key: "quality", label: "quality" },
+  { key: "about", label: "about" },
   { key: "contact", label: "contact" },
 ];
 
 const COMPANY_LINKS = [
   { href: "/about", key: "about" },
-  { href: "/manufacturing", key: "manufacturing" },
+  { href: "/factory", key: "manufacturing" },
   { href: "/oem-odm", key: "oemOdm" },
   { href: "/quality-control", key: "quality" },
   { href: "/products", key: "directory" },
@@ -27,7 +30,7 @@ const COMPANY_LINKS = [
 export function Footer() {
   const pathname = usePathname();
   const onHome = pathname === "/";
-  const { t, assets } = useLanguage();
+  const { t, assets, lang } = useLanguage();
 
   return (
     <footer className="site-footer">
@@ -54,7 +57,7 @@ export function Footer() {
           <ul>
             {EXPLORE_LINKS.map((item) => (
               <li key={item.key}>
-                <Link href={sectionHref(item.key, onHome)}>{t.nav[item.label]}</Link>
+                <Link href={pageNavHref(item.key, onHome)}>{t.nav[item.label]}</Link>
               </li>
             ))}
           </ul>
@@ -81,8 +84,17 @@ export function Footer() {
         <span>
           © {new Date().getFullYear()} {t.footer.companyNameZh}. {t.footer.rights}
         </span>
-        <span>
+        <span className="footer-bottom-meta">
           <Link href="/">{t.nav.home}</Link>
+          <a
+            className="footer-credit"
+            data-testid="technical-support-credit"
+            href={TECH_SUPPORT_CREDIT.url}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {technicalSupportLabel(lang)}
+          </a>
         </span>
       </div>
     </footer>

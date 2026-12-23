@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: verify
+    runs-on: ubuntu-latest
+    env:
+      PAYLOAD_SECRET: ci-only-payload-secret-not-for-production-0123456789
+      DATABASE_URL: postgres://postgres:postgres@127.0.0.1:55432/boli
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npx vitest run
+
+      - name: Production build
+        run: npm run build
+
+      - name: Verify fixed footer credit and NOMI structured data in rendered output
+        run: |
+          node node_modules/next/dist/bin/next start -p 3210 > /tmp/boli-start.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
+          READY=0
+          for i in $(seq 1 45); do
+            if curl -fsS http://127.0.0.1:3210/ > /dev/null; then
+              READY=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$READY" != "1" ]; then
+            echo "Server did not become ready"
+            cat /tmp/boli-start.log
+            exit 1
+          fi
+          node scripts/check-footer-credit.mjs http://127.0.0.1:3210
+          node scripts/check-nomi-listing.mjs http://127.0.0.1:3210 --allow-unavailable

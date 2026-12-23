@@ -1,21 +1,28 @@
 import type { Field } from "payload";
 
-export function localizedText(name: string, label: string, description?: string): Field {
+export function localizedText(name: string, label: string, description?: string, required = false): Field {
   return {
     name,
     type: "text",
     label,
     localized: true,
+    ...(required ? { required: true } : {}),
     ...(description ? { admin: { description } } : {}),
   };
 }
 
-export function localizedTextarea(name: string, label: string, description?: string): Field {
+export function localizedTextarea(
+  name: string,
+  label: string,
+  description?: string,
+  required = false,
+): Field {
   return {
     name,
     type: "textarea",
     label,
     localized: true,
+    ...(required ? { required: true } : {}),
     ...(description ? { admin: { description } } : {}),
   };
 }

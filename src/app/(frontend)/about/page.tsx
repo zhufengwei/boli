@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
-import { CompanyProfile } from "@/components/home/CompanyProfile";
+import { AboutPage } from "@/components/AboutPage";
+import { getAboutPageContent } from "@/lib/cms";
 
-export const metadata: Metadata = { title: "Company profile" };
+export const metadata: Metadata = { title: "About Us" };
 
-export default function AboutPage() {
-  return (
-    <div className="subpage">
-      <CompanyProfile asPage />
-    </div>
-  );
+export default async function AboutPageRoute() {
+  const content = await getAboutPageContent();
+  return <AboutPage content={content} />;
 }

@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
-import { QualitySection } from "@/components/home/QualitySection";
+import { QualityPage } from "@/components/QualityPage";
+import { getQualityPageContent } from "@/lib/cms";
 
 export const metadata: Metadata = { title: "Quality control" };
 
-export default function QualityPage() {
-  return (
-    <div className="subpage">
-      <QualitySection asPage />
-    </div>
-  );
+export default async function QualityPageRoute() {
+  const content = await getQualityPageContent();
+  return <QualityPage content={content} />;
 }

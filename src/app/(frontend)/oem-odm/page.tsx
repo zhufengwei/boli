@@ -1,12 +1,8 @@
 import type { Metadata } from "next";
-import { FactorySection } from "@/components/home/FactorySection";
+import { OemOdmPage } from "@/components/OemOdmPage";
 
 export const metadata: Metadata = { title: "OEM / ODM" };
 
 export default function OemPage() {
-  return (
-    <div className="subpage">
-      <FactorySection asPage />
-    </div>
-  );
+  return <OemOdmPage />;
 }
